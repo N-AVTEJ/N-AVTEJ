@@ -223,7 +223,7 @@ I am a Computer Science undergraduate at Aurora University in Hyderabad (B.Tech 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-streak-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-streak-light.svg" />
-    <img width="49%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-streak-dark.svg" alt="Living Flame Streak Reactor showing total contributions, active live streak, and peak streak for N-AVTEJ" />
+    <img width="49%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-streak-dark.svg" alt="Living Fire Phoenix Streak with 3-state life vitality engine for N-AVTEJ" />
   </picture>
 </div>
 
@@ -233,7 +233,7 @@ I am a Computer Science undergraduate at Aurora University in Hyderabad (B.Tech 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-light.svg" />
-    <img width="100%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" alt="360-Degree 3D Orbital Contribution Reactor for N-AVTEJ across 365 days" />
+    <img width="100%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" alt="Animated 3D Isometric 53x7 Molten Wave Contribution Terrain for N-AVTEJ across 365 days" />
   </picture>
 </div>
 

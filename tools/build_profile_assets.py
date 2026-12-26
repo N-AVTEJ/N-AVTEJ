@@ -219,6 +219,23 @@ def parse_contributions_html(html):
         for k in sorted(weeks_dict.keys())
     ]
     active_days = sum(1 for _, lvl in sorted_days if lvl > 0)
+    today_level = sorted_days[-1][1] if sorted_days else 1
+
+    # Aggregate last 12 calendar months for upper-right mini velocity histogram
+    month_abbr = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    month_buckets = {}
+    month_order = []
+    for d_str, lvl in sorted_days:
+        ym = d_str[:7]
+        if ym not in month_buckets:
+            month_buckets[ym] = 0
+            month_order.append(ym)
+        month_buckets[ym] += lvl
+    monthly_sums = [
+        {"ym": ym, "label": month_abbr[int(ym[5:7]) - 1], "sum": month_buckets[ym]}
+        for ym in month_order[-12:]
+    ]
+
     cal_streak = compute_calendar_streak(sorted_days)
     live_streak = fetch_live_streak("N-AVTEJ", cal_streak)
 
@@ -227,6 +244,8 @@ def parse_contributions_html(html):
         "fetched_at": datetime.date.today().isoformat(),
         "total_contributions": total_str,
         "active_days": active_days,
+        "today_level": today_level,
+        "monthly_sums": monthly_sums,
         "peak_streak": int(live_streak.get("longest_streak", 32) or 32),
         "streak": live_streak,
         "weeks": ordered_weeks,
@@ -748,9 +767,9 @@ def build_language_stats(mode):
 
 
 # ---------------------------------------------------------------------------
-# 6B. LIVING HEARTBEAT FLAME STREAK SVG (495 x 195)
+# 6B. LIVING FIRE PHOENIX + 3-STATE LIFE ENGINE STREAK SVG (495 x 195)
 # ---------------------------------------------------------------------------
-def build_fire_streak(mode, contrib_data):
+def build_fire_streak(mode, contrib_data, simulate_state="auto"):
     c = THEMES[mode]
     w, h = 495, 195
     st = contrib_data.get("streak") or {
@@ -762,39 +781,119 @@ def build_fire_streak(mode, contrib_data):
         "longest_range": "Nov 12 - Dec 13",
     }
 
-    css = """
-    @keyframes lubDub {
-      0% { transform: scale(0.96); opacity: 0.48; }
-      14% { transform: scale(1.13); opacity: 0.88; }
-      26% { transform: scale(1.01); opacity: 0.42; }
-      40% { transform: scale(1.24); opacity: 0.72; }
-      78%, 100% { transform: scale(1.36); opacity: 0; }
-    }
-    @keyframes numBreath {
-      0%, 100% { opacity: 0.92; }
-      40% { opacity: 1; }
-    }
-    @keyframes ecgMove {
-      0% { stroke-dashoffset: 504; }
-      100% { stroke-dashoffset: 0; }
-    }
-    @keyframes sparkUp {
-      0% { transform: translateY(0px); opacity: 0; }
-      22% { opacity: 0.95; }
-      100% { transform: translateY(-22px); opacity: 0; }
-    }
-    .lub-ring { transform-box: fill-box; transform-origin: center; animation: lubDub 1.9s ease-out infinite; }
-    .lub-ring2 { transform-box: fill-box; transform-origin: center; animation: lubDub 1.9s ease-out 0.35s infinite; }
-    .num-alive { animation: numBreath 1.9s ease-in-out infinite; }
-    .ecg-pulse { stroke-dasharray: 84 420; animation: ecgMove 2.6s linear infinite; }
-    .em1 { animation: sparkUp 1.8s ease-out 0.0s infinite; }
-    .em2 { animation: sparkUp 2.1s ease-out 0.65s infinite; }
-    .em3 { animation: sparkUp 1.6s ease-out 1.2s infinite; }
+    cur_num = int(re.sub(r"\D", "", str(st.get("current_streak", "0"))) or 0)
+    today_lvl = int(contrib_data.get("today_level", 1))
+
+    if simulate_state != "auto":
+        life_state = simulate_state.upper()
+    else:
+        if cur_num == 0:
+            life_state = "DEAD"
+        elif today_lvl > 0:
+            life_state = "THRIVING"
+        else:
+            life_state = "AT_RISK"
+
+    disp_streak = "0" if life_state == "DEAD" else str(cur_num)
+    if life_state == "DEAD":
+        tier_label = "FALLEN ASH"
+        sub_label = "COMMIT TO REVIVE"
+        hp_cells = 0
+        bpm_text = "0 BPM | FLATLINED"
+        orbit_dur = "0s"
+        beat_dur = "0s"
+        ecg_dur = "0s"
+    else:
+        if cur_num <= 3:
+            tier_label = "EMBER HATCHLING"
+        elif cur_num <= 13:
+            tier_label = "FLAME PHOENIX"
+        elif cur_num <= 29:
+            tier_label = "SOLAR PHOENIX"
+        else:
+            tier_label = "IMMORTAL PHOENIX"
+
+        if life_state == "THRIVING":
+            sub_label = st["current_range"]
+            hp_cells = 5
+            bpm_text = "78 BPM | ALIVE"
+            orbit_dur = "4.6s"
+            beat_dur = "1.9s"
+            ecg_dur = "2.5s"
+        else:
+            sub_label = "COMMIT TODAY TO SURVIVE"
+            hp_cells = 2
+            bpm_text = "132 BPM | AT RISK"
+            orbit_dur = "2.5s"
+            beat_dur = "1.05s"
+            ecg_dur = "1.35s"
+
+    ash_main = "#4E4642" if mode == "dark" else "#9E948E"
+    ash_dark = "#332D2A" if mode == "dark" else "#786E68"
+    smoke_col = "#8A817C" if mode == "dark" else "#8E847E"
+    dead_red = "#E52B12" if mode == "dark" else "#B81D0A"
+
+    css = f"""
+    @keyframes lubDub {{
+      0% {{ transform: scale(0.95); opacity: 0.45; }}
+      14% {{ transform: scale(1.13); opacity: 0.85; }}
+      26% {{ transform: scale(1.01); opacity: 0.40; }}
+      40% {{ transform: scale(1.24); opacity: 0.70; }}
+      78%, 100% {{ transform: scale(1.36); opacity: 0; }}
+    }}
+    @keyframes wingL {{
+      0%, 100% {{ transform: rotate(0deg) translateY(0px); }}
+      42% {{ transform: rotate(-8deg) translateY(-2px); }}
+    }}
+    @keyframes wingR {{
+      0%, 100% {{ transform: rotate(0deg) translateY(0px); }}
+      42% {{ transform: rotate(8deg) translateY(-2px); }}
+    }}
+    @keyframes eyeBlink {{
+      0%, 92%, 100% {{ opacity: 1; }}
+      95%, 97% {{ opacity: 0.1; }}
+    }}
+    @keyframes ecgMove {{
+      0% {{ stroke-dashoffset: 504; }}
+      100% {{ stroke-dashoffset: 0; }}
+    }}
+    @keyframes sparkUp {{
+      0% {{ transform: translateY(0px); opacity: 0; }}
+      22% {{ opacity: 0.95; }}
+      100% {{ transform: translateY(-22px); opacity: 0; }}
+    }}
+    @keyframes smokeDrift {{
+      0% {{ transform: translate(0px, 0px) scale(0.75); opacity: 0; }}
+      25% {{ opacity: 0.45; }}
+      100% {{ transform: translate(5px, -24px) scale(1.55); opacity: 0; }}
+    }}
+    @keyframes flatBlink {{
+      0%, 49% {{ opacity: 1; }}
+      50%, 100% {{ opacity: 0.25; }}
+    }}
+    @keyframes hpPulse {{
+      0%, 100% {{ opacity: 0.65; }}
+      50% {{ opacity: 1; }}
+    }}
+    .lub-ring {{ transform-box: fill-box; transform-origin: center; animation: lubDub {beat_dur if life_state != 'DEAD' else '1s'} ease-out infinite; }}
+    .lub-ring2 {{ transform-box: fill-box; transform-origin: center; animation: lubDub {beat_dur if life_state != 'DEAD' else '1s'} ease-out 0.32s infinite; }}
+    .phx-wl {{ transform-origin: -2px 3px; animation: wingL {beat_dur if life_state != 'DEAD' else '1s'} ease-in-out infinite; }}
+    .phx-wr {{ transform-origin: 2px 3px; animation: wingR {beat_dur if life_state != 'DEAD' else '1s'} ease-in-out infinite; }}
+    .phx-eye {{ animation: eyeBlink 4.2s linear infinite; }}
+    .ecg-pulse {{ stroke-dasharray: 86 418; animation: ecgMove {ecg_dur if life_state != 'DEAD' else '1s'} linear infinite; }}
+    .em1 {{ animation: sparkUp 1.8s ease-out 0.0s infinite; }}
+    .em2 {{ animation: sparkUp 2.1s ease-out 0.65s infinite; }}
+    .em3 {{ animation: sparkUp 1.6s ease-out 1.2s infinite; }}
+    .sm1 {{ animation: smokeDrift 3.6s ease-out 0.0s infinite; }}
+    .sm2 {{ animation: smokeDrift 4.2s ease-out 1.2s infinite; }}
+    .sm3 {{ animation: smokeDrift 3.9s ease-out 2.4s infinite; }}
+    .flat-dot {{ animation: flatBlink 1.3s steps(1) infinite; }}
+    .hp-warn {{ animation: hpPulse 0.9s ease-in-out infinite; }}
     """
 
     defs = f"""
-    <radialGradient id="st-glow-{mode}" cx="0.5" cy="0.45" r="0.52">
-      <stop offset="0%" stop-color="{c['accent']}" stop-opacity="{'0.22' if mode == 'dark' else '0.12'}"/>
+    <radialGradient id="st-glow-{mode}" cx="0.5" cy="0.44" r="0.52">
+      <stop offset="0%" stop-color="{dead_red if life_state == 'DEAD' else c['accent']}" stop-opacity="{'0.10' if life_state == 'DEAD' else ('0.23' if mode == 'dark' else '0.12')}"/>
       <stop offset="100%" stop-color="{c['accent']}" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="st-comet-{mode}" x1="0" y1="0" x2="1" y2="1">
@@ -814,86 +913,136 @@ def build_fire_streak(mode, contrib_data):
     </linearGradient>
     <mask id="st-mask-{mode}">
       <rect width="{w}" height="{h}" fill="white"/>
-      <ellipse cx="247.5" cy="39" rx="14" ry="15" fill="black"/>
+      <ellipse cx="247.5" cy="40" rx="22" ry="15" fill="black"/>
     </mask>
     """
 
-    # Biomimetic 5-keyframe organic dancing outer flame & inner white-hot core
-    flame_outer_frames = ";".join([
-        "M0 6 C-9 5 -11 -4 -6 -11 C-4 -15 -3 -19 0 -24 C3 -19 5 -15 7 -11 C11 -4 9 5 0 6 Z",
-        "M0 6 C-10 4 -10 -5 -5 -13 C-2 -18 -5 -22 -2 -26 C2 -20 7 -15 8 -9 C11 -3 8 5 0 6 Z",
-        "M0 6 C-8 5 -12 -3 -7 -10 C-4 -14 1 -19 3 -25 C6 -18 8 -13 9 -8 C11 -2 9 5 0 6 Z",
-        "M0 6 C-9 4 -11 -6 -6 -13 C-3 -17 -1 -21 0 -27 C2 -21 6 -16 7 -10 C12 -4 9 5 0 6 Z",
-        "M0 6 C-9 5 -11 -4 -6 -11 C-4 -15 -3 -19 0 -24 C3 -19 5 -15 7 -11 C11 -4 9 5 0 6 Z",
-    ])
-    flame_inner_frames = ";".join([
-        "M0 5 C-4.5 4 -5 -1 -2.5 -6 C-1 -9 0 -11 0 -14 C1 -11 2.5 -9 3.5 -6 C5 -1 4.5 4 0 5 Z",
-        "M0 5 C-5 3.5 -4.5 -2 -2 -7 C-0.5 -10 -2 -13 -1 -16 C1 -12 3.5 -8 4 -5 C5 -1 4 4 0 5 Z",
-        "M0 5 C-4 4 -5.5 -1 -3 -5.5 C-1 -8 1 -11 1.5 -15 C3 -11 4 -8 4.5 -5 C5 -1 4.5 4 0 5 Z",
-        "M0 5 C-4.5 3.5 -5 -2 -2.5 -7 C-1 -10 0 -13 0 -16.5 C1.5 -12 3 -8.5 3.5 -5.5 C5 -1 4.5 4 0 5 Z",
-        "M0 5 C-4.5 4 -5 -1 -2.5 -6 C-1 -9 0 -11 0 -14 C1 -11 2.5 -9 3.5 -6 C5 -1 4.5 4 0 5 Z",
+    core_flame_frames = ";".join([
+        "M0 5 C-4 4 -4.5 -2 -2 -6.5 C-0.8 -9 0 -12 0 -15.5 C1 -12 2 -9 3 -6.5 C4.5 -2 4 4 0 5 Z",
+        "M0 5 C-4.5 3.5 -4 -3 -1.8 -7.5 C-0.5 -10 -1.5 -13 -0.8 -17 C1 -12.5 3 -9 3.5 -5.5 C4.5 -1 4 4 0 5 Z",
+        "M0 5 C-3.5 4 -5 -2 -2.5 -6 C-1 -8.5 1 -11.5 1.2 -16 C2.5 -12 3.8 -8.5 4 -5.5 C4.5 -1 4 4 0 5 Z",
+        "M0 5 C-4 4 -4.5 -2 -2 -6.5 C-0.8 -9 0 -12 0 -15.5 C1 -12 2 -9 3 -6.5 C4.5 -2 4 4 0 5 Z",
     ])
 
-    ecg_d = (
-        "M24 176 L154 176 L166 176 L173 171 L180 180 L187 164 L194 184 L201 173 L210 176 "
-        "L285 176 L293 172 L300 180 L307 166 L314 183 L321 176 L471 176"
+    ecg_alive_d = (
+        "M24 177 L154 177 L166 177 L173 172 L180 181 L187 166 L194 185 L201 174 L210 177 "
+        "L285 177 L293 173 L300 181 L307 168 L314 184 L321 177 L471 177"
     )
+
+    # Ring + Aura section
+    if life_state == "DEAD":
+        ring_svg = (
+            f'<g mask="url(#st-mask-{mode})">'
+            f'<circle cx="247.5" cy="80" r="36" fill="none" stroke="{c["rule"]}" stroke-width="3.6" stroke-dasharray="9 3"/>'
+            f'<circle cx="247.5" cy="80" r="29" fill="none" stroke="{c["grid"]}" stroke-width="1"/>'
+            f"</g>"
+        )
+        phoenix_svg = (
+            f'<g transform="translate(247.5, 40)">'
+            # Rising cold ash smoke wisps
+            f'<circle cx="-5" cy="-14" r="3.0" fill="{smoke_col}" class="sm1"/>'
+            f'<circle cx="4" cy="-16" r="2.5" fill="{smoke_col}" class="sm2"/>'
+            f'<circle cx="0" cy="-19" r="3.4" fill="{smoke_col}" class="sm3"/>'
+            # Drooped ash wings
+            f'<path d="M-3 2 C-10 4 -17 9 -21 15 C-15 14 -10 11 -4 7 Z" fill="{ash_dark}"/>'
+            f'<path d="M3 2 C10 4 17 9 21 15 C15 14 10 11 4 7 Z" fill="{ash_dark}"/>'
+            # Extinguished bowed head/body stone
+            f'<path d="M0 7 C-6 6 -8 0 -6 -6 C-4 -10 -2 -12 0 -14 C2 -12 4 -10 6 -6 C8 0 6 6 0 7 Z" fill="{ash_main}"/>'
+            f'<line x1="-2.8" y1="-6" x2="2.8" y2="-2" stroke="{c["bg"]}" stroke-width="1"/>'
+            f"</g>"
+        )
+        ecg_svg = (
+            f'<line x1="24" y1="177" x2="471" y2="177" stroke="{dead_red}" stroke-width="1.6" stroke-opacity="0.85"/>'
+            f'<circle cx="247.5" cy="177" r="3.4" fill="{dead_red}" class="flat-dot"/>'
+            + txt(471, 169, bpm_text, 8.6, dead_red, 700, "m", "end", extra='letter-spacing="0.4"')
+        )
+    else:
+        ring_svg = (
+            f'<circle cx="247.5" cy="80" r="36" fill="none" stroke="{c["accent"]}" stroke-width="1.4" class="lub-ring"/>'
+            f'<circle cx="247.5" cy="80" r="36" fill="none" stroke="{c["accent2"]}" stroke-width="1" class="lub-ring2"/>'
+            f"<g>"
+            f'<circle cx="247.5" cy="80" r="29" fill="none" stroke="{c["rule"]}" stroke-width="1.2" stroke-dasharray="3 5"/>'
+            f'<animateTransform attributeName="transform" type="rotate" from="360 247.5 80" to="0 247.5 80" dur="14s" repeatCount="indefinite"/>'
+            f"</g>"
+            f'<g mask="url(#st-mask-{mode})">'
+            f'<circle cx="247.5" cy="80" r="36" fill="none" stroke="{c["bar_bg"]}" stroke-width="4.2"/>'
+            f"<g>"
+            f'<circle cx="247.5" cy="80" r="36" fill="none" stroke="url(#st-comet-{mode})" stroke-width="4.4" '
+            f'stroke-linecap="round" stroke-dasharray="132 95"/>'
+            f'<circle cx="247.5" cy="44" r="6.4" fill="{c["accent2"]}" opacity="0.28"/>'
+            f'<circle cx="247.5" cy="44" r="3.3" fill="{c["accent2"]}"/>'
+            f'<animateTransform attributeName="transform" type="rotate" from="0 247.5 80" to="360 247.5 80" dur="{orbit_dur}" repeatCount="indefinite"/>'
+            f"</g>"
+            f"</g>"
+        )
+        phoenix_svg = (
+            f'<g transform="translate(247.5, 41)">'
+            # Rising sparks
+            f'<circle cx="-7" cy="-21" r="1.4" fill="{c["accent2"]}" class="em1"/>'
+            f'<circle cx="6" cy="-23" r="1.2" fill="{c["accent"]}" class="em2"/>'
+            f'<circle cx="0" cy="-26" r="1.5" fill="{c["accent2"]}" class="em3"/>'
+            # Sculpted left & right breathing fire wings
+            f'<g class="phx-wl">'
+            f'<path d="M-3 4 C-11 2 -19 -3 -25 -12 C-18 -11 -13 -8 -9 -5 C-14 -10 -18 -15 -20 -21 C-13 -17 -8 -12 -4 -5 Z" fill="url(#st-flame-{mode})"/>'
+            f"</g>"
+            f'<g class="phx-wr">'
+            f'<path d="M3 4 C11 2 19 -3 25 -12 C18 -11 13 -8 9 -5 C14 -10 18 -15 20 -21 C13 -17 8 -12 4 -5 Z" fill="url(#st-flame-{mode})"/>'
+            f"</g>"
+            # Phoenix body, crest plume & head
+            f'<path d="M0 7 C-7 5 -8 -3 -5 -10 C-3 -14 -2 -19 0 -24 C2 -19 3 -14 5 -10 C8 -3 7 5 0 7 Z" fill="url(#st-flame-{mode})"/>'
+            # Living morphing golden inner spirit flame
+            f'<path d="M0 5 C-4 4 -4.5 -2 -2 -6.5 C-0.8 -9 0 -12 0 -15.5 C1 -12 2 -9 3 -6.5 C4.5 -2 4 4 0 5 Z" fill="#FFD000">'
+            f'<animate attributeName="d" dur="0.95s" repeatCount="indefinite" values="{core_flame_frames}"/>'
+            f"</path>"
+            # Glowing blinking phoenix eyes
+            f'<circle cx="-2.2" cy="-10" r="0.95" fill="#FFF8DC" class="phx-eye"/>'
+            f'<circle cx="2.2" cy="-10" r="0.95" fill="#FFF8DC" class="phx-eye"/>'
+            f"</g>"
+        )
+        ecg_svg = (
+            f'<path d="{ecg_alive_d}" fill="none" stroke="{c["accent"]}" stroke-opacity="0.22" stroke-width="1.2" stroke-linejoin="round"/>'
+            f'<path d="{ecg_alive_d}" fill="none" stroke="url(#st-ecg-{mode})" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ecg-pulse"/>'
+            + txt(471, 169, bpm_text, 8.6, c["accent"] if life_state == "THRIVING" else dead_red, 700, "m", "end", extra='letter-spacing="0.4"')
+        )
+
+    # 5-Cell Vitality HP Bar (x=200..295, y=150)
+    hp_svg = []
+    for i in range(5):
+        hx = 200 + i * 19.5
+        lit = i < hp_cells
+        if lit:
+            h_fill = f"url(#st-ecg-{mode})" if life_state == "THRIVING" else dead_red
+            h_cls = ' class="hp-warn"' if life_state == "AT_RISK" else ""
+            hp_svg.append(f'<rect x="{hx:.1f}" y="150" width="16.5" height="4.5" rx="2" fill="{h_fill}"{h_cls}/>')
+        else:
+            hp_svg.append(f'<rect x="{hx:.1f}" y="150" width="16.5" height="4.5" rx="2" fill="{c["bar_bg"]}" stroke="{c["rule"]}" stroke-width="0.6"/>')
 
     b = [
         f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="8" fill="{c["bg"]}" stroke="{c["rule"]}" stroke-width="1"/>',
-        f'<circle cx="247.5" cy="82" r="78" fill="url(#st-glow-{mode})"/>',
+        f'<circle cx="247.5" cy="80" r="76" fill="url(#st-glow-{mode})"/>',
         # Column dividers
-        f'<line x1="156" y1="22" x2="156" y2="154" stroke="{c["rule"]}" stroke-width="1"/>',
-        f'<line x1="339" y1="22" x2="339" y2="154" stroke="{c["rule"]}" stroke-width="1"/>',
+        f'<line x1="154" y1="22" x2="154" y2="154" stroke="{c["rule"]}" stroke-width="1"/>',
+        f'<line x1="341" y1="22" x2="341" y2="154" stroke="{c["rule"]}" stroke-width="1"/>',
         # Left Column: Total Contributions
-        txt(80, 44, "TOTAL SHIPPED", 9.2, c["muted"], 600, "m", "middle", extra='letter-spacing="0.6"'),
-        txt(80, 86, st["total_all_time"], 27, c["ink"], 700, "s", "middle"),
-        txt(80, 111, "Total Contributions", 11.5, c["ink2"], 500, "s", "middle"),
-        txt(80, 130, st["total_range"], 9.6, c["muted"], 500, "m", "middle"),
+        txt(79, 44, "TOTAL SHIPPED", 9.2, c["muted"], 600, "m", "middle", extra='letter-spacing="0.6"'),
+        txt(79, 86, st["total_all_time"], 27, c["ink"], 700, "s", "middle"),
+        txt(79, 111, "Total Contributions", 11.5, c["ink2"], 500, "s", "middle"),
+        txt(79, 130, st["total_range"], 9.4, c["muted"], 500, "m", "middle"),
         # Right Column: Longest Streak
-        txt(415, 44, "PEAK ENDURANCE", 9.2, c["muted"], 600, "m", "middle", extra='letter-spacing="0.6"'),
-        txt(415, 86, st["longest_streak"], 27, c["accent2"], 700, "s", "middle"),
-        txt(415, 111, "Longest Streak", 11.5, c["ink2"], 500, "s", "middle"),
-        txt(415, 130, st["longest_range"], 9.6, c["muted"], 500, "m", "middle"),
-        # Center Living Flame Reactor Core
-        f'<circle cx="247.5" cy="82" r="40" fill="none" stroke="{c["accent"]}" stroke-width="1.4" class="lub-ring"/>',
-        f'<circle cx="247.5" cy="82" r="40" fill="none" stroke="{c["accent2"]}" stroke-width="1" class="lub-ring2"/>',
-        # Inner counter-rotating precision tick ring
-        f'<g>',
-        f'<circle cx="247.5" cy="82" r="32" fill="none" stroke="{c["rule"]}" stroke-width="1.3" stroke-dasharray="3 5"/>',
-        f'<animateTransform attributeName="transform" type="rotate" from="360 247.5 82" to="0 247.5 82" dur="14s" repeatCount="indefinite"/>',
-        f'</g>',
-        # Static track ring masked behind flame crown
-        f'<g mask="url(#st-mask-{mode})">',
-        f'<circle cx="247.5" cy="82" r="40" fill="none" stroke="{c["bar_bg"]}" stroke-width="4.5"/>',
-        # 360-degree orbiting molten comet arc + leading gold ember satellite
-        f'<g>',
-        f'<circle cx="247.5" cy="82" r="40" fill="none" stroke="url(#st-comet-{mode})" stroke-width="4.8" '
-        f'stroke-linecap="round" stroke-dasharray="145 107"/>',
-        f'<circle cx="247.5" cy="42" r="6.8" fill="{c["accent2"]}" opacity="0.28"/>',
-        f'<circle cx="247.5" cy="42" r="3.6" fill="{c["accent2"]}"/>',
-        f'<animateTransform attributeName="transform" type="rotate" from="0 247.5 82" to="360 247.5 82" dur="4.6s" repeatCount="indefinite"/>',
-        f'</g>',
-        f'</g>',
-        # Living multi-layer flickering flame crown + rising micro-embers
-        f'<g transform="translate(247.5, 41)">',
-        f'<circle cx="-4" cy="-22" r="1.4" fill="{c["accent2"]}" class="em1"/>',
-        f'<circle cx="3" cy="-24" r="1.2" fill="{c["accent"]}" class="em2"/>',
-        f'<circle cx="0" cy="-26" r="1.5" fill="{c["accent2"]}" class="em3"/>',
-        f'<path d="M0 6 C-9 5 -11 -4 -6 -11 C-4 -15 -3 -19 0 -24 C3 -19 5 -15 7 -11 C11 -4 9 5 0 6 Z" fill="url(#st-flame-{mode})">'
-        f'<animate attributeName="d" dur="1.25s" repeatCount="indefinite" values="{flame_outer_frames}"/>'
-        f'</path>',
-        f'<path d="M0 5 C-4.5 4 -5 -1 -2.5 -6 C-1 -9 0 -11 0 -14 C1 -11 2.5 -9 3.5 -6 C5 -1 4.5 4 0 5 Z" fill="#FFD000">'
-        f'<animate attributeName="d" dur="0.85s" repeatCount="indefinite" values="{flame_inner_frames}"/>'
-        f'</path>',
-        f'</g>',
-        # Center streak readout
-        txt(247.5, 92, st["current_streak"], 30, c["ink"], 700, "s num-alive", "middle"),
-        txt(247.5, 141, "LIVE STREAK", 10.6, c["accent"], 700, "m", "middle", extra='letter-spacing="0.7"'),
-        txt(247.5, 156, st["current_range"], 9.6, c["muted"], 500, "m", "middle"),
-        # Bottom Living ECG Vital-Sign Waveform
-        f'<path d="{ecg_d}" fill="none" stroke="{c["accent"]}" stroke-opacity="0.22" stroke-width="1.2" stroke-linejoin="round"/>',
-        f'<path d="{ecg_d}" fill="none" stroke="url(#st-ecg-{mode})" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ecg-pulse"/>',
+        txt(416, 44, "PEAK ENDURANCE", 9.2, c["muted"], 600, "m", "middle", extra='letter-spacing="0.6"'),
+        txt(416, 86, st["longest_streak"], 27, c["accent2"], 700, "s", "middle"),
+        txt(416, 111, "Longest Streak", 11.5, c["ink2"], 500, "s", "middle"),
+        txt(416, 130, st["longest_range"], 9.4, c["muted"], 500, "m", "middle"),
+        # Center Living Phoenix + Streak Ring
+        ring_svg,
+        phoenix_svg,
+        txt(247.5, 90, disp_streak, 28, c["muted"] if life_state == "DEAD" else c["ink"], 700, "s", "middle"),
+        txt(247.5, 130, tier_label, 10.0, dead_red if life_state == "DEAD" else c["accent"], 700, "m", "middle", extra='letter-spacing="0.7"'),
+        txt(247.5, 143, sub_label, 9.0, c["muted"], 500, "m", "middle"),
+        "".join(hp_svg),
+        # Bottom Vital-Sign ECG / Flatline Monitor
+        txt(24, 169, "LIFE VITALITY", 8.4, c["muted"], 600, "m", "start", extra='letter-spacing="0.5"'),
+        ecg_svg,
     ]
 
     return svg_wrap(
@@ -902,234 +1051,188 @@ def build_fire_streak(mode, contrib_data):
         css,
         defs,
         "".join(b),
-        f"Living Flame Streak for N-AVTEJ: {st['current_streak']} days current streak, {st['total_all_time']} total contributions, {st['longest_streak']} days longest streak",
+        f"Living Fire Phoenix Streak ({life_state}): {disp_streak} days current streak, {st['total_all_time']} total contributions, {st['longest_streak']} days peak streak",
     )
 
 
 # ---------------------------------------------------------------------------
-# 7. TRUE 360-DEGREE 3D ORBITING 365-DAY SOLAR CONTRIBUTION REACTOR (1000 x 390)
+# 7. ANIMATED 3D ISOMETRIC 53x7 MOLTEN WAVE TERRAIN (1000 x 320)
 # ---------------------------------------------------------------------------
 def build_fire_contributions(mode, contrib_data):
     c = THEMES[mode]
-    w, h = 1000, 390
+    w, h = 1000, 320
     weeks = contrib_data["weeks"]
     num_weeks = len(weeks)
-    total_str = contrib_data.get("total_contributions", "1,929")
+    total_str = contrib_data.get("total_contributions", "1,931")
     active_days = contrib_data.get("active_days", 149)
-    peak_streak = contrib_data.get("peak_streak", 32)
+
+    # Monthly sums for upper-right 12-month mini velocity histogram
+    monthly_sums = contrib_data.get("monthly_sums")
+    if not monthly_sums:
+        month_abbr = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+        mb, mo = {}, []
+        for wk in weeks:
+            ym = wk["start"][:7]
+            if ym not in mb:
+                mb[ym] = 0
+                mo.append(ym)
+            mb[ym] += sum(wk["levels"])
+        monthly_sums = [{"label": month_abbr[int(ym[5:7]) - 1], "sum": mb[ym]} for ym in mo[-12:]]
 
     css = """
-    @keyframes corePulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.95; } }
-    @keyframes hdrDot { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-    .core-glow { animation: corePulse 3.2s ease-in-out infinite; }
+    @keyframes moltenWave {
+      0%, 100% { transform: translateY(0px); }
+      40% { transform: translateY(-7.5px); }
+      75% { transform: translateY(2px); }
+    }
+    @keyframes hdrDot { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    @keyframes peakSpark {
+      0% { transform: translateY(0px); opacity: 0; }
+      25% { opacity: 0.92; }
+      100% { transform: translateY(-24px); opacity: 0; }
+    }
+    .wk { animation: moltenWave 4.4s ease-in-out infinite; }
     .hdot { animation: hdrDot 2.2s ease-in-out infinite; }
+    .ps1 { animation: peakSpark 2.8s ease-out 0.0s infinite; }
+    .ps2 { animation: peakSpark 3.4s ease-out 0.9s infinite; }
+    .ps3 { animation: peakSpark 3.1s ease-out 1.8s infinite; }
     """
 
     defs = f"""
-    <radialGradient id="orb-floor-{mode}" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0%" stop-color="{c['accent']}" stop-opacity="{'0.22' if mode == 'dark' else '0.11'}"/>
-      <stop offset="65%" stop-color="{c['accent3']}" stop-opacity="{'0.06' if mode == 'dark' else '0.03'}"/>
-      <stop offset="100%" stop-color="{c['accent']}" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="orb-core-{mode}" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0%" stop-color="{c['accent2']}" stop-opacity="{'0.34' if mode == 'dark' else '0.18'}"/>
-      <stop offset="55%" stop-color="{c['accent']}" stop-opacity="{'0.14' if mode == 'dark' else '0.07'}"/>
-      <stop offset="100%" stop-color="{c['accent']}" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="orb-gimbal-{mode}" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{c['accent3']}" stop-opacity="0.85"/>
-      <stop offset="50%" stop-color="{c['accent']}" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="{c['accent2']}" stop-opacity="0.85"/>
+    <linearGradient id="mbar-{mode}" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="{c['accent3']}"/>
+      <stop offset="55%" stop-color="{c['accent']}"/>
+      <stop offset="100%" stop-color="{c['accent2']}"/>
     </linearGradient>
+    <radialGradient id="terr-glow-{mode}" cx="0.56" cy="0.66" r="0.48">
+      <stop offset="0%" stop-color="{c['accent']}" stop-opacity="{'0.15' if mode == 'dark' else '0.07'}"/>
+      <stop offset="100%" stop-color="{c['accent']}" stop-opacity="0"/>
+    </radialGradient>
     """
 
-    # Thermal 5-tier colors (body_front, cap_front, body_back)
     pal_dark = [
-        ("#221714", "#2E201B", "#17100E"),
-        ("#9E2300", "#C93300", "#6B1700"),
-        ("#E63E00", "#FF5E00", "#9E2A00"),
-        ("#FF7700", "#FFA000", "#B55200"),
-        ("#FFAE00", "#FFE033", "#C77D00"),
+        ("#1D1411", "#140E0C", "#0F0A09"),
+        ("#A82400", "#7D1A00", "#591200"),
+        ("#FF4500", "#C73200", "#8F2200"),
+        ("#FF8400", "#D16000", "#9C4200"),
+        ("#FFD000", "#FF9500", "#C95B00"),
     ]
     pal_light = [
-        ("#E5D8CE", "#EFE5DD", "#D9C9BC"),
-        ("#D66130", "#E87A48", "#B54D22"),
-        ("#CC3800", "#E64F14", "#9E2A00"),
-        ("#E06400", "#F58216", "#B34E00"),
-        ("#D98A00", "#F5B301", "#A86900"),
+        ("#EDE2DA", "#E0D2C8", "#D4C4B8"),
+        ("#E06D3B", "#C25425", "#9E4019"),
+        ("#D93D00", "#B33000", "#8C2400"),
+        ("#EB6A00", "#C45200", "#993D00"),
+        ("#F59E0B", "#D97706", "#B45309"),
     ]
     pal = pal_dark if mode == "dark" else pal_light
 
-    CX, CY = 500.0, 234.0
-    RX, RY = 326.0, 82.0
-    K = 16
-    DUR = "24s"
-
-    weekly_sums = [sum(wk["levels"]) for wk in weeks]
-    max_w_sum = max(1, max(weekly_sums))
-
-    back_elems = []
-    front_elems = []
-
-    for w_idx, wk in enumerate(weeks):
-        lvls = wk["levels"]
-        w_sum = sum(lvls)
-        max_lvl = max(lvls) if lvls else 0
-        tier = 0 if w_sum == 0 else min(4, max(1, max_lvl))
-        base_h = 9.0 if w_sum == 0 else (15.0 + (w_sum / max_w_sum) * 44.0)
-
-        col_front_body, col_front_cap, col_back_body = pal[tier]
-
-        back_d_frames = []
-        back_op_frames = []
-        front_d_frames = []
-        front_cap_frames = []
-        front_op_frames = []
-
-        theta0 = (2.0 * math.pi * w_idx) / num_weeks
-        for k in range(K + 1):
-            phi = theta0 + (2.0 * math.pi * k) / K
-            s_phi = math.sin(phi)
-            c_phi = math.cos(phi)
-            p = 1.0 + 0.28 * c_phi
-
-            x = round(CX + RX * s_phi)
-            y = round(CY + RY * c_phi)
-            hw = max(3, round(3.8 * p))
-            hd = max(1, round(1.9 * p))
-            ht = max(3, round(base_h * p))
-
-            body_d = f"M{x-hw} {y}L{x} {y+hd}L{x+hw} {y}L{x+hw} {y-ht}L{x} {y-ht+hd}L{x-hw} {y-ht}Z"
-            back_d_frames.append(body_d)
-            front_d_frames.append(body_d)
-
-            if tier > 0:
-                cap_d = f"M{x-hw} {y-ht}L{x} {y-ht-hd}L{x+hw} {y-ht}L{x} {y-ht+hd}Z"
-                front_cap_frames.append(cap_d)
-
-            if c_phi < -0.02:
-                ob = 0.14 + 0.36 * ((-c_phi) ** 0.7)
-                back_op_frames.append(f"{ob:.2f}")
-                front_op_frames.append("0")
-            else:
-                of = 0.20 + 0.80 * (max(0.0, c_phi) ** 0.65)
-                back_op_frames.append("0")
-                front_op_frames.append(f"{of:.2f}")
-
-        b_d_vals = ";".join(back_d_frames)
-        b_op_vals = ";".join(back_op_frames)
-        f_op_vals = ";".join(front_op_frames)
-
-        back_elems.append(
-            f'<path d="{back_d_frames[0]}" fill="{col_back_body}" opacity="{back_op_frames[0]}">'
-            f'<animate attributeName="d" dur="{DUR}" repeatCount="indefinite" values="{b_d_vals}"/>'
-            f'<animate attributeName="opacity" dur="{DUR}" repeatCount="indefinite" values="{b_op_vals}"/>'
-            f"</path>"
-        )
-
-        front_elems.append(
-            f'<path d="{front_d_frames[0]}" fill="{col_front_body}" opacity="{front_op_frames[0]}">'
-            f'<animate attributeName="d" dur="{DUR}" repeatCount="indefinite" values="{b_d_vals}"/>'
-            f'<animate attributeName="opacity" dur="{DUR}" repeatCount="indefinite" values="{f_op_vals}"/>'
-            f"</path>"
-        )
-
-        if tier > 0:
-            c_d_vals = ";".join(front_cap_frames)
-            front_elems.append(
-                f'<path d="{front_cap_frames[0]}" fill="{col_front_cap}" opacity="{front_op_frames[0]}">'
-                f'<animate attributeName="d" dur="{DUR}" repeatCount="indefinite" values="{c_d_vals}"/>'
-                f'<animate attributeName="opacity" dur="{DUR}" repeatCount="indefinite" values="{f_op_vals}"/>'
-                f"</path>"
-            )
-
-    # 12 Orbiting 3D Month Beacons along outer equatorial ring
-    month_names = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-    seen_months = set()
-    month_beacons = []
-    RX_M, RY_M = 368.0, 98.0
-    for w_idx, wk in enumerate(weeks):
-        dt = datetime.date.fromisoformat(wk["start"])
-        if dt.month not in seen_months:
-            seen_months.add(dt.month)
-            label = month_names[dt.month - 1]
-            theta0 = (2.0 * math.pi * w_idx) / num_weeks
-            xs, ys, ops = [], [], []
-            for k in range(K + 1):
-                phi = theta0 + (2.0 * math.pi * k) / K
-                s_phi, c_phi = math.sin(phi), math.cos(phi)
-                xs.append(str(round(CX + RX_M * s_phi)))
-                ys.append(str(round(CY + 4.0 + RY_M * c_phi)))
-                op = 0.22 + 0.76 * ((c_phi + 1.0) / 2.0) ** 1.3
-                ops.append(f"{op:.2f}")
-            month_beacons.append(
-                f'<text x="{xs[0]}" y="{ys[0]}" font-size="9.5" fill="{c["muted"]}" font-weight="600" '
-                f'text-anchor="middle" class="m" opacity="{ops[0]}">{label}'
-                f'<animate attributeName="x" dur="{DUR}" repeatCount="indefinite" values="{";".join(xs)}"/>'
-                f'<animate attributeName="y" dur="{DUR}" repeatCount="indefinite" values="{";".join(ys)}"/>'
-                f'<animate attributeName="opacity" dur="{DUR}" repeatCount="indefinite" values="{";".join(ops)}"/>'
-                f"</text>"
-            )
-
     b = [
         f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" fill="{c["bg"]}" stroke="{c["rule"]}" stroke-width="1"/>',
-        # Header
-        f'<circle cx="30" cy="25" r="3.5" fill="{c["accent"]}" class="hdot"/>',
-        txt(44, 29, "365-DAY 3D ORBITAL CONTRIBUTION REACTOR", 12.2, c["ink"], 700, "m", extra='letter-spacing="0.5"'),
+        f'<rect x="1" y="45" width="{w-2}" height="{h-46}" rx="9" fill="url(#terr-glow-{mode})"/>',
+        # Header bar
+        f'<circle cx="30" cy="24" r="3.5" fill="{c["accent"]}" class="hdot"/>',
+        txt(44, 28, "365-DAY 3D ISOMETRIC CONTRIBUTION TERRAIN", 12.2, c["ink"], 700, "m", extra='letter-spacing="0.5"'),
         txt(
             972,
-            29,
-            f"{total_str} CONTRIBUTIONS  |  {active_days} ACTIVE DAYS  |  360-DEGREE LIVE 3D ORBIT",
-            10.5,
+            28,
+            f"{total_str} CONTRIBUTIONS  |  {active_days} ACTIVE DAYS  |  LIVE MOLTEN WAVE",
+            10.6,
             c["accent"],
             600,
             "m",
             "end",
         ),
         f'<line x1="24" y1="44" x2="976" y2="44" stroke="{c["rule"]}" stroke-width="1"/>',
-        # Corner HUD Callouts (well clear of tilted 3D ellipse)
-        txt(28, 68, "ORBITAL CADENCE", 9.2, c["muted"], 600, "m", extra='letter-spacing="0.6"'),
-        txt(28, 84, f"{num_weeks} WEEKS / 371 DAYS", 11.5, c["ink"], 700, "m"),
-        txt(28, 99, "PEAK VELOCITY: Q4", 9.6, c["accent"], 600, "m"),
-        txt(972, 68, "THERMAL OUTPUT", 9.2, c["muted"], 600, "m", "end", extra='letter-spacing="0.6"'),
-        txt(972, 84, f"{active_days} ACTIVE SHIPPING DAYS", 11.5, c["ink"], 700, "m", "end"),
-        txt(972, 99, f"PEAK STREAK: {peak_streak} DAYS", 9.6, c["accent2"], 600, "m", "end"),
-        # Ambient 3D floor glow & orbital reference rings
-        f'<ellipse cx="500" cy="242" rx="340" ry="96" fill="url(#orb-floor-{mode})"/>',
-        f'<ellipse cx="500" cy="234" rx="326" ry="82" fill="none" stroke="{c["rule"]}" stroke-width="1" stroke-dasharray="4 6"/>',
-        f'<ellipse cx="500" cy="234" rx="368" ry="98" fill="none" stroke="{c["grid"]}" stroke-width="1"/>',
-        f'<ellipse cx="500" cy="336" rx="295" ry="28" fill="url(#orb-floor-{mode})" opacity="0.55"/>',
-        # LAYER 1: Back hemisphere 3D pillars (behind central gyro-core)
-        f'<g id="orbit-back">{"".join(back_elems)}</g>',
-        # LAYER 2: Central 3D Molten Gyroscopic Core (elevated cleanly above front pillar tips)
-        f'<g id="gyro-core">',
-        f'<circle cx="500" cy="192" r="74" fill="url(#orb-core-{mode})" class="core-glow"/>',
-        f'<g transform="translate(500, 192)">',
-        f'<ellipse cx="0" cy="0" rx="58" ry="18" fill="none" stroke="url(#orb-gimbal-{mode})" stroke-width="1.3" opacity="0.72">'
-        f'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="16s" repeatCount="indefinite"/>'
-        f"</ellipse>",
-        f'<ellipse cx="0" cy="0" rx="20" ry="52" fill="none" stroke="{c["accent2"]}" stroke-width="1" stroke-dasharray="4 4" opacity="0.55">'
-        f'<animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="22s" repeatCount="indefinite"/>'
-        f"</ellipse>",
-        f"</g>",
-        f'<circle cx="500" cy="192" r="44" fill="{c["panel"]}" stroke="{c["accent"]}" stroke-width="1.5"/>',
-        f'<circle cx="500" cy="192" r="38" fill="none" stroke="{c["rule"]}" stroke-width="1" stroke-dasharray="2 3"/>',
-        txt(500, 175, "360° 3D", 9.0, c["accent2"], 700, "m", "middle", extra='letter-spacing="0.6"'),
-        txt(500, 198, total_str, 22.5, c["ink"], 700, "s", "middle"),
-        txt(500, 213, "365-DAY FORGE", 8.0, c["muted"], 600, "m", "middle", extra='letter-spacing="0.5"'),
-        f"</g>",
-        # LAYER 3: Front hemisphere 3D pillars (in front of central gyro-core)
-        f'<g id="orbit-front">{"".join(front_elems)}</g>',
-        # LAYER 4: 12 Orbiting 3D Month Beacons
-        f'<g id="orbit-months">{"".join(month_beacons)}</g>',
-        # Bottom legend strip
-        txt(28, 374, "360-DEGREE 3D PERSPECTIVE PROJECTION  /  LIVE GITHUB CALENDAR", 9.6, c["muted"], 500, "m"),
-        txt(810, 374, "LESS", 9.5, c["muted"], 600, "m", "end"),
     ]
+
+    # Upper-right sky pocket: 12-Month Thermal Velocity Mini-Histogram (x=722..968, y=56..118)
+    max_m = max(1, max(m["sum"] for m in monthly_sums))
+    b.append(txt(724, 65, "12-MONTH VELOCITY", 8.8, c["muted"], 600, "m", extra='letter-spacing="0.6"'))
+    b.append(txt(968, 65, f"{total_str} YR", 9.0, c["accent2"], 700, "m", "end"))
+    b.append(f'<line x1="724" y1="104" x2="968" y2="104" stroke="{c["rule"]}" stroke-width="1"/>')
+    for idx, m_item in enumerate(monthly_sums[-12:]):
+        bx = 726 + idx * 20.4
+        bh = max(3.0, (m_item["sum"] / max_m) * 30.0)
+        b.append(f'<rect x="{bx:.1f}" y="{104.0 - bh:.1f}" width="13" height="{bh:.1f}" rx="2" fill="url(#mbar-{mode})" opacity="{0.32 if m_item["sum"] == 0 else 0.92}"/>')
+        b.append(txt(round(bx + 6.5, 1), 115, m_item["label"][0], 8.2, c["muted"], 500, "m", "middle"))
+
+    # Scaled-up 53x7 3D Isometric Molten Wave Terrain
+    dx_w, dy_w = 14.2, 2.25
+    dx_d, dy_d = -11.4, 5.8
+    ox = 500.0 - ((num_weeks - 1) * dx_w + 6 * dx_d) / 2.0
+    oy = 118.0
+
+    ux, uy = 6.0, 0.95
+    vx, vy = -4.7, 2.40
+    heights = [3.2, 11.0, 20.0, 30.0, 42.0]
+
+    # Projected isometric Month labels along front-bottom edge (d = 7.45, never occluded by rising cubes)
+    month_abbr = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    last_m = None
+    last_mx = -100.0
+    for w_idx, wk in enumerate(weeks):
+        dt = datetime.date.fromisoformat(wk["start"])
+        if dt.month != last_m:
+            mx = ox + w_idx * dx_w + 7.25 * dx_d
+            my = oy + w_idx * dy_w + 7.25 * dy_d + 8.0
+            if mx - last_mx >= 48 and my <= 290:
+                b.append(txt(round(mx, 1), round(my, 1), month_abbr[dt.month - 1], 8.8, c["muted"], 600, "m", "middle"))
+                last_mx = mx
+            last_m = dt.month
+
+    # Projected isometric Day labels along left edge (w = -1.35)
+    for d_idx, d_lbl in ((0, "SUN"), (3, "WED"), (6, "SAT")):
+        lx = ox + (-1.45) * dx_w + d_idx * dx_d
+        ly = oy + (-1.45) * dy_w + d_idx * dy_d + 2.0
+        b.append(txt(round(lx, 1), round(ly, 1), d_lbl, 8.6, c["muted"], 600, "m", "end"))
+
+    # Render 53 animated week groups back-to-front
+    spark_classes = ["ps1", "ps2", "ps3"]
+    spark_count = 0
+    week_groups = []
+    for w_idx, wk in enumerate(weeks):
+        delay = -(w_idx * 0.085)
+        lvls = wk["levels"]
+        parts = [f'<g class="wk" style="animation-delay:{delay:.2f}s">']
+        for d_idx in range(7):
+            lvl = max(0, min(4, int(lvls[d_idx])))
+            cx = ox + w_idx * dx_w + d_idx * dx_d
+            cy = oy + w_idx * dy_w + d_idx * dy_d
+            ht = heights[lvl]
+            col_top, col_left, col_right = pal[lvl]
+
+            bx0, by0 = cx - ux - vx, cy - uy - vy
+            bx1, by1 = cx + ux - vx, cy + uy - vy
+            bx2, by2 = cx + ux + vx, cy + uy + vy
+            bx3, by3 = cx - ux + vx, cy - uy + vy
+
+            ty0, ty1, ty2, ty3 = by0 - ht, by1 - ht, by2 - ht, by3 - ht
+
+            parts.append(
+                f'<path d="M{bx3:.1f} {ty3:.1f}L{bx2:.1f} {ty2:.1f}L{bx2:.1f} {by2:.1f}L{bx3:.1f} {by3:.1f}Z" fill="{col_left}"/>'
+                f'<path d="M{bx2:.1f} {ty2:.1f}L{bx1:.1f} {ty1:.1f}L{bx1:.1f} {by1:.1f}L{bx2:.1f} {by2:.1f}Z" fill="{col_right}"/>'
+                f'<path d="M{bx0:.1f} {ty0:.1f}L{bx1:.1f} {ty1:.1f}L{bx2:.1f} {ty2:.1f}L{bx3:.1f} {ty3:.1f}Z" fill="{col_top}"/>'
+            )
+
+            if lvl >= 3 and spark_count < 14:
+                scls = spark_classes[spark_count % 3]
+                parts.append(
+                    f'<circle cx="{cx:.1f}" cy="{cy - ht - 3.5:.1f}" r="{2.0 if lvl == 4 else 1.4}" '
+                    f'fill="{c["accent2"]}" class="{scls}"/>'
+                )
+                spark_count += 1
+        parts.append("</g>")
+        week_groups.append("".join(parts))
+
+    b.append("".join(week_groups))
+
+    # Footer legend
+    b.append(txt(28, 305, "53x7 ISOMETRIC 3D WAVE TERRAIN  /  LIVE GITHUB CONTRIBUTION CALENDAR", 9.6, c["muted"], 500, "m"))
+    b.append(txt(810, 305, "LESS", 9.5, c["muted"], 600, "m", "end"))
     for idx in range(5):
         lx = 818 + idx * 17
-        b.append(f'<rect x="{lx}" y="365" width="11" height="10" rx="2" fill="{pal[idx][1]}" stroke="{c["rule"]}" stroke-width="0.6"/>')
-    b.append(txt(910, 374, "MORE", 9.5, c["muted"], 600, "m", "start"))
+        b.append(f'<rect x="{lx}" y="296" width="11" height="10" rx="2" fill="{pal[idx][0]}" stroke="{c["rule"]}" stroke-width="0.6"/>')
+    b.append(txt(910, 305, "MORE", 9.5, c["muted"], 600, "m", "start"))
 
     return svg_wrap(
         w,
@@ -1137,7 +1240,7 @@ def build_fire_contributions(mode, contrib_data):
         css,
         defs,
         "".join(b),
-        f"360-Degree 3D Orbital Contribution Reactor for N-AVTEJ ({total_str} contributions across 365 days)",
+        f"Animated 3D Isometric 53x7 Molten Wave Terrain for N-AVTEJ ({total_str} contributions in the last year)",
     )
 
 
@@ -1191,6 +1294,12 @@ def main():
     parser = argparse.ArgumentParser(description="Build Molten Forge Fire SVGs for N-AVTEJ/N-AVTEJ")
     parser.add_argument("--live", action="store_true", help="Require live GitHub contribution data")
     parser.add_argument("--out-dir", default=DEFAULT_ASSETS, help="Output directory for SVG assets")
+    parser.add_argument(
+        "--simulate-state",
+        choices=["auto", "thriving", "at_risk", "dead"],
+        default="auto",
+        help="Override streak life state for QA preview testing",
+    )
     args = parser.parse_args()
 
     out_dir = os.path.abspath(args.out_dir)
@@ -1205,7 +1314,7 @@ def main():
         save(out_dir, f"separators/divider-{mode}.svg", build_divider(mode))
         save(out_dir, f"diagrams/ai-architecture-{mode}.svg", build_architecture_diagram(mode))
         save(out_dir, f"stats/languages-{mode}.svg", build_language_stats(mode))
-        save(out_dir, f"stats/fire-streak-{mode}.svg", build_fire_streak(mode, contrib_data))
+        save(out_dir, f"stats/fire-streak-{mode}.svg", build_fire_streak(mode, contrib_data, args.simulate_state))
         save(out_dir, f"stats/fire-contributions-{mode}.svg", build_fire_contributions(mode, contrib_data))
         save(out_dir, f"footer/footer-{mode}.svg", build_footer(mode))
         count += 7
