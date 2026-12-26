@@ -1,187 +1,299 @@
-"""Generates the SVG bento tiles (electric-blue storm theme) for the N-AVTEJ profile README.
-Run:  python tools/build_bento.py   (writes to ./assets). Edit PROJECTS / HERO text below, re-run."""
-import os, textwrap
+"""Generates unified Editorial Studio (light + dark) SVG plates for the N-AVTEJ GitHub profile README.
+
+Design grammar mirrors the Hallmark Studio portfolio system:
+- Cool studio-white proof paper (light) / deep GitHub-native obsidian plate (dark)
+- Blue-black / chalk ink hierarchy with subtle 1px architectural crop marks
+- Single restrained cadmium-orange construction hairline accent
+- Strictly static SVGs (zero flashing/pulsing animations; reduced-motion native)
+
+Run:
+    python tools/build_bento.py
+"""
+import os
+import textwrap
 from xml.sax.saxutils import escape as esc
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets")
 os.makedirs(OUT, exist_ok=True)
 
-BG, STROKE = "#080d1a", "#17264c"
-TXT, MUTED, BODY = "#EAF4FF", "#7F93B5", "#B5C6E3"
-ACC, CORE = "#3FA9FF", "#D6EEFF"          # electric blue, bolt core
-CHIP, CHIPS = "#0f1830", "#24396e"
-MONO = "'JetBrains Mono','SF Mono',ui-monospace,Menlo,Consolas,monospace"
+THEMES = {
+    "light": {
+        "bg": "#F4F7F8",
+        "surface": "#EAEFF2",
+        "ink": "#121826",
+        "ink2": "#3B4657",
+        "muted": "#616D7E",
+        "rule": "#CFD6DF",
+        "mark": "#4D5766",
+        "dot": "#C6CFD9",
+        "accent": "#DE6B20",
+        "chip_bg": "#E9EEF2",
+        "chip_stroke": "#CBD3DC",
+    },
+    "dark": {
+        "bg": "#0D1117",
+        "surface": "#141A23",
+        "ink": "#EDF2F7",
+        "ink2": "#AAB5C5",
+        "muted": "#7C8798",
+        "rule": "#252E3D",
+        "mark": "#6D798C",
+        "dot": "#222B39",
+        "accent": "#E87D35",
+        "chip_bg": "#151C26",
+        "chip_stroke": "#283344",
+    },
+}
+
+SERIF = "Georgia,'Times New Roman',ui-serif,serif"
 SANS = "'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif"
+MONO = "ui-monospace,'SF Mono',Menlo,Consolas,monospace"
 
-CSS = f"""
-text{{font-family:{SANS}}} .m{{font-family:{MONO}}}
-@keyframes blink{{50%{{opacity:0}}}}
-@keyframes pulse{{0%,100%{{opacity:1}}50%{{opacity:.3}}}}
-@keyframes strike{{0%,86%,100%{{opacity:.14}}87%{{opacity:1}}88%{{opacity:.25}}89%{{opacity:1}}90%{{opacity:.5}}91%{{opacity:1}}95%{{opacity:.14}}}}
-@keyframes flash{{0%,86%,100%{{opacity:0}}87%{{opacity:.20}}88%{{opacity:.04}}89%{{opacity:.26}}90%{{opacity:.08}}91%{{opacity:.18}}95%{{opacity:0}}}}
-@keyframes drift{{from{{transform:translateX(-40px)}}to{{transform:translateX(40px)}}}}
-.cur{{animation:blink 1s steps(1) infinite}} .dot{{animation:pulse 1.6s ease-in-out infinite}}
-.bolt{{opacity:.14;animation:strike 6s linear infinite}} .flash{{opacity:0;animation:flash 6s linear infinite}}
-.cloud{{animation:drift 9s ease-in-out infinite alternate}}
-"""
 
-DEFS = f"""<defs>
-<pattern id="g" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#14214a"/></pattern>
-<radialGradient id="glow" cx="1" cy="0" r="1"><stop offset="0" stop-color="{ACC}" stop-opacity=".22"/><stop offset="1" stop-color="{ACC}" stop-opacity="0"/></radialGradient>
-<radialGradient id="cloud" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2a4fb0" stop-opacity=".55"/><stop offset="1" stop-color="#2a4fb0" stop-opacity="0"/></radialGradient>
-<filter id="bg" x="-80%" y="-30%" width="260%" height="160%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>"""
+def svg_wrap(w, h, body, title=""):
+    t_tag = f"<title>{esc(title)}</title>" if title else ""
+    css = (
+        f".s{{font-family:{SERIF}}}"
+        f".b{{font-family:{SANS}}}"
+        f".m{{font-family:{MONO}}}"
+    )
+    return (
+        f'<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+        f'viewBox="0 0 {w} {h}" role="img">{t_tag}'
+        f"<style>{css}</style>{body}</svg>\n"
+    )
 
-def svg(w, h, body):
-    return (f'<?xml version="1.0" encoding="UTF-8"?>\n'
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img">'
-            f'<style>{CSS}</style>{DEFS}{body}</svg>')
 
-BOLT = "M22,0 L8,40 L23,43 L5,84 L17,87 L0,130"
-FORK = "M23,43 L38,66 L29,68 L42,92"
+def crop_marks(x, y, w, h, color, length=9, offset=7):
+    x1, y1 = x - offset, y - offset
+    x2, y2 = x + w + offset, y + h + offset
+    segs = [
+        # top-left
+        (x1, y, x1 + length, y),
+        (x, y1, x, y1 + length),
+        # top-right
+        (x2 - length, y, x2, y),
+        (x + w, y1, x + w, y1 + length),
+        # bottom-left
+        (x1, y + h, x1 + length, y + h),
+        (x, y2 - length, x, y2),
+        # bottom-right
+        (x2 - length, y + h, x2, y + h),
+        (x + w, y2 - length, x + w, y2),
+    ]
+    return "".join(
+        f'<line x1="{a}" y1="{b}" x2="{c}" y2="{d}" stroke="{color}" stroke-width="1"/>'
+        for a, b, c, d in segs
+    )
 
-def bolt(x, y, s=1.0, delay=0.0, flip=False):
-    """Lightning bolt: blue glow + white-hot core, flickers like a strike."""
-    sx = -s if flip else s
-    return (f'<g transform="translate({x},{y}) scale({sx},{s})" class="bolt" style="animation-delay:{delay}s" filter="url(#bg)">'
-            f'<path d="{BOLT}" fill="none" stroke="{ACC}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>'
-            f'<path d="{FORK}" fill="none" stroke="{ACC}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
-            f'<path d="{BOLT}" fill="none" stroke="{CORE}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>'
-            f'<path d="{FORK}" fill="none" stroke="{CORE}" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/></g>')
 
-def tile(x, y, w, h, glow=True, grid=False, clipid=None, flash_delay=None):
-    s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="20" fill="{BG}" stroke="{STROKE}"/>'
-    if grid: s += f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="20" fill="url(#g)"/>'
-    if glow: s += f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="20" fill="url(#glow)"/>'
-    if flash_delay is not None:
-        s += (f'<rect class="flash" style="animation-delay:{flash_delay}s" x="{x}" y="{y}" width="{w}" height="{h}" rx="20" fill="{ACC}"/>')
-    return s
+def txt(x, y, value, size=14, fill="#121826", weight=400, cls="b", anchor="start", extra=""):
+    return (
+        f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" '
+        f'font-weight="{weight}" text-anchor="{anchor}" class="{cls}" {extra}>'
+        f"{esc(value)}</text>"
+    )
 
-def t(x, y, s, size=14, fill=TXT, weight=400, mono=False, anchor="start", extra=""):
-    cls = ' class="m"' if mono else ""
-    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" font-weight="{weight}" text-anchor="{anchor}"{cls} {extra}>{esc(s)}</text>'
 
-def chips(x, y, items, maxw, size=11, cw=6.6, pad=16, h=22, gap=8):
-    s, cx, cy = "", x, y
-    for it in items:
-        w = len(it) * cw + pad
+def chips(x, y, items, maxw, c, size=11, cw=6.4, pad=16, h=22, gap=7):
+    out = []
+    cx, cy = x, y
+    for item in items:
+        w = int(len(item) * cw + pad)
         if cx + w > x + maxw:
-            cx, cy = x, cy + h + 10
-        s += f'<rect x="{cx:.0f}" y="{cy}" width="{w:.0f}" height="{h}" rx="{h/2}" fill="{CHIP}" stroke="{CHIPS}"/>'
-        s += t(cx + w / 2, cy + h / 2 + 4, it, size, TXT, 500, True, "middle")
+            cx, cy = x, cy + h + 7
+        out.append(
+            f'<rect x="{cx}" y="{cy}" width="{w}" height="{h}" rx="3" '
+            f'fill="{c["chip_bg"]}" stroke="{c["chip_stroke"]}" stroke-width="1"/>'
+        )
+        out.append(txt(cx + w / 2, cy + 15, item, size, c["ink2"], 500, "b", "middle"))
         cx += w + gap
-    return s
+    return "".join(out)
 
-# ---------- HERO (1000 x 452) ----------
-def hero():
-    b = tile(0, 0, 600, 270, grid=True, flash_delay=0)
-    b += '<clipPath id="c"><rect x="0" y="0" width="600" height="270" rx="20"/></clipPath>'
-    b += f'<g clip-path="url(#c)"><ellipse class="cloud" cx="430" cy="0" rx="260" ry="70" fill="url(#cloud)"/><ellipse class="cloud" cx="560" cy="10" rx="160" ry="50" fill="url(#cloud)" style="animation-delay:-4s"/></g>'
-    b += bolt(520, 0, 1.55, 0)
-    b += bolt(448, 0, 0.9, 0.35, flip=True)
-    b += t(36, 38, "~/navtej $ ship --solo", 13, MUTED, 400, True)
-    b += f'<rect class="cur" x="190" y="27" width="8" height="14" fill="{ACC}"/>'
-    b += t(36, 112, "NAVTEJ", 70, TXT, 800, extra='textLength="300" lengthAdjust="spacingAndGlyphs"')
-    b += t(36, 184, "MADIPADIGA", 70, "none", 800, extra=f'textLength="510" lengthAdjust="spacingAndGlyphs" stroke="{ACC}" stroke-width="1.6"')
-    b += t(36, 216, "Full-stack developer · AI product builder", 17, MUTED, 400, True)
-    b += f'<rect x="36" y="230" width="236" height="26" rx="13" fill="{ACC}" fill-opacity=".12" stroke="{ACC}" stroke-opacity=".6"/>'
-    b += f'<circle class="dot" cx="54" cy="243" r="4" fill="{ACC}"/>'
-    b += t(66, 247, "OPEN TO INTERNSHIPS", 12, ACC, 600, True)
 
-    b += tile(612, 0, 388, 130, glow=False)
-    b += t(640, 34, "BASE", 11, MUTED, 400, True)
-    b += t(640, 80, "Hyderabad, IN", 32, TXT, 700)
-    b += t(640, 108, "Aurora University · B.Tech CS '28", 14, MUTED, 400)
+def build_hero(mode):
+    c = THEMES[mode]
+    w, h = 1000, 300
+    b = [
+        f'<defs><pattern id="dots-{mode}" width="22" height="22" patternUnits="userSpaceOnUse">'
+        f'<circle cx="1.5" cy="1.5" r="0.9" fill="{c["dot"]}"/></pattern></defs>',
+        f'<rect width="{w}" height="{h}" rx="3" fill="{c["bg"]}"/>',
+        f'<rect x="14" y="14" width="{w-28}" height="108" fill="url(#dots-{mode})" opacity="0.55"/>',
+        f'<rect x="14" y="14" width="{w-28}" height="{h-28}" rx="2" fill="none" stroke="{c["rule"]}" stroke-width="1"/>',
+        crop_marks(14, 14, w - 28, h - 28, c["mark"], length=8, offset=5),
+        # Top editorial folio strip
+        txt(44, 46, "Hyderabad, India", 12, c["muted"], 500, "b"),
+        txt(220, 46, "B.Tech Computer Science, Class of 2028", 12, c["muted"], 500, "b"),
+        txt(956, 46, "Open to SWE & AI internships", 12, c["ink"], 500, "b", "end"),
+        f'<line x1="44" y1="62" x2="956" y2="62" stroke="{c["rule"]}" stroke-width="1"/>',
+        # Orange typographic construction guides behind display name (Studio signature)
+        f'<line x1="44" y1="98" x2="624" y2="98" stroke="{c["accent"]}" stroke-width="1" stroke-opacity="0.65"/>',
+        f'<line x1="44" y1="158" x2="624" y2="158" stroke="{c["accent"]}" stroke-width="1" stroke-opacity="0.85"/>',
+        # Display name
+        txt(44, 152, "Navtej Madipadiga", 56, c["ink"], 400, "s", extra='letter-spacing="-1.2"'),
+        # Role & concrete focus line
+        txt(44, 198, "Full-stack engineer and AI product builder.", 18, c["ink"], 500, "b"),
+        txt(
+            44,
+            226,
+            "Designing and shipping end-to-end web, mobile, and LLM systems solo — from schema to deployment.",
+            13.5,
+            c["ink2"],
+            400,
+            "b",
+        ),
+        # Bottom left link cues
+        f'<rect x="44" y="246" width="8" height="8" rx="1" fill="{c["accent"]}"/>',
+        txt(60, 254, "madipadiganavtej@gmail.com", 12.5, c["ink"], 500, "m"),
+        txt(295, 254, "github.com/N-AVTEJ", 12.5, c["muted"], 500, "m"),
+        # Vertical rule dividing right ledger
+        f'<line x1="658" y1="84" x2="658" y2="262" stroke="{c["rule"]}" stroke-width="1"/>',
+    ]
 
-    b += tile(612, 142, 388, 128, flash_delay=0.35)
-    b += bolt(958, 148, 0.62, 0.35)
-    b += t(640, 176, "BEST FINISH", 11, MUTED, 400, True)
-    b += t(640, 244, "2nd", 62, ACC, 800)
-    b += t(772, 214, "AVISHKRUTI", 24, TXT, 700)
-    b += t(772, 238, "Build-a-Thon · 50+ teams", 14, MUTED, 400)
+    # Right column factual ledger (3 crisp entries, zero fluff)
+    ledger = [
+        ("Education", "Aurora University, Hyderabad", "B.Tech CS (2024 – 2028)"),
+        ("Experience", "ElevanceSkills Intern", "Shipped DevLens AI end to end"),
+        ("Recognition", "2nd Place, AVISHKRUTI", "50+ teams · Finalist at IIT-H & IIT-M"),
+    ]
+    ly = 104
+    for i, (label, primary, secondary) in enumerate(ledger):
+        b.append(txt(684, ly, label, 11.5, c["muted"], 500, "b"))
+        b.append(txt(684, ly + 19, primary, 14.5, c["ink"], 600, "b"))
+        b.append(txt(684, ly + 36, secondary, 12, c["ink2"], 400, "b"))
+        if i < len(ledger) - 1:
+            b.append(
+                f'<line x1="684" y1="{ly + 48}" x2="956" y2="{ly + 48}" '
+                f'stroke="{c["rule"]}" stroke-width="1"/>'
+            )
+        ly += 62
 
-    b += tile(0, 282, 300, 170, glow=False)
-    b += t(28, 316, "ALSO", 11, MUTED, 400, True)
-    for i, (k, v) in enumerate([("Finalist", "IIT Hyderabad"), ("Finalist", "IIT Madras"), ("Top 1000", "Vibe Hacks")]):
-        y = 354 + i * 30
-        b += f'<text x="28" y="{y}" font-size="16" class="m"><tspan fill="{ACC}" font-weight="600">{k}</tspan><tspan fill="{TXT}" dx="10">{esc(v)}</tspan></text>'
+    return svg_wrap(
+        w,
+        h,
+        "".join(b),
+        "Navtej Madipadiga — Full-stack engineer and AI product builder, Hyderabad.",
+    )
 
-    b += tile(312, 282, 400, 170, glow=False)
-    b += t(340, 316, "STACK", 11, MUTED, 400, True)
-    b += chips(340, 332, ["Next.js", "React Native", "TypeScript", "Python", "Three.js", "Gemini", "Claude", "Supabase"], 344)
 
-    b += tile(724, 282, 276, 170, flash_delay=0.7)
-    b += bolt(962, 292, 0.55, 0.7)
-    b += f'<circle class="dot" cx="752" cy="312" r="4" fill="{ACC}"/>'
-    b += t(764, 316, "NOW BUILDING", 11, MUTED, 400, True)
-    for i, s in enumerate(["PromptForge", "DevLens v2", "VelvetCycle health"]):
-        y = 358 + i * 30
-        b += f'<text x="752" y="{y}" font-size="16" class="m"><tspan fill="{ACC}">›</tspan><tspan fill="{TXT}" dx="8">{esc(s)}</tspan></text>'
-    return svg(1000, 452, b)
-
-# ---------- PROJECT TILES (490 x 250) ----------
 PROJECTS = [
-    ("devlens", "01", "DevLens AI", "REPO ↗",
-     "Career intelligence for developers. Scans a GitHub profile, scores it on 6 dimensions, builds a month-by-month roadmap.",
-     "Honest Roast Mode: brutal, specific feedback on your repos.",
-     ["Next.js 15", "React 19", "Gemini", "Three.js", "Recharts"]),
-    ("buildmate", "02", "BuildMate", "LIVE ↗  ·  REPO ↗",
-     "Marketplace for student academic projects. Quotation, locked scope, payment, then delivery unlock.",
-     "Server-authoritative: payments, deadlines and delivery gating are never trusted from the client.",
-     ["Razorpay", "Google OAuth", "RBAC", "Vercel"]),
-    ("batsense", "03", "BATsense", "REPO ↗",
-     "Cricket game where your phone is the bat. Gyroscope and accelerometer decide swing speed and shot direction.",
-     "Deterministic swing-to-shot mapping, zero RNG. Your real swing is the game.",
-     ["JavaScript", "Gyro", "Three.js (WIP)", "Web Audio"]),
-    ("velvetcycle", "04", "VelvetCycle", "REPO ↗",
-     "Privacy-first period tracker built for India. Open source, no subscription.",
-     "Calculator-disguise lock, PIN + biometric, Hindi and Telugu, quick-commerce reminders.",
-     ["React Native", "Expo", "SecureStore"]),
-    ("autodoc", "05", "AutoDoc AI", "REPO ↗",
-     "Generates code documentation and detects doc drift when the code changes but the docs don't.",
-     "Multi-provider LLMs (Gemini, Anthropic, OpenAI) with a free tier.",
-     ["Vercel KV", "Gemini", "Claude", "OpenAI"]),
-    ("apex", "06", "Apex Moto Speedo", "REPO ↗",
-     "Open-source GPS speedometer PWA for motorcycles. MIT licensed.",
-     "Kalman-filtered speed, GPS jump rejection, dropout watchdog, superbike TFT UI.",
-     ["React", "Vite", "PWA", "Geolocation"]),
+    (
+        "devlens",
+        "01",
+        "DevLens AI",
+        "Live app + Source",
+        "Developer career intelligence engine that audits a GitHub profile across six engineering dimensions and generates a monthly roadmap.",
+        "Built during ElevanceSkills internship with structured Gemini outputs.",
+        ["Next.js 15", "React 19", "Gemini API", "Three.js", "Recharts"],
+    ),
+    (
+        "buildmate",
+        "02",
+        "BuildMate",
+        "Live app + Source",
+        "Escrow-style student project marketplace governing quotation, locked scope, server-verified Razorpay payments, and delivery gating.",
+        "Backend-authoritative HMAC payment verification and role-based access.",
+        ["TypeScript", "Razorpay", "Google OAuth", "RBAC", "Vercel"],
+    ),
+    (
+        "batsense",
+        "03",
+        "BATsense",
+        "Live app + Source",
+        "Motion-controlled cricket game turning a smartphone into a bat via real-time gyroscope and accelerometer telemetry.",
+        "Deterministic swing-to-shot physics with zero RNG and Web Audio cues.",
+        ["JavaScript", "DeviceMotion", "Gyroscope", "Web Audio"],
+    ),
+    (
+        "velvetcycle",
+        "04",
+        "VelvetCycle",
+        "Android Source",
+        "Privacy-first native Android period tracker built for India with calculator disguise lock, biometric PIN, and Hindi/Telugu support.",
+        "Offline-first architecture with encrypted on-device storage and no ads.",
+        ["Kotlin", "Android", "Encrypted Storage", "Hindi / Telugu"],
+    ),
+    (
+        "autodoc",
+        "05",
+        "AutoDoc AI",
+        "Source",
+        "Automated code documentation generator with drift detection that flags stale docs whenever source files change.",
+        "Multi-provider LLM router across Gemini, Claude, and OpenAI with Vercel KV.",
+        ["JavaScript", "Gemini", "Claude", "OpenAI", "Vercel KV"],
+    ),
+    (
+        "apex",
+        "06",
+        "Apex Moto Speedo",
+        "Live app + Source",
+        "High-contrast motorcycle GPS speedometer PWA engineered for glanceable road legibility and reliable speed tracking.",
+        "Kalman-filtered velocity smoothing, GPS jump rejection, and dropout watchdog.",
+        ["JavaScript", "PWA", "Geolocation API", "Kalman Filter"],
+    ),
 ]
 
-def project(i, num, name, links, desc, standout, stack):
-    d = round(i * 0.9, 2)
-    b = tile(0, 0, 490, 250, flash_delay=d)
-    b += f'<clipPath id="pc"><rect width="490" height="250" rx="20"/></clipPath><g clip-path="url(#pc)"><ellipse class="cloud" cx="440" cy="0" rx="150" ry="46" fill="url(#cloud)"/></g>'
-    b += bolt(452, 0, 0.8, d)
-    b += t(28, 36, num, 12, ACC, 600, True)
-    b += t(420, 36, links, 12, MUTED, 400, True, "end")
-    b += t(28, 80, name, 30, TXT, 800)
-    y = 110
-    for ln in textwrap.wrap(desc, 56)[:3]:
-        b += t(28, y, ln, 14, BODY); y += 20
-    y += 6
-    for k, ln in enumerate(textwrap.wrap(standout, 56)[:2]):
-        if k == 0:
-            b += f'<path transform="translate(28,{y-11})" d="M6,0 L0,7 L4,7 L2,13 L9,5 L5,5 Z" fill="{ACC}"/>'
-        b += t(46, y, ln, 13, ACC, 500); y += 18
-    b += chips(28, 212, stack, 434)
-    return svg(490, 250, b)
 
-# ---------- CONTACT (1000 x 120) ----------
-def contact():
-    b = tile(0, 0, 1000, 120, grid=True, flash_delay=0.5)
-    b += bolt(640, 0, 0.9, 0.5)
-    b += bolt(520, 0, 0.6, 1.1, flip=True)
-    b += t(32, 62, "Ship fast. Learn faster. Build smarter.", 28, TXT, 800, extra='textLength="560" lengthAdjust="spacingAndGlyphs"')
-    b += f'<rect class="cur" x="602" y="40" width="12" height="26" fill="{ACC}"/>'
-    b += t(32, 94, "Open to internships · collaborations · hackathon teams", 13, MUTED, 400, True)
-    b += t(968, 58, "madipadiganavtej@gmail.com", 17, ACC, 600, True, "end")
-    b += t(968, 88, "github.com/N-AVTEJ", 14, MUTED, 400, True, "end")
-    return svg(1000, 120, b)
+def build_project(mode, num, name, badge, desc, detail, stack):
+    c = THEMES[mode]
+    w, h = 490, 236
+    b = [
+        f'<rect width="{w}" height="{h}" rx="3" fill="{c["bg"]}"/>',
+        f'<rect x="10" y="10" width="{w-20}" height="{h-20}" rx="2" fill="none" stroke="{c["rule"]}" stroke-width="1"/>',
+        crop_marks(10, 10, w - 20, h - 20, c["mark"], length=6, offset=4),
+        # Top ink hairline accent on left
+        f'<line x1="28" y1="26" x2="54" y2="26" stroke="{c["accent"]}" stroke-width="1.5"/>',
+        txt(64, 30, num, 11.5, c["muted"], 500, "m"),
+        txt(462, 30, badge, 11.5, c["muted"], 500, "b", "end"),
+        txt(28, 68, name, 27, c["ink"], 400, "s", extra='letter-spacing="-0.4"'),
+    ]
 
-def write(name, s):
-    with open(os.path.join(OUT, name), "w", encoding="utf-8") as f: f.write(s)
+    y = 95
+    for line in textwrap.wrap(desc, 58)[:3]:
+        b.append(txt(28, y, line, 13, c["ink2"], 400, "b"))
+        y += 18
 
-write("hero.svg", hero())
-for i, (slug, *rest) in enumerate(PROJECTS): write(f"p-{slug}.svg", project(i, *rest))
-write("contact.svg", contact())
-print("ok")
+    y += 5
+    b.append(f'<line x1="28" y1="{y - 8}" x2="462" y2="{y - 8}" stroke="{c["rule"]}" stroke-width="1"/>')
+    y += 7
+    for line in textwrap.wrap(detail, 60)[:2]:
+        b.append(txt(28, y, line, 12.2, c["ink"], 500, "b"))
+        y += 16
+
+    b.append(chips(28, 194, stack, 434, c))
+    return svg_wrap(w, h, "".join(b), f"{name} — {desc}")
+
+
+def build_contact(mode):
+    c = THEMES[mode]
+    w, h = 1000, 104
+    b = [
+        f'<rect width="{w}" height="{h}" rx="3" fill="{c["bg"]}"/>',
+        f'<rect x="14" y="14" width="{w-28}" height="{h-28}" rx="2" fill="none" stroke="{c["rule"]}" stroke-width="1"/>',
+        crop_marks(14, 14, w - 28, h - 28, c["mark"], length=7, offset=5),
+        f'<line x1="44" y1="36" x2="72" y2="36" stroke="{c["accent"]}" stroke-width="1.5"/>',
+        txt(44, 62, "Available for SWE & AI Engineering Internships (2026–2027)", 21, c["ink"], 400, "s"),
+        txt(956, 50, "madipadiganavtej@gmail.com", 14, c["ink"], 600, "m", "end"),
+        txt(956, 70, "Hyderabad, India  /  github.com/N-AVTEJ", 12, c["muted"], 500, "b", "end"),
+    ]
+    return svg_wrap(w, h, "".join(b), "Contact Navtej Madipadiga — madipadiganavtej@gmail.com")
+
+
+def write_svg(filename, content):
+    path = os.path.join(OUT, filename)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+
+
+def main():
+    for mode in ("light", "dark"):
+        write_svg(f"hero-{mode}.svg", build_hero(mode))
+        write_svg(f"contact-{mode}.svg", build_contact(mode))
+        for slug, num, name, badge, desc, detail, stack in PROJECTS:
+            write_svg(f"p-{slug}-{mode}.svg", build_project(mode, num, name, badge, desc, detail, stack))
+    print("Generated 16 light/dark Studio editorial SVGs in ./assets")
+
+
+if __name__ == "__main__":
+    main()

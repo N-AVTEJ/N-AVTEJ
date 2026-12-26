@@ -1,127 +1,132 @@
 <div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
+    <img width="100%" src="./assets/hero-light.svg" alt="Navtej Madipadiga — Full-stack engineer and AI product builder in Hyderabad, B.Tech CS Class of 2028." />
+  </picture>
+</div>
 
-<img src="./assets/hero.svg" width="100%" alt="Navtej Madipadiga — full-stack developer and AI product builder, Hyderabad. Open to internships. 2nd place AVISHKRUTI Build-a-Thon." />
+<p align="center">
+  <a href="mailto:madipadiganavtej@gmail.com"><strong>Email</strong></a>
+  &nbsp;&nbsp;/&nbsp;&nbsp;
+  <a href="https://devlens-git.vercel.app"><strong>DevLens Live</strong></a>
+  &nbsp;&nbsp;/&nbsp;&nbsp;
+  <a href="https://nbuildmate.vercel.app"><strong>BuildMate Live</strong></a>
+  &nbsp;&nbsp;/&nbsp;&nbsp;
+  <a href="https://github.com/N-AVTEJ?tab=repositories"><strong>All Repositories</strong></a>
+</p>
 
+<br/>
+
+## Engineering Focus
+
+I build and ship full-stack web, mobile, and AI applications end to end — from database schema and backend verification to production deployment. My work centers on practical LLM systems (structured generation, drift detection, RAG pipelines), server-authoritative workflows, and responsive frontends built without unnecessary bloat.
+
+---
+
+## Selected Work
+
+<div align="center">
+  <a href="https://github.com/N-AVTEJ/devlens_git">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/p-devlens-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/p-devlens-light.svg" />
+      <img width="49%" src="./assets/p-devlens-light.svg" alt="DevLens AI — Developer career intelligence powered by Gemini" />
+    </picture>
+  </a>
+  <a href="https://github.com/N-AVTEJ/BuildMate">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/p-buildmate-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/p-buildmate-light.svg" />
+      <img width="49%" src="./assets/p-buildmate-light.svg" alt="BuildMate — Escrow-style student project marketplace with Razorpay verification" />
+    </picture>
+  </a>
+  <a href="https://github.com/N-AVTEJ/BAT-sense">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/p-batsense-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/p-batsense-light.svg" />
+      <img width="49%" src="./assets/p-batsense-light.svg" alt="BATsense — Motion-controlled smartphone cricket game" />
+    </picture>
+  </a>
+  <a href="https://github.com/N-AVTEJ/VelvetCycle_tracker_app">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/p-velvetcycle-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/p-velvetcycle-light.svg" />
+      <img width="49%" src="./assets/p-velvetcycle-light.svg" alt="VelvetCycle — Privacy-first native Android period tracker built in Kotlin" />
+    </picture>
+  </a>
+  <a href="https://github.com/N-AVTEJ/AutoDoc-ai-ForDevlopers">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/p-autodoc-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/p-autodoc-light.svg" />
+      <img width="49%" src="./assets/p-autodoc-light.svg" alt="AutoDoc AI — Automated code documentation and drift detection" />
+    </picture>
+  </a>
+  <a href="https://github.com/N-AVTEJ/speed_meter_gps">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/p-apex-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/p-apex-light.svg" />
+      <img width="49%" src="./assets/p-apex-light.svg" alt="Apex Moto Speedo — Kalman-filtered motorcycle GPS speedometer PWA" />
+    </picture>
+  </a>
 </div>
 
 <br/>
 
-```bash
-$ whoami --verbose
-
-Name       : Navtej Madipadiga
-Role       : Full Stack Developer & AI Product Builder
-College    : Aurora University, Hyderabad · B.Tech CS (Class of 2028)
-Internship : ElevanceSkills — UI/UX, frontend, backend → shipped DevLens AI
-Focus      : Production-grade AI products, built solo, end to end
-Status     : Open to internships & collaborations
-```
-
-## 💡 About
-
-I design and ship **full-stack products with AI in the core** — not bolted on. Recent work: a Next.js career-intelligence platform on Gemini, a marketplace with server-verified Razorpay payments, a privacy-first period tracker for India, and a phone-as-a-bat cricket game driven by real motion sensors.
-
-- 🧠 Building with **Gemini** & **Claude** APIs — RAG pipelines, agentic flows, structured generation
-- ⚙️ Full stack: React / Next.js / React Native → Flask / Node → normalized SQL schemas
-- 🔐 Security-minded: backend-authoritative payments, role-based access, encrypted local storage
-- 🏆 4 hackathons · 2nd place at AVISHKRUTI (50+ teams)
-- 🔨 Building now: **PromptForge** (prompt engineering academy), **DevLens v2**, **VelvetCycle** smart-health features
-
----
-
-<div align="center">
-
-## 🚀 Featured Work
-
-<a href="https://github.com/N-AVTEJ/devlens_git"><img src="./assets/p-devlens.svg" width="49%" alt="DevLens AI — career intelligence for developers" /></a>
-<a href="https://build-mate-phi.vercel.app"><img src="./assets/p-buildmate.svg" width="49%" alt="BuildMate — marketplace for student academic projects" /></a>
-<a href="https://github.com/N-AVTEJ/BAT-sense"><img src="./assets/p-batsense.svg" width="49%" alt="BATsense — swing your phone like a cricket bat" /></a>
-<a href="https://github.com/N-AVTEJ/VelvetCycle_tracker_app"><img src="./assets/p-velvetcycle.svg" width="49%" alt="VelvetCycle — privacy-first period tracker for India" /></a>
-<a href="https://github.com/N-AVTEJ/AutoDoc-ai-ForDevlopers"><img src="./assets/p-autodoc.svg" width="49%" alt="AutoDoc AI — code docs with  detection" /></a>
-<a href="https://github.com/N-AVTEJ/apex-moto-speedo"><img src="./assets/p-apex.svg" width="49%" alt="Apex Moto Speedo — open-source GPS speedometer PWA" /></a>
-
-<sub>Tiles open the repo · BuildMate opens the live app → [repo](https://github.com/N-AVTEJ/BuildMate)</sub>
-
-</div>
-
-### 📦 More Builds
-
-| Project | What it does | Stack |
+| Project | Links | Engineering Highlight |
 |:---|:---|:---|
-| 💊 [Pharmacy Protect](https://github.com/N-AVTEJ/pharmacy_protect) | Pharmacy management: customer + admin portals, billing automated by DB triggers, 3NF schema, stored procedures and views | Flask · MySQL · Bootstrap 5 |
-| 🎬 [Movie Recommender](https://github.com/N-AVTEJ/Movie_recommendation_system) | Collaborative filtering + content-based similarity scoring | Python · Scikit-learn · Pandas · Streamlit |
-| 🔐 [Secure Password Manager](https://github.com/N-AVTEJ/Java_Secure-Intelligent-Password-Manager) | Encrypted credential vault with intelligent password generation | Java · Encryption · OOP |
-| 🎓 RankToCollege | Free college finder for Telangana/AP students (MPC, BiPC, CEC, MEC) with cutoff-based admission prediction | React |
-| 🧪 PromptForge *(in progress)* | Interactive prompt engineering academy: 10 modules, live AI labs, video lessons | React |
-
-<div align="center">
-
-[→ See all repositories](https://github.com/N-AVTEJ?tab=repositories)
-
-</div>
+| **DevLens AI** | [Live](https://devlens-git.vercel.app) / [Repo](https://github.com/N-AVTEJ/devlens_git) | Six-dimension GitHub profile scoring and roadmap synthesis via Gemini API |
+| **BuildMate** | [Live](https://nbuildmate.vercel.app) / [Repo](https://github.com/N-AVTEJ/BuildMate) | Server-authoritative Razorpay HMAC payment verification and milestone gating |
+| **BATsense** | [Live](https://bat-sense-two.vercel.app) / [Repo](https://github.com/N-AVTEJ/BAT-sense) | Deterministic gyroscope and accelerometer swing-to-shot physics |
+| **VelvetCycle** | [Repo](https://github.com/N-AVTEJ/VelvetCycle_tracker_app) | Native Kotlin Android tracker with calculator disguise lock and local encryption |
+| **AutoDoc AI** | [Repo](https://github.com/N-AVTEJ/AutoDoc-ai-ForDevlopers) | Multi-provider LLM doc generator (Gemini, Claude, OpenAI) with drift detection |
+| **Apex Moto Speedo** | [Live](https://speedmetergps.vercel.app) / [Repo](https://github.com/N-AVTEJ/speed_meter_gps) | Kalman-filtered GPS speedometer PWA with jump rejection and dropout watchdog |
 
 ---
 
-## 💻 Technologies & Tools
+## Additional Projects
 
-<div align="center">
+| Project | Links | Summary | Stack |
+|:---|:---|:---|:---|
+| **PromptForge** *(active)* | [Repo](https://github.com/N-AVTEJ/Promptfordge) | Interactive prompt engineering curriculum with live labs | TypeScript, React |
+| **Learnova AI** | [Live](https://learnova-ai-omega.vercel.app) / [Repo](https://github.com/N-AVTEJ/Learnova-AI) | AI-assisted study and adaptive learning platform | Python, Vercel |
+| **Algorithm Visualizer** | [Live](https://algo-visualizer-main.vercel.app) / [Repo](https://github.com/N-AVTEJ/Algo-Visualizer) | Interactive pathfinding and sorting visualizer | TypeScript |
+| **Pharmacy Protect** | [Repo](https://github.com/N-AVTEJ/pharmacy_protect) | Dual-portal pharmacy system with 3NF schema, triggers, and stored procedures | Flask, MySQL |
+| **Secure Password Manager** | [Repo](https://github.com/N-AVTEJ/Java_Secure-Intelligent-Password-Manager) | Encrypted credential vault with strength scoring and generation | Java, Cryptography |
+| **Movie Recommender** | [Repo](https://github.com/N-AVTEJ/Movie_recommendation_system) | Collaborative filtering and cosine similarity recommendation engine | Python, Scikit-learn, Streamlit |
 
-![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=C8FF00)
-![React](https://img.shields.io/badge/React-0e110e?style=for-the-badge&logo=react&logoColor=C8FF00)
-![TypeScript](https://img.shields.io/badge/TypeScript-0e110e?style=for-the-badge&logo=typescript&logoColor=C8FF00)
-![Python](https://img.shields.io/badge/Python-0e110e?style=for-the-badge&logo=python&logoColor=C8FF00)
-![Java](https://img.shields.io/badge/Java-0e110e?style=for-the-badge&logo=openjdk&logoColor=C8FF00)
-![Flask](https://img.shields.io/badge/Flask-0e110e?style=for-the-badge&logo=flask&logoColor=C8FF00)
-![Node.js](https://img.shields.io/badge/Node.js-0e110e?style=for-the-badge&logo=nodedotjs&logoColor=C8FF00)
-![MySQL](https://img.shields.io/badge/MySQL-0e110e?style=for-the-badge&logo=mysql&logoColor=C8FF00)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-0e110e?style=for-the-badge&logo=postgresql&logoColor=C8FF00)
-![Docker](https://img.shields.io/badge/Docker-0e110e?style=for-the-badge&logo=docker&logoColor=C8FF00)
-![Gemini](https://img.shields.io/badge/Gemini_API-0e110e?style=for-the-badge&logo=googlegemini&logoColor=C8FF00)
-![Claude](https://img.shields.io/badge/Claude_API-0e110e?style=for-the-badge&logo=anthropic&logoColor=C8FF00)
+---
 
-</div>
+## Technical Stack
 
-| Layer | Tools |
+| Domain | Technologies |
 |:---|:---|
-| 🎨 **Frontend** | Next.js · React · React Native / Expo · TypeScript · Tailwind CSS · Three.js · GSAP |
-| ⚙️ **Backend** | Node.js · Express · Flask |
-| 🤖 **AI/ML** | Gemini API · Claude API · Scikit-learn · TensorFlow |
-| 🗄️ **Data** | PostgreSQL · MySQL · MongoDB · Supabase |
-| 🚀 **DevOps** | Docker · Git · GitHub Actions · Vercel |
-| 💳 **Payments** | Razorpay Standard Checkout (HMAC-verified) |
+| **Languages** | TypeScript, JavaScript, Python, Kotlin, Java, SQL |
+| **Frontend & Mobile** | Next.js, React, Android (Kotlin), Tailwind CSS, Three.js, GSAP |
+| **Backend & Data** | Node.js, Express, Flask, PostgreSQL, MySQL, MongoDB, Supabase, Vercel KV |
+| **AI Engineering** | Gemini API, Claude API, OpenAI API, RAG Pipelines, Scikit-learn, TensorFlow |
+| **Infrastructure & Security** | Docker, Git, GitHub Actions, Vercel, OAuth, RBAC, Razorpay HMAC Verification |
 
 ---
 
-## 🏆 Achievements
+## Experience & Competitions
 
-| Year | Result |
-|:---:|:---|
-| 🥈 2025 | **2nd Place** — AVISHKRUTI Build-a-Thon (50+ teams) |
-| 🏆 2025 | **Top 1000** — Vibe Hacks (HackWithIndia) |
-| 🎯 2025 | **Finalist** — IIT Hyderabad Hackathon |
-| 🎯 2025 | **Finalist** — IIT Madras Hackathon |
-
----
-
-## 📊 GitHub Analytics
-
-<div align="center">
-
-<img height="165" src="./profile/streak.svg" alt="GitHub streak" />
-
-<!-- Re-enable after adding PAT_1 to your Vercel stats instance (rate-limit fix):
-<img height="165" src="https://github-readme-stats-topaz-nine-75.vercel.app/api?username=N-AVTEJ&show_icons=true&include_all_commits=true&theme=chartreuse-dark&hide_border=true&bg_color=0e110e&title_color=C8FF00&icon_color=C8FF00&text_color=c9d1d9&cache_seconds=1801&count_private=true" />
-<img height="165" src="https://github-readme-stats-topaz-nine-75.vercel.app/api/top-langs/?username=N-AVTEJ&layout=compact&langs_count=8&theme=chartreuse-dark&hide_border=true&bg_color=0e110e&title_color=C8FF00&text_color=c9d1d9&cache_seconds=1801" />
--->
-
-</div>
+| Period | Role / Event | Outcome |
+|:---|:---|:---|
+| **Internship** | **ElevanceSkills** — Full-Stack & UI/UX Intern | Designed and shipped DevLens AI end to end |
+| **2025** | **AVISHKRUTI Build-a-Thon** | 2nd Place among 50+ competing teams |
+| **2025** | **IIT Hyderabad Hackathon** | Finalist |
+| **2025** | **IIT Madras Hackathon** | Finalist |
+| **2025** | **Vibe Hacks (HackWithIndia)** | Top 1000 nationwide |
 
 ---
 
 <div align="center">
-
-## 🌐 Let's Connect
-
-<a href="mailto:madipadiganavtej@gmail.com"><img src="./assets/contact.svg" width="100%" alt="Ship fast. Learn faster. Build smarter. madipadiganavtej@gmail.com" /></a>
-
+  <a href="mailto:madipadiganavtej@gmail.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/contact-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/contact-light.svg" />
+      <img width="100%" src="./assets/contact-light.svg" alt="Contact Navtej Madipadiga at madipadiganavtej@gmail.com" />
+    </picture>
+  </a>
 </div>
