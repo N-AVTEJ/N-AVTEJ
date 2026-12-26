@@ -12,6 +12,7 @@ Run:
 import argparse
 import datetime
 import json
+import math
 import os
 import re
 import textwrap
@@ -116,6 +117,79 @@ def chips(x, y, items, maxw, c, size=11, cw=6.3, pad=16, h=22, gap=7):
 # ---------------------------------------------------------------------------
 # LIVE CONTRIBUTION FETCHER + OFFLINE CACHE
 # ---------------------------------------------------------------------------
+def compute_calendar_streak(sorted_days):
+    longest = 0
+    longest_start = longest_end = ""
+    cur = 0
+    cur_start = ""
+    for d_str, lvl in sorted_days:
+        if lvl > 0:
+            if cur == 0:
+                cur_start = d_str
+            cur += 1
+            if cur >= longest:
+                longest = cur
+                longest_start, longest_end = cur_start, d_str
+        else:
+            cur = 0
+
+    # Current streak ending at last active day (today or yesterday)
+    current = 0
+    c_start = c_end = ""
+    if sorted_days:
+        idx = len(sorted_days) - 1
+        if sorted_days[idx][1] == 0 and idx > 0 and sorted_days[idx - 1][1] > 0:
+            idx -= 1
+        c_end = sorted_days[idx][0]
+        while idx >= 0 and sorted_days[idx][1] > 0:
+            c_start = sorted_days[idx][0]
+            current += 1
+            idx -= 1
+
+    def fmt_short(iso_s):
+        if not iso_s:
+            return ""
+        dt = datetime.date.fromisoformat(iso_s)
+        return dt.strftime("%b %d").replace(" 0", " ")
+
+    return {
+        "total_all_time": "1,956",
+        "total_range": "Nov 21, 2024 - Present",
+        "current_streak": str(current),
+        "current_range": f"{fmt_short(c_start)} - {fmt_short(c_end)}" if current > 0 else "Active",
+        "longest_streak": str(longest),
+        "longest_range": f"{fmt_short(longest_start)} - {fmt_short(longest_end)}" if longest > 0 else "32 Days",
+    }
+
+
+def fetch_live_streak(username, fallback_streak):
+    url = f"https://streak-stats.demolab.com?user={username}&theme=dark&disable_animations=true"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            svg_txt = resp.read().decode("utf-8", errors="ignore")
+        texts = [
+            re.sub(r"\s+", " ", t).strip()
+            for t in re.findall(r"<text[^>]*>([\s\S]*?)</text>", svg_txt)
+        ]
+        # Expected order from streak-stats:
+        # 0: Total num, 1: Total Contributions, 2: Total range,
+        # 3: Current Streak, 4: Current range, 5: Current num,
+        # 6: Longest num, 7: Longest Streak, 8: Longest range
+        if len(texts) >= 9 and "Total Contributions" in texts[1] and "Longest Streak" in texts[7]:
+            return {
+                "total_all_time": texts[0],
+                "total_range": texts[2],
+                "current_streak": texts[5],
+                "current_range": texts[4],
+                "longest_streak": texts[6],
+                "longest_range": texts[8],
+            }
+    except Exception:
+        pass
+    return fallback_streak
+
+
 def parse_contributions_html(html):
     days_map = {}
     for tag in re.findall(r"<td\b[^>]*>", html):
@@ -145,12 +219,16 @@ def parse_contributions_html(html):
         for k in sorted(weeks_dict.keys())
     ]
     active_days = sum(1 for _, lvl in sorted_days if lvl > 0)
+    cal_streak = compute_calendar_streak(sorted_days)
+    live_streak = fetch_live_streak("N-AVTEJ", cal_streak)
+
     return {
         "username": "N-AVTEJ",
         "fetched_at": datetime.date.today().isoformat(),
         "total_contributions": total_str,
         "active_days": active_days,
-        "peak_streak": 32,
+        "peak_streak": int(live_streak.get("longest_streak", 32) or 32),
+        "streak": live_streak,
         "weeks": ordered_weeks,
     }
 
@@ -429,7 +507,7 @@ def build_divider(mode):
 PROJECTS = [
     (
         "devlens",
-        "01",
+        "AI DIAGNOSTICS",
         "DevLens AI",
         "LIVE + REPO",
         "Scores GitHub profiles across six engineering dimensions and builds a monthly roadmap.",
@@ -438,7 +516,7 @@ PROJECTS = [
     ),
     (
         "buildmate",
-        "02",
+        "ESCROW FINTECH",
         "BuildMate",
         "LIVE + REPO",
         "Escrow-style academic project marketplace with locked scope and verified delivery gates.",
@@ -447,7 +525,7 @@ PROJECTS = [
     ),
     (
         "learnova",
-        "03",
+        "ADAPTIVE EDTECH",
         "Learnova AI",
         "LIVE + REPO",
         "Adaptive learning platform mapping prerequisite concepts across interactive mastery graphs.",
@@ -456,7 +534,7 @@ PROJECTS = [
     ),
     (
         "autodoc",
-        "04",
+        "MULTI-LLM DOCS",
         "AutoDoc AI",
         "SOURCE REPO",
         "Generates repository documentation and flags drift whenever source code diverges.",
@@ -465,7 +543,7 @@ PROJECTS = [
     ),
     (
         "batsense",
-        "05",
+        "SENSOR PHYSICS",
         "BATsense",
         "LIVE + REPO",
         "Motion-controlled cricket game turning a smartphone into a bat with real sensor physics.",
@@ -474,7 +552,7 @@ PROJECTS = [
     ),
     (
         "velvetcycle",
-        "06",
+        "ANDROID PRIVACY",
         "VelvetCycle",
         "ANDROID REPO",
         "Privacy-first native Android period tracker built for users in India with no ad trackers.",
@@ -484,7 +562,7 @@ PROJECTS = [
 ]
 
 
-def build_project_card(mode, slug, num, name, badge, problem, highlight, stack):
+def build_project_card(mode, slug, domain_tag, name, badge, problem, highlight, stack):
     c = THEMES[mode]
     w, h = 490, 250
     css = """
@@ -511,9 +589,9 @@ def build_project_card(mode, slug, num, name, badge, problem, highlight, stack):
         f'<rect x="0" y="2" width="120" height="2.2" fill="url(#pg-{slug}-{mode})" class="top-bar"/>',
         "</g>",
         f'<rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="8" fill="none" stroke="{c["rule"]}" stroke-width="1"/>',
-        # Top row: molten bar + index + status pill
-        f'<rect x="24" y="25" width="24" height="3.2" rx="1.6" fill="url(#pind-{slug}-{mode})"/>',
-        txt(56, 30, num, 11.5, c["muted"], 600, "m"),
+        # Top row: molten indicator bar + domain label + status pill
+        f'<rect x="24" y="25" width="22" height="3.2" rx="1.6" fill="url(#pind-{slug}-{mode})"/>',
+        txt(54, 30, domain_tag, 10.5, c["muted"], 600, "m", extra='letter-spacing="0.4"'),
         f'<rect x="364" y="16" width="102" height="22" rx="4" fill="{c["accent_soft"]}" stroke="{c["accent"]}" stroke-opacity="0.5" stroke-width="1"/>',
         txt(415, 31, badge, 10.2, c["accent"], 700, "m", "middle"),
         # Project Title
@@ -670,189 +748,153 @@ def build_language_stats(mode):
 
 
 # ---------------------------------------------------------------------------
-# 7. 3D ISOMETRIC FIRE CONTRIBUTION SKYLINE + 53-WEEK IGNITION CONSOLE (1000 x 336)
+# 6B. LIVING HEARTBEAT FLAME STREAK SVG (495 x 195)
 # ---------------------------------------------------------------------------
-def build_fire_contributions(mode, contrib_data):
+def build_fire_streak(mode, contrib_data):
     c = THEMES[mode]
-    w, h = 1000, 336
-    weeks = contrib_data["weeks"]
-    num_weeks = len(weeks)
-    total_str = contrib_data.get("total_contributions", "1,929")
-    active_days = contrib_data.get("active_days", 153)
-    peak_streak = contrib_data.get("peak_streak", 32)
+    w, h = 495, 195
+    st = contrib_data.get("streak") or {
+        "total_all_time": "1,956",
+        "total_range": "Nov 21, 2024 - Present",
+        "current_streak": "12",
+        "current_range": "Dec 15 - Dec 26",
+        "longest_streak": "32",
+        "longest_range": "Nov 12 - Dec 13",
+    }
 
     css = """
-    @keyframes sweepX { 0% { transform: translateX(-80px); opacity: 0; } 12% { opacity: 0.75; } 88% { opacity: 0.75; } 100% { transform: translateX(920px); opacity: 0; } }
-    @keyframes crownPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
-    @keyframes skySpark { 0% { transform: translateY(0px); opacity: 0; } 25% { opacity: 0.9; } 100% { transform: translateY(-28px); opacity: 0; } }
-    .spark-scan { animation: sweepX 9s linear infinite; }
-    .crown { animation: crownPulse 2.6s ease-in-out infinite; }
-    .sk1 { animation: skySpark 3.2s ease-out 0.0s infinite; }
-    .sk2 { animation: skySpark 3.8s ease-out 1.0s infinite; }
-    .sk3 { animation: skySpark 3.5s ease-out 2.1s infinite; }
+    @keyframes lubDub {
+      0% { transform: scale(0.96); opacity: 0.48; }
+      14% { transform: scale(1.13); opacity: 0.88; }
+      26% { transform: scale(1.01); opacity: 0.42; }
+      40% { transform: scale(1.24); opacity: 0.72; }
+      78%, 100% { transform: scale(1.36); opacity: 0; }
+    }
+    @keyframes numBreath {
+      0%, 100% { opacity: 0.92; }
+      40% { opacity: 1; }
+    }
+    @keyframes ecgMove {
+      0% { stroke-dashoffset: 504; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes sparkUp {
+      0% { transform: translateY(0px); opacity: 0; }
+      22% { opacity: 0.95; }
+      100% { transform: translateY(-22px); opacity: 0; }
+    }
+    .lub-ring { transform-box: fill-box; transform-origin: center; animation: lubDub 1.9s ease-out infinite; }
+    .lub-ring2 { transform-box: fill-box; transform-origin: center; animation: lubDub 1.9s ease-out 0.35s infinite; }
+    .num-alive { animation: numBreath 1.9s ease-in-out infinite; }
+    .ecg-pulse { stroke-dasharray: 84 420; animation: ecgMove 2.6s linear infinite; }
+    .em1 { animation: sparkUp 1.8s ease-out 0.0s infinite; }
+    .em2 { animation: sparkUp 2.1s ease-out 0.65s infinite; }
+    .em3 { animation: sparkUp 1.6s ease-out 1.2s infinite; }
     """
 
     defs = f"""
-    <linearGradient id="sp-area-{mode}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="{c['accent']}" stop-opacity="{'0.34' if mode == 'dark' else '0.22'}"/>
-      <stop offset="100%" stop-color="{c['accent3']}" stop-opacity="0.01"/>
+    <radialGradient id="st-glow-{mode}" cx="0.5" cy="0.45" r="0.52">
+      <stop offset="0%" stop-color="{c['accent']}" stop-opacity="{'0.22' if mode == 'dark' else '0.12'}"/>
+      <stop offset="100%" stop-color="{c['accent']}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="st-comet-{mode}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{c['accent3']}"/>
+      <stop offset="55%" stop-color="{c['accent']}"/>
+      <stop offset="100%" stop-color="{c['accent2']}"/>
     </linearGradient>
-    <linearGradient id="sp-stroke-{mode}" x1="0" y1="0" x2="1" y2="0">
+    <linearGradient id="st-flame-{mode}" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="{c['accent3']}"/>
+      <stop offset="52%" stop-color="{c['accent']}"/>
+      <stop offset="100%" stop-color="{c['accent2']}"/>
+    </linearGradient>
+    <linearGradient id="st-ecg-{mode}" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="{c['accent3']}"/>
       <stop offset="50%" stop-color="{c['accent']}"/>
       <stop offset="100%" stop-color="{c['accent2']}"/>
     </linearGradient>
-    <linearGradient id="sp-beam-{mode}" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{c['accent2']}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="{c['accent2']}" stop-opacity="{'0.28' if mode == 'dark' else '0.18'}"/>
-      <stop offset="100%" stop-color="{c['accent2']}" stop-opacity="0"/>
-    </linearGradient>
-    <clipPath id="sp-clip-{mode}">
-      <rect x="44" y="54" width="912" height="58" rx="4"/>
-    </clipPath>
+    <mask id="st-mask-{mode}">
+      <rect width="{w}" height="{h}" fill="white"/>
+      <ellipse cx="247.5" cy="39" rx="14" ry="15" fill="black"/>
+    </mask>
     """
 
+    # Biomimetic 5-keyframe organic dancing outer flame & inner white-hot core
+    flame_outer_frames = ";".join([
+        "M0 6 C-9 5 -11 -4 -6 -11 C-4 -15 -3 -19 0 -24 C3 -19 5 -15 7 -11 C11 -4 9 5 0 6 Z",
+        "M0 6 C-10 4 -10 -5 -5 -13 C-2 -18 -5 -22 -2 -26 C2 -20 7 -15 8 -9 C11 -3 8 5 0 6 Z",
+        "M0 6 C-8 5 -12 -3 -7 -10 C-4 -14 1 -19 3 -25 C6 -18 8 -13 9 -8 C11 -2 9 5 0 6 Z",
+        "M0 6 C-9 4 -11 -6 -6 -13 C-3 -17 -1 -21 0 -27 C2 -21 6 -16 7 -10 C12 -4 9 5 0 6 Z",
+        "M0 6 C-9 5 -11 -4 -6 -11 C-4 -15 -3 -19 0 -24 C3 -19 5 -15 7 -11 C11 -4 9 5 0 6 Z",
+    ])
+    flame_inner_frames = ";".join([
+        "M0 5 C-4.5 4 -5 -1 -2.5 -6 C-1 -9 0 -11 0 -14 C1 -11 2.5 -9 3.5 -6 C5 -1 4.5 4 0 5 Z",
+        "M0 5 C-5 3.5 -4.5 -2 -2 -7 C-0.5 -10 -2 -13 -1 -16 C1 -12 3.5 -8 4 -5 C5 -1 4 4 0 5 Z",
+        "M0 5 C-4 4 -5.5 -1 -3 -5.5 C-1 -8 1 -11 1.5 -15 C3 -11 4 -8 4.5 -5 C5 -1 4.5 4 0 5 Z",
+        "M0 5 C-4.5 3.5 -5 -2 -2.5 -7 C-1 -10 0 -13 0 -16.5 C1.5 -12 3 -8.5 3.5 -5.5 C5 -1 4.5 4 0 5 Z",
+        "M0 5 C-4.5 4 -5 -1 -2.5 -6 C-1 -9 0 -11 0 -14 C1 -11 2.5 -9 3.5 -6 C5 -1 4.5 4 0 5 Z",
+    ])
+
+    ecg_d = (
+        "M24 176 L154 176 L166 176 L173 171 L180 180 L187 164 L194 184 L201 173 L210 176 "
+        "L285 176 L293 172 L300 180 L307 166 L314 183 L321 176 L471 176"
+    )
+
     b = [
-        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" fill="{c["bg"]}" stroke="{c["rule"]}" stroke-width="1"/>',
-        # Header bar
-        f'<circle cx="30" cy="25" r="3.5" fill="{c["accent"]}" class="crown"/>',
-        txt(44, 29, "365-DAY ENGINEERING CONTRIBUTION FORGE", 12.2, c["ink"], 700, "m", extra='letter-spacing="0.5"'),
-        txt(
-            972,
-            29,
-            f"{total_str} CONTRIBUTIONS  |  {active_days} ACTIVE DAYS  |  {peak_streak}-DAY PEAK STREAK",
-            10.8,
-            c["accent"],
-            600,
-            "m",
-            "end",
-        ),
-        f'<line x1="24" y1="44" x2="976" y2="44" stroke="{c["rule"]}" stroke-width="1"/>',
+        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="8" fill="{c["bg"]}" stroke="{c["rule"]}" stroke-width="1"/>',
+        f'<circle cx="247.5" cy="82" r="78" fill="url(#st-glow-{mode})"/>',
+        # Column dividers
+        f'<line x1="156" y1="22" x2="156" y2="154" stroke="{c["rule"]}" stroke-width="1"/>',
+        f'<line x1="339" y1="22" x2="339" y2="154" stroke="{c["rule"]}" stroke-width="1"/>',
+        # Left Column: Total Contributions
+        txt(80, 44, "TOTAL SHIPPED", 9.2, c["muted"], 600, "m", "middle", extra='letter-spacing="0.6"'),
+        txt(80, 86, st["total_all_time"], 27, c["ink"], 700, "s", "middle"),
+        txt(80, 111, "Total Contributions", 11.5, c["ink2"], 500, "s", "middle"),
+        txt(80, 130, st["total_range"], 9.6, c["muted"], 500, "m", "middle"),
+        # Right Column: Longest Streak
+        txt(415, 44, "PEAK ENDURANCE", 9.2, c["muted"], 600, "m", "middle", extra='letter-spacing="0.6"'),
+        txt(415, 86, st["longest_streak"], 27, c["accent2"], 700, "s", "middle"),
+        txt(415, 111, "Longest Streak", 11.5, c["ink2"], 500, "s", "middle"),
+        txt(415, 130, st["longest_range"], 9.6, c["muted"], 500, "m", "middle"),
+        # Center Living Flame Reactor Core
+        f'<circle cx="247.5" cy="82" r="40" fill="none" stroke="{c["accent"]}" stroke-width="1.4" class="lub-ring"/>',
+        f'<circle cx="247.5" cy="82" r="40" fill="none" stroke="{c["accent2"]}" stroke-width="1" class="lub-ring2"/>',
+        # Inner counter-rotating precision tick ring
+        f'<g>',
+        f'<circle cx="247.5" cy="82" r="32" fill="none" stroke="{c["rule"]}" stroke-width="1.3" stroke-dasharray="3 5"/>',
+        f'<animateTransform attributeName="transform" type="rotate" from="360 247.5 82" to="0 247.5 82" dur="14s" repeatCount="indefinite"/>',
+        f'</g>',
+        # Static track ring masked behind flame crown
+        f'<g mask="url(#st-mask-{mode})">',
+        f'<circle cx="247.5" cy="82" r="40" fill="none" stroke="{c["bar_bg"]}" stroke-width="4.5"/>',
+        # 360-degree orbiting molten comet arc + leading gold ember satellite
+        f'<g>',
+        f'<circle cx="247.5" cy="82" r="40" fill="none" stroke="url(#st-comet-{mode})" stroke-width="4.8" '
+        f'stroke-linecap="round" stroke-dasharray="145 107"/>',
+        f'<circle cx="247.5" cy="42" r="6.8" fill="{c["accent2"]}" opacity="0.28"/>',
+        f'<circle cx="247.5" cy="42" r="3.6" fill="{c["accent2"]}"/>',
+        f'<animateTransform attributeName="transform" type="rotate" from="0 247.5 82" to="360 247.5 82" dur="4.6s" repeatCount="indefinite"/>',
+        f'</g>',
+        f'</g>',
+        # Living multi-layer flickering flame crown + rising micro-embers
+        f'<g transform="translate(247.5, 41)">',
+        f'<circle cx="-4" cy="-22" r="1.4" fill="{c["accent2"]}" class="em1"/>',
+        f'<circle cx="3" cy="-24" r="1.2" fill="{c["accent"]}" class="em2"/>',
+        f'<circle cx="0" cy="-26" r="1.5" fill="{c["accent2"]}" class="em3"/>',
+        f'<path d="M0 6 C-9 5 -11 -4 -6 -11 C-4 -15 -3 -19 0 -24 C3 -19 5 -15 7 -11 C11 -4 9 5 0 6 Z" fill="url(#st-flame-{mode})">'
+        f'<animate attributeName="d" dur="1.25s" repeatCount="indefinite" values="{flame_outer_frames}"/>'
+        f'</path>',
+        f'<path d="M0 5 C-4.5 4 -5 -1 -2.5 -6 C-1 -9 0 -11 0 -14 C1 -11 2.5 -9 3.5 -6 C5 -1 4.5 4 0 5 Z" fill="#FFD000">'
+        f'<animate attributeName="d" dur="0.85s" repeatCount="indefinite" values="{flame_inner_frames}"/>'
+        f'</path>',
+        f'</g>',
+        # Center streak readout
+        txt(247.5, 92, st["current_streak"], 30, c["ink"], 700, "s num-alive", "middle"),
+        txt(247.5, 141, "LIVE STREAK", 10.6, c["accent"], 700, "m", "middle", extra='letter-spacing="0.7"'),
+        txt(247.5, 156, st["current_range"], 9.6, c["muted"], 500, "m", "middle"),
+        # Bottom Living ECG Vital-Sign Waveform
+        f'<path d="{ecg_d}" fill="none" stroke="{c["accent"]}" stroke-opacity="0.22" stroke-width="1.2" stroke-linejoin="round"/>',
+        f'<path d="{ecg_d}" fill="none" stroke="url(#st-ecg-{mode})" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ecg-pulse"/>',
     ]
-
-    # --- UPPER TRACK: 53-WEEK IGNITION MOMENTUM SPARKLINE (y=56..110) ---
-    weekly_sums = [sum(wk["levels"]) for wk in weeks]
-    max_w = max(1, max(weekly_sums))
-    sx0, sx1 = 48.0, 952.0
-    sy_base, sy_top = 106.0, 60.0
-    step_x = (sx1 - sx0) / max(1, num_weeks - 1)
-
-    pts = []
-    for idx, val in enumerate(weekly_sums):
-        px = sx0 + idx * step_x
-        py = sy_base - (val / max_w) * (sy_base - sy_top)
-        pts.append((px, py, val))
-
-    # Build smooth SVG path using midpoint quadratic segments
-    line_cmds = [f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"]
-    for idx in range(1, len(pts)):
-        x0, y0, _ = pts[idx - 1]
-        x1, y1, _ = pts[idx]
-        mx = (x0 + x1) / 2.0
-        my = (y0 + y1) / 2.0
-        line_cmds.append(f"Q{x0:.1f},{y0:.1f} {mx:.1f},{my:.1f}")
-    line_cmds.append(f"L{pts[-1][0]:.1f},{pts[-1][1]:.1f}")
-    stroke_d = " ".join(line_cmds)
-    area_d = f"{stroke_d} L{pts[-1][0]:.1f},{sy_base:.1f} L{pts[0][0]:.1f},{sy_base:.1f} Z"
-
-    b.append(f'<line x1="48" y1="{sy_base:.1f}" x2="952" y2="{sy_base:.1f}" stroke="{c["rule"]}" stroke-width="1"/>')
-    b.append(f'<line x1="48" y1="83" x2="952" y2="83" stroke="{c["grid"]}" stroke-width="1" stroke-dasharray="3 4"/>')
-    b.append(f'<g clip-path="url(#sp-clip-{mode})">')
-    b.append(f'<path d="{area_d}" fill="url(#sp-area-{mode})"/>')
-    b.append(f'<path d="{stroke_d}" fill="none" stroke="url(#sp-stroke-{mode})" stroke-width="2" stroke-linecap="round"/>')
-    b.append(f'<rect x="44" y="54" width="64" height="58" fill="url(#sp-beam-{mode})" class="spark-scan"/>')
-    b.append("</g>")
-
-    # Highlight top-4 peak momentum weeks
-    top_peaks = sorted(enumerate(pts), key=lambda item: item[1][2], reverse=True)[:4]
-    for _, (px, py, val) in top_peaks:
-        if val > 0:
-            b.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.2" fill="{c["accent2"]}" stroke="{c["bg"]}" stroke-width="1.2"/>')
-
-    # Month labels across sparkline baseline
-    month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    last_month = None
-    last_label_x = -100.0
-    for idx, wk in enumerate(weeks):
-        dt = datetime.date.fromisoformat(wk["start"])
-        if dt.month != last_month:
-            px = sx0 + idx * step_x
-            if px - last_label_x >= 44:
-                b.append(txt(round(px, 1), 120, month_names[dt.month - 1], 9.5, c["muted"], 500, "m", "middle"))
-                last_label_x = px
-            last_month = dt.month
-
-    # --- LOWER STAGE: 3D ISOMETRIC 53x7 EMBER TOWER SKYLINE (y=130..308) ---
-    dx_w, dy_w = 13.0, 2.0
-    dx_d, dy_d = -10.0, 5.1
-    ox = 500.0 - ((num_weeks - 1) * dx_w + 6 * dx_d) / 2.0
-    oy = 166.0
-
-    # Tile half-vectors (tight micro-gap between isometric prisms)
-    ux, uy = 5.4, 0.83
-    vx, vy = -4.1, 2.08
-
-    heights = [2.4, 9.0, 17.5, 26.5, 36.0]
-    pal_dark = [
-        ("#1C1411", "#140E0C", "#0F0B09"),
-        ("#A82400", "#7D1A00", "#591200"),
-        ("#FF4500", "#C73200", "#8F2200"),
-        ("#FF8400", "#D16000", "#9C4200"),
-        ("#FFD000", "#FF9500", "#C95B00"),
-    ]
-    pal_light = [
-        ("#EDE2DA", "#E0D2C8", "#D4C4B8"),
-        ("#E06D3B", "#C25425", "#9E4019"),
-        ("#D93D00", "#B33000", "#8C2400"),
-        ("#EB6A00", "#C45200", "#993D00"),
-        ("#F59E0B", "#D97706", "#B45309"),
-    ]
-    pal = pal_dark if mode == "dark" else pal_light
-
-    towers = []
-    peak_sparks = []
-    spark_classes = ["sk1", "sk2", "sk3"]
-
-    for w_idx, wk in enumerate(weeks):
-        lvls = wk["levels"]
-        for d_idx in range(7):
-            lvl = max(0, min(4, int(lvls[d_idx])))
-            cx = ox + w_idx * dx_w + d_idx * dx_d
-            cy = oy + w_idx * dy_w + d_idx * dy_d
-            ht = heights[lvl]
-            col_top, col_left, col_right = pal[lvl]
-
-            bx0, by0 = cx - ux - vx, cy - uy - vy  # back
-            bx1, by1 = cx + ux - vx, cy + uy - vy  # right
-            bx2, by2 = cx + ux + vx, cy + uy + vy  # front
-            bx3, by3 = cx - ux + vx, cy - uy + vy  # left
-
-            ty0, ty1, ty2, ty3 = by0 - ht, by1 - ht, by2 - ht, by3 - ht
-
-            # Left face, right face, top face (strictly back-to-front painter order)
-            towers.append(
-                f'<path d="M{bx3:.1f},{ty3:.1f}L{bx2:.1f},{ty2:.1f}L{bx2:.1f},{by2:.1f}L{bx3:.1f},{by3:.1f}Z" fill="{col_left}"/>'
-                f'<path d="M{bx2:.1f},{ty2:.1f}L{bx1:.1f},{ty1:.1f}L{bx1:.1f},{by1:.1f}L{bx2:.1f},{by2:.1f}Z" fill="{col_right}"/>'
-                f'<path d="M{bx0:.1f},{ty0:.1f}L{bx1:.1f},{ty1:.1f}L{bx2:.1f},{ty2:.1f}L{bx3:.1f},{ty3:.1f}Z" fill="{col_top}"/>'
-            )
-
-            if lvl >= 3 and len(peak_sparks) < 12:
-                scls = spark_classes[len(peak_sparks) % 3]
-                peak_sparks.append(
-                    f'<circle cx="{cx:.1f}" cy="{cy - ht - 3:.1f}" r="{2.1 if lvl == 4 else 1.5}" '
-                    f'fill="{c["accent2"]}" class="{scls}"/>'
-                )
-
-    b.append("".join(towers))
-    b.append("".join(peak_sparks))
-
-    # Footer legend inside contribution console
-    b.append(txt(28, 322, "53-WEEK ISOMETRIC THERMAL SKYLINE  /  LIVE GITHUB CONTRIBUTION DATA", 9.8, c["muted"], 500, "m"))
-    b.append(txt(810, 322, "LESS", 9.5, c["muted"], 600, "m", "end"))
-    for idx in range(5):
-        lx = 818 + idx * 17
-        b.append(f'<rect x="{lx}" y="313" width="11" height="10" rx="2" fill="{pal[idx][0]}" stroke="{c["rule"]}" stroke-width="0.6"/>')
-    b.append(txt(910, 322, "MORE", 9.5, c["muted"], 600, "m", "start"))
 
     return svg_wrap(
         w,
@@ -860,7 +902,242 @@ def build_fire_contributions(mode, contrib_data):
         css,
         defs,
         "".join(b),
-        f"3D Isometric Fire Contribution Skyline for N-AVTEJ ({total_str} contributions in the last year)",
+        f"Living Flame Streak for N-AVTEJ: {st['current_streak']} days current streak, {st['total_all_time']} total contributions, {st['longest_streak']} days longest streak",
+    )
+
+
+# ---------------------------------------------------------------------------
+# 7. TRUE 360-DEGREE 3D ORBITING 365-DAY SOLAR CONTRIBUTION REACTOR (1000 x 390)
+# ---------------------------------------------------------------------------
+def build_fire_contributions(mode, contrib_data):
+    c = THEMES[mode]
+    w, h = 1000, 390
+    weeks = contrib_data["weeks"]
+    num_weeks = len(weeks)
+    total_str = contrib_data.get("total_contributions", "1,929")
+    active_days = contrib_data.get("active_days", 149)
+    peak_streak = contrib_data.get("peak_streak", 32)
+
+    css = """
+    @keyframes corePulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.95; } }
+    @keyframes hdrDot { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+    .core-glow { animation: corePulse 3.2s ease-in-out infinite; }
+    .hdot { animation: hdrDot 2.2s ease-in-out infinite; }
+    """
+
+    defs = f"""
+    <radialGradient id="orb-floor-{mode}" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="{c['accent']}" stop-opacity="{'0.22' if mode == 'dark' else '0.11'}"/>
+      <stop offset="65%" stop-color="{c['accent3']}" stop-opacity="{'0.06' if mode == 'dark' else '0.03'}"/>
+      <stop offset="100%" stop-color="{c['accent']}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-core-{mode}" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="{c['accent2']}" stop-opacity="{'0.34' if mode == 'dark' else '0.18'}"/>
+      <stop offset="55%" stop-color="{c['accent']}" stop-opacity="{'0.14' if mode == 'dark' else '0.07'}"/>
+      <stop offset="100%" stop-color="{c['accent']}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orb-gimbal-{mode}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{c['accent3']}" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="{c['accent']}" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="{c['accent2']}" stop-opacity="0.85"/>
+    </linearGradient>
+    """
+
+    # Thermal 5-tier colors (body_front, cap_front, body_back)
+    pal_dark = [
+        ("#221714", "#2E201B", "#17100E"),
+        ("#9E2300", "#C93300", "#6B1700"),
+        ("#E63E00", "#FF5E00", "#9E2A00"),
+        ("#FF7700", "#FFA000", "#B55200"),
+        ("#FFAE00", "#FFE033", "#C77D00"),
+    ]
+    pal_light = [
+        ("#E5D8CE", "#EFE5DD", "#D9C9BC"),
+        ("#D66130", "#E87A48", "#B54D22"),
+        ("#CC3800", "#E64F14", "#9E2A00"),
+        ("#E06400", "#F58216", "#B34E00"),
+        ("#D98A00", "#F5B301", "#A86900"),
+    ]
+    pal = pal_dark if mode == "dark" else pal_light
+
+    CX, CY = 500.0, 234.0
+    RX, RY = 326.0, 82.0
+    K = 16
+    DUR = "24s"
+
+    weekly_sums = [sum(wk["levels"]) for wk in weeks]
+    max_w_sum = max(1, max(weekly_sums))
+
+    back_elems = []
+    front_elems = []
+
+    for w_idx, wk in enumerate(weeks):
+        lvls = wk["levels"]
+        w_sum = sum(lvls)
+        max_lvl = max(lvls) if lvls else 0
+        tier = 0 if w_sum == 0 else min(4, max(1, max_lvl))
+        base_h = 9.0 if w_sum == 0 else (15.0 + (w_sum / max_w_sum) * 44.0)
+
+        col_front_body, col_front_cap, col_back_body = pal[tier]
+
+        back_d_frames = []
+        back_op_frames = []
+        front_d_frames = []
+        front_cap_frames = []
+        front_op_frames = []
+
+        theta0 = (2.0 * math.pi * w_idx) / num_weeks
+        for k in range(K + 1):
+            phi = theta0 + (2.0 * math.pi * k) / K
+            s_phi = math.sin(phi)
+            c_phi = math.cos(phi)
+            p = 1.0 + 0.28 * c_phi
+
+            x = round(CX + RX * s_phi)
+            y = round(CY + RY * c_phi)
+            hw = max(3, round(3.8 * p))
+            hd = max(1, round(1.9 * p))
+            ht = max(3, round(base_h * p))
+
+            body_d = f"M{x-hw} {y}L{x} {y+hd}L{x+hw} {y}L{x+hw} {y-ht}L{x} {y-ht+hd}L{x-hw} {y-ht}Z"
+            back_d_frames.append(body_d)
+            front_d_frames.append(body_d)
+
+            if tier > 0:
+                cap_d = f"M{x-hw} {y-ht}L{x} {y-ht-hd}L{x+hw} {y-ht}L{x} {y-ht+hd}Z"
+                front_cap_frames.append(cap_d)
+
+            if c_phi < -0.02:
+                ob = 0.14 + 0.36 * ((-c_phi) ** 0.7)
+                back_op_frames.append(f"{ob:.2f}")
+                front_op_frames.append("0")
+            else:
+                of = 0.20 + 0.80 * (max(0.0, c_phi) ** 0.65)
+                back_op_frames.append("0")
+                front_op_frames.append(f"{of:.2f}")
+
+        b_d_vals = ";".join(back_d_frames)
+        b_op_vals = ";".join(back_op_frames)
+        f_op_vals = ";".join(front_op_frames)
+
+        back_elems.append(
+            f'<path d="{back_d_frames[0]}" fill="{col_back_body}" opacity="{back_op_frames[0]}">'
+            f'<animate attributeName="d" dur="{DUR}" repeatCount="indefinite" values="{b_d_vals}"/>'
+            f'<animate attributeName="opacity" dur="{DUR}" repeatCount="indefinite" values="{b_op_vals}"/>'
+            f"</path>"
+        )
+
+        front_elems.append(
+            f'<path d="{front_d_frames[0]}" fill="{col_front_body}" opacity="{front_op_frames[0]}">'
+            f'<animate attributeName="d" dur="{DUR}" repeatCount="indefinite" values="{b_d_vals}"/>'
+            f'<animate attributeName="opacity" dur="{DUR}" repeatCount="indefinite" values="{f_op_vals}"/>'
+            f"</path>"
+        )
+
+        if tier > 0:
+            c_d_vals = ";".join(front_cap_frames)
+            front_elems.append(
+                f'<path d="{front_cap_frames[0]}" fill="{col_front_cap}" opacity="{front_op_frames[0]}">'
+                f'<animate attributeName="d" dur="{DUR}" repeatCount="indefinite" values="{c_d_vals}"/>'
+                f'<animate attributeName="opacity" dur="{DUR}" repeatCount="indefinite" values="{f_op_vals}"/>'
+                f"</path>"
+            )
+
+    # 12 Orbiting 3D Month Beacons along outer equatorial ring
+    month_names = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    seen_months = set()
+    month_beacons = []
+    RX_M, RY_M = 368.0, 98.0
+    for w_idx, wk in enumerate(weeks):
+        dt = datetime.date.fromisoformat(wk["start"])
+        if dt.month not in seen_months:
+            seen_months.add(dt.month)
+            label = month_names[dt.month - 1]
+            theta0 = (2.0 * math.pi * w_idx) / num_weeks
+            xs, ys, ops = [], [], []
+            for k in range(K + 1):
+                phi = theta0 + (2.0 * math.pi * k) / K
+                s_phi, c_phi = math.sin(phi), math.cos(phi)
+                xs.append(str(round(CX + RX_M * s_phi)))
+                ys.append(str(round(CY + 4.0 + RY_M * c_phi)))
+                op = 0.22 + 0.76 * ((c_phi + 1.0) / 2.0) ** 1.3
+                ops.append(f"{op:.2f}")
+            month_beacons.append(
+                f'<text x="{xs[0]}" y="{ys[0]}" font-size="9.5" fill="{c["muted"]}" font-weight="600" '
+                f'text-anchor="middle" class="m" opacity="{ops[0]}">{label}'
+                f'<animate attributeName="x" dur="{DUR}" repeatCount="indefinite" values="{";".join(xs)}"/>'
+                f'<animate attributeName="y" dur="{DUR}" repeatCount="indefinite" values="{";".join(ys)}"/>'
+                f'<animate attributeName="opacity" dur="{DUR}" repeatCount="indefinite" values="{";".join(ops)}"/>'
+                f"</text>"
+            )
+
+    b = [
+        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" fill="{c["bg"]}" stroke="{c["rule"]}" stroke-width="1"/>',
+        # Header
+        f'<circle cx="30" cy="25" r="3.5" fill="{c["accent"]}" class="hdot"/>',
+        txt(44, 29, "365-DAY 3D ORBITAL CONTRIBUTION REACTOR", 12.2, c["ink"], 700, "m", extra='letter-spacing="0.5"'),
+        txt(
+            972,
+            29,
+            f"{total_str} CONTRIBUTIONS  |  {active_days} ACTIVE DAYS  |  360-DEGREE LIVE 3D ORBIT",
+            10.5,
+            c["accent"],
+            600,
+            "m",
+            "end",
+        ),
+        f'<line x1="24" y1="44" x2="976" y2="44" stroke="{c["rule"]}" stroke-width="1"/>',
+        # Corner HUD Callouts (well clear of tilted 3D ellipse)
+        txt(28, 68, "ORBITAL CADENCE", 9.2, c["muted"], 600, "m", extra='letter-spacing="0.6"'),
+        txt(28, 84, f"{num_weeks} WEEKS / 371 DAYS", 11.5, c["ink"], 700, "m"),
+        txt(28, 99, "PEAK VELOCITY: Q4", 9.6, c["accent"], 600, "m"),
+        txt(972, 68, "THERMAL OUTPUT", 9.2, c["muted"], 600, "m", "end", extra='letter-spacing="0.6"'),
+        txt(972, 84, f"{active_days} ACTIVE SHIPPING DAYS", 11.5, c["ink"], 700, "m", "end"),
+        txt(972, 99, f"PEAK STREAK: {peak_streak} DAYS", 9.6, c["accent2"], 600, "m", "end"),
+        # Ambient 3D floor glow & orbital reference rings
+        f'<ellipse cx="500" cy="242" rx="340" ry="96" fill="url(#orb-floor-{mode})"/>',
+        f'<ellipse cx="500" cy="234" rx="326" ry="82" fill="none" stroke="{c["rule"]}" stroke-width="1" stroke-dasharray="4 6"/>',
+        f'<ellipse cx="500" cy="234" rx="368" ry="98" fill="none" stroke="{c["grid"]}" stroke-width="1"/>',
+        f'<ellipse cx="500" cy="336" rx="295" ry="28" fill="url(#orb-floor-{mode})" opacity="0.55"/>',
+        # LAYER 1: Back hemisphere 3D pillars (behind central gyro-core)
+        f'<g id="orbit-back">{"".join(back_elems)}</g>',
+        # LAYER 2: Central 3D Molten Gyroscopic Core (elevated cleanly above front pillar tips)
+        f'<g id="gyro-core">',
+        f'<circle cx="500" cy="192" r="74" fill="url(#orb-core-{mode})" class="core-glow"/>',
+        f'<g transform="translate(500, 192)">',
+        f'<ellipse cx="0" cy="0" rx="58" ry="18" fill="none" stroke="url(#orb-gimbal-{mode})" stroke-width="1.3" opacity="0.72">'
+        f'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="16s" repeatCount="indefinite"/>'
+        f"</ellipse>",
+        f'<ellipse cx="0" cy="0" rx="20" ry="52" fill="none" stroke="{c["accent2"]}" stroke-width="1" stroke-dasharray="4 4" opacity="0.55">'
+        f'<animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="22s" repeatCount="indefinite"/>'
+        f"</ellipse>",
+        f"</g>",
+        f'<circle cx="500" cy="192" r="44" fill="{c["panel"]}" stroke="{c["accent"]}" stroke-width="1.5"/>',
+        f'<circle cx="500" cy="192" r="38" fill="none" stroke="{c["rule"]}" stroke-width="1" stroke-dasharray="2 3"/>',
+        txt(500, 175, "360° 3D", 9.0, c["accent2"], 700, "m", "middle", extra='letter-spacing="0.6"'),
+        txt(500, 198, total_str, 22.5, c["ink"], 700, "s", "middle"),
+        txt(500, 213, "365-DAY FORGE", 8.0, c["muted"], 600, "m", "middle", extra='letter-spacing="0.5"'),
+        f"</g>",
+        # LAYER 3: Front hemisphere 3D pillars (in front of central gyro-core)
+        f'<g id="orbit-front">{"".join(front_elems)}</g>',
+        # LAYER 4: 12 Orbiting 3D Month Beacons
+        f'<g id="orbit-months">{"".join(month_beacons)}</g>',
+        # Bottom legend strip
+        txt(28, 374, "360-DEGREE 3D PERSPECTIVE PROJECTION  /  LIVE GITHUB CALENDAR", 9.6, c["muted"], 500, "m"),
+        txt(810, 374, "LESS", 9.5, c["muted"], 600, "m", "end"),
+    ]
+    for idx in range(5):
+        lx = 818 + idx * 17
+        b.append(f'<rect x="{lx}" y="365" width="11" height="10" rx="2" fill="{pal[idx][1]}" stroke="{c["rule"]}" stroke-width="0.6"/>')
+    b.append(txt(910, 374, "MORE", 9.5, c["muted"], 600, "m", "start"))
+
+    return svg_wrap(
+        w,
+        h,
+        css,
+        defs,
+        "".join(b),
+        f"360-Degree 3D Orbital Contribution Reactor for N-AVTEJ ({total_str} contributions across 365 days)",
     )
 
 
@@ -928,9 +1205,10 @@ def main():
         save(out_dir, f"separators/divider-{mode}.svg", build_divider(mode))
         save(out_dir, f"diagrams/ai-architecture-{mode}.svg", build_architecture_diagram(mode))
         save(out_dir, f"stats/languages-{mode}.svg", build_language_stats(mode))
+        save(out_dir, f"stats/fire-streak-{mode}.svg", build_fire_streak(mode, contrib_data))
         save(out_dir, f"stats/fire-contributions-{mode}.svg", build_fire_contributions(mode, contrib_data))
         save(out_dir, f"footer/footer-{mode}.svg", build_footer(mode))
-        count += 6
+        count += 7
 
         for slug, label, primary in CTA_BUTTONS:
             save(out_dir, f"buttons/cta-{slug}-{mode}.svg", build_cta_button(mode, slug, label, primary))

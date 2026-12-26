@@ -1,4 +1,4 @@
-name: Refresh 3D Fire Contribution Skyline
+name: Refresh Living Flame Streak and 360 3D Reactor
 
 on:
   schedule:
@@ -20,20 +20,22 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate live 3D Fire Contribution Skyline SVGs
+      - name: Generate live Living Flame Streak and 360 3D Contribution Reactor SVGs
         run: python tools/build_profile_assets.py --live --out-dir /tmp/fire-assets
 
-      - name: Publish SVGs to orphan output branch
+      - name: Publish live SVGs to orphan output branch
         run: |
           mkdir -p /tmp/output-publish
+          cp /tmp/fire-assets/stats/fire-streak-dark.svg /tmp/output-publish/
+          cp /tmp/fire-assets/stats/fire-streak-light.svg /tmp/output-publish/
           cp /tmp/fire-assets/stats/fire-contributions-dark.svg /tmp/output-publish/
           cp /tmp/fire-assets/stats/fire-contributions-light.svg /tmp/output-publish/
           cd /tmp/output-publish
           git init
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add fire-contributions-dark.svg fire-contributions-light.svg
-          git commit -m "chore(output): refresh 3D fire contribution skyline SVGs"
+          git add fire-streak-dark.svg fire-streak-light.svg fire-contributions-dark.svg fire-contributions-light.svg
+          git commit -m "chore(output): refresh living flame streak and 360 3D reactor SVGs"
           git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/output
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

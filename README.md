@@ -221,9 +221,9 @@ I am a Computer Science undergraduate at Aurora University in Hyderabad (B.Tech 
     <img width="49%" src="./assets/stats/languages-dark.svg" alt="Verified GitHub repository language distribution across 55 original repositories" />
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com?user=N-AVTEJ&disable_animations=true&background=0D0A09&border=2E1F1A&border_radius=8&ring=FF5500&fire=FFB800&currStreakLabel=FF5500&sideLabels=8F7A70&currStreakNum=FAF4F0&sideNums=FAF4F0&dates=8F7A70&stroke=2E1F1A" />
-    <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com?user=N-AVTEJ&disable_animations=true&background=FCF9F6&border=E2CFC3&border_radius=8&ring=C83200&fire=D97706&currStreakLabel=C83200&sideLabels=755B50&currStreakNum=1A110D&sideNums=1A110D&dates=755B50&stroke=E2CFC3" />
-    <img width="49%" src="https://streak-stats.demolab.com?user=N-AVTEJ&disable_animations=true&background=0D0A09&border=2E1F1A&border_radius=8&ring=FF5500&fire=FFB800&currStreakLabel=FF5500&sideLabels=8F7A70&currStreakNum=FAF4F0&sideNums=FAF4F0&dates=8F7A70&stroke=2E1F1A" alt="GitHub contribution streak statistics for N-AVTEJ" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-streak-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-streak-light.svg" />
+    <img width="49%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-streak-dark.svg" alt="Living Flame Streak Reactor showing total contributions, active live streak, and peak streak for N-AVTEJ" />
   </picture>
 </div>
 
@@ -233,7 +233,7 @@ I am a Computer Science undergraduate at Aurora University in Hyderabad (B.Tech 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-light.svg" />
-    <img width="100%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" alt="3D Isometric Fire Contribution Skyline and 53-week momentum chart for N-AVTEJ" />
+    <img width="100%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" alt="360-Degree 3D Orbital Contribution Reactor for N-AVTEJ across 365 days" />
   </picture>
 </div>
 

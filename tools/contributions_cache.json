@@ -1,9 +1,17 @@
 {
   "username": "N-AVTEJ",
   "fetched_at": "2026-12-26",
-  "total_contributions": "1,929",
+  "total_contributions": "1,931",
   "active_days": 149,
   "peak_streak": 32,
+  "streak": {
+    "total_all_time": "1,956",
+    "total_range": "Nov 21, 2024 - Present",
+    "current_streak": "12",
+    "current_range": "Dec 15 - Dec 26",
+    "longest_streak": "32",
+    "longest_range": "Nov 12 - Dec 13"
+  },
   "weeks": [
     {
       "start": "2025-12-21",
