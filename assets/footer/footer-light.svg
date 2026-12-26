@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="92" viewBox="0 0 1000 92" role="img"><title>Navtej Madipadiga footer</title><style>.s{font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif}.m{font-family:'JetBrains Mono','SF Mono',ui-monospace,Menlo,Consolas,monospace}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-    @keyframes footScan { 0% { transform: translateX(-180px); opacity: 0; } 20% { opacity: 0.85; } 80% { opacity: 0.85; } 100% { transform: translateX(1000px); opacity: 0; } }
-    .foot-beam { animation: footScan 8s linear infinite; }
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="92" viewBox="0 0 1000 92" role="img"><title>Navtej Madipadiga footer</title><style>.s{font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif}.m{font-family:'JetBrains Mono','IBM Plex Mono','SF Mono',ui-monospace,Menlo,Consolas,monospace}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+    @keyframes footScan { 0% { transform: translateX(-180px); opacity: 0; } 20% { opacity: 0.9; } 80% { opacity: 0.9; } 100% { transform: translateX(1000px); opacity: 0; } }
+    .foot-beam { animation: footScan 7.5s linear infinite; }
     </style><defs>
     <linearGradient id="fg-light" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#4D7C0F" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#4D7C0F" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#4D7C0F" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#9E1B00" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#C83200" stop-opacity="0.95"/>
+      <stop offset="65%" stop-color="#D97706" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#D97706" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fbar-light" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#9E1B00"/>
+      <stop offset="55%" stop-color="#C83200"/>
+      <stop offset="100%" stop-color="#D97706"/>
     </linearGradient>
     <clipPath id="fc-light"><rect x="2" y="2" width="996" height="88" rx="8"/></clipPath>
-    </defs><rect width="1000" height="92" rx="8" fill="#F6F8F5"/><g clip-path="url(#fc-light)"><rect x="0" y="2" width="180" height="2" fill="url(#fg-light)" class="foot-beam"/></g><rect x="2" y="2" width="996" height="88" rx="8" fill="none" stroke="#CFD9CE" stroke-width="1"/><rect x="32" y="34" width="6" height="24" rx="2" fill="#4D7C0F"/><text x="50" y="44" font-size="16.5" fill="#11161A" font-weight="700" text-anchor="start" class="s" >Navtej Madipadiga</text><text x="50" y="63" font-size="12" fill="#5E6B75" font-weight="500" text-anchor="start" class="m" >Full-Stack Developer | AI Application Developer  /  B.Tech CS Class of 2028</text><text x="968" y="44" font-size="13.5" fill="#4D7C0F" font-weight="600" text-anchor="end" class="m" >madipadiganavtej@gmail.com</text><text x="968" y="63" font-size="12" fill="#5E6B75" font-weight="500" text-anchor="end" class="m" >Hyderabad, India  /  github.com/N-AVTEJ</text></svg>
+    </defs><rect width="1000" height="92" rx="8" fill="#FCF9F6"/><g clip-path="url(#fc-light)"><rect x="0" y="2" width="180" height="2.2" fill="url(#fg-light)" class="foot-beam"/></g><rect x="1.5" y="1.5" width="997" height="89" rx="8" fill="none" stroke="#E2CFC3" stroke-width="1"/><rect x="32" y="34" width="6" height="24" rx="2" fill="url(#fbar-light)"/><text x="50" y="44" font-size="16.5" fill="#1A110D" font-weight="700" text-anchor="start" class="s" >Navtej Madipadiga</text><text x="50" y="63" font-size="12" fill="#755B50" font-weight="500" text-anchor="start" class="m" >Full-Stack Developer | AI Application Developer  /  B.Tech CS Class of 2028</text><text x="968" y="44" font-size="13.5" fill="#C83200" font-weight="600" text-anchor="end" class="m" >madipadiganavtej@gmail.com</text><text x="968" y="63" font-size="12" fill="#755B50" font-weight="500" text-anchor="end" class="m" >Hyderabad, India  /  github.com/N-AVTEJ</text></svg>

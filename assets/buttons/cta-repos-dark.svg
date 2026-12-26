@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="36" viewBox="0 0 164 36" role="img"><title>ALL 55 REPOS</title><style>.s{font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif}.m{font-family:'JetBrains Mono','IBM Plex Mono','SF Mono',ui-monospace,Menlo,Consolas,monospace}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+    @keyframes dotGlow { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+    .dglow { animation: dotGlow 2.4s ease-in-out infinite; }
+    </style><defs>
+    <linearGradient id="btng-repos-dark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF2200"/>
+      <stop offset="50%" stop-color="#FF5500"/>
+      <stop offset="100%" stop-color="#FFB800"/>
+    </linearGradient>
+    </defs><rect x="0.5" y="0.5" width="163" height="35" rx="6" fill="#16110F" stroke="#2E1F1A" stroke-width="1"/><rect x="28" y="0.5" width="108" height="2" rx="1" fill="url(#btng-repos-dark)"/><circle cx="19" cy="18" r="3" fill="#FF5500" class="dglow"/><text x="90" y="22" font-size="11.2" fill="#FAF4F0" font-weight="700" text-anchor="middle" class="m" letter-spacing="0.4">ALL 55 REPOS</text></svg>

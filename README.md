@@ -9,12 +9,18 @@
   <br />
 
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=16&duration=2800&pause=1100&color=A3F000&center=true&vCenter=true&width=720&height=34&lines=Full-Stack+Developer+%7C+AI+Application+Developer;Building+LLM+Pipelines%2C+Web+Platforms+%26+Android+Apps;B.Tech+CS+Class+of+2028+%7C+Open+to+Internships+%26+SWE+Roles" />
-    <source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=16&duration=2800&pause=1100&color=4D7C0F&center=true&vCenter=true&width=720&height=34&lines=Full-Stack+Developer+%7C+AI+Application+Developer;Building+LLM+Pipelines%2C+Web+Platforms+%26+Android+Apps;B.Tech+CS+Class+of+2028+%7C+Open+to+Internships+%26+SWE+Roles" />
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=16&duration=2800&pause=1100&color=A3F000&center=true&vCenter=true&width=720&height=34&lines=Full-Stack+Developer+%7C+AI+Application+Developer;Building+LLM+Pipelines%2C+Web+Platforms+%26+Android+Apps;B.Tech+CS+Class+of+2028+%7C+Open+to+Internships+%26+SWE+Roles" alt="Animated role headline: Full-Stack Developer and AI Application Developer" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=16&duration=2800&pause=1100&color=FF5500&center=true&vCenter=true&width=720&height=34&lines=Full-Stack+Developer+%7C+AI+Application+Developer;Building+LLM+Pipelines%2C+Web+Platforms+%26+Android+Apps;B.Tech+CS+Class+of+2028+%7C+Open+to+Internships+%26+SWE+Roles" />
+    <source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=16&duration=2800&pause=1100&color=C83200&center=true&vCenter=true&width=720&height=34&lines=Full-Stack+Developer+%7C+AI+Application+Developer;Building+LLM+Pipelines%2C+Web+Platforms+%26+Android+Apps;B.Tech+CS+Class+of+2028+%7C+Open+to+Internships+%26+SWE+Roles" />
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=16&duration=2800&pause=1100&color=FF5500&center=true&vCenter=true&width=720&height=34&lines=Full-Stack+Developer+%7C+AI+Application+Developer;Building+LLM+Pipelines%2C+Web+Platforms+%26+Android+Apps;B.Tech+CS+Class+of+2028+%7C+Open+to+Internships+%26+SWE+Roles" alt="Animated role headline: Full-Stack Developer and AI Application Developer" />
   </picture>
 
-  <p><a href="mailto:madipadiganavtej@gmail.com"><strong>Email</strong></a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://devlens-git.vercel.app"><strong>DevLens AI Live</strong></a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://nbuildmate.vercel.app"><strong>BuildMate Live</strong></a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://learnova-ai-omega.vercel.app"><strong>Learnova AI Live</strong></a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://github.com/N-AVTEJ?tab=repositories"><strong>All Repositories</strong></a></p>
+  <p>
+    <a href="mailto:madipadiganavtej@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/buttons/cta-email-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/buttons/cta-email-light.svg" /><img height="32" src="./assets/buttons/cta-email-dark.svg" alt="Email Navtej Madipadiga" /></picture></a>&nbsp;
+    <a href="https://devlens-git.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/buttons/cta-devlens-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/buttons/cta-devlens-light.svg" /><img height="32" src="./assets/buttons/cta-devlens-dark.svg" alt="Open DevLens AI Live" /></picture></a>&nbsp;
+    <a href="https://nbuildmate.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/buttons/cta-buildmate-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/buttons/cta-buildmate-light.svg" /><img height="32" src="./assets/buttons/cta-buildmate-dark.svg" alt="Open BuildMate Live" /></picture></a>&nbsp;
+    <a href="https://learnova-ai-omega.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/buttons/cta-learnova-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/buttons/cta-learnova-light.svg" /><img height="32" src="./assets/buttons/cta-learnova-dark.svg" alt="Open Learnova AI Live" /></picture></a>&nbsp;
+    <a href="https://github.com/N-AVTEJ?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/buttons/cta-repos-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/buttons/cta-repos-light.svg" /><img height="32" src="./assets/buttons/cta-repos-dark.svg" alt="Browse All 55 Original Repositories" /></picture></a>
+  </p>
 </div>
 
 <picture>
@@ -28,9 +34,9 @@
 
 I am a Computer Science undergraduate at Aurora University in Hyderabad (B.Tech CS, Class of 2028), focused on full-stack web engineering and applied AI systems. I design, build, and deploy complete software products solo, from normalized database schemas and server-side security gates to LLM pipelines and production frontends.
 
-- **Direction:** Full-stack web platforms, AI application engineering, LLM workflows, and native Android apps.
-- **Recent internship:** Completed a full-stack and UI/UX internship at **ElevanceSkills**, where I built and shipped **DevLens AI**.
-- **Goal:** Preparing for software engineering internships and 2028 new-grad placements.
+- **Engineering scope:** 55 original public repositories, 5 live web deployments, and native Android development in Kotlin.
+- **Recent internship:** Completed a full-stack and UI/UX internship at **ElevanceSkills**, where I engineered and shipped **DevLens AI** end to end.
+- **Goal:** Preparing for software engineering internships and 2028 new-grad software engineering placements.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/separators/divider-dark.svg" />
@@ -42,19 +48,19 @@ I am a Computer Science undergraduate at Aurora University in Hyderabad (B.Tech 
 ## Technical Expertise
 
 <div align="center">
-  <img src="https://img.shields.io/badge/TypeScript-141A20?style=flat-square&logo=typescript&logoColor=A3F000" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Next.js-141A20?style=flat-square&logo=nextdotjs&logoColor=A3F000" alt="Next.js" />
-  <img src="https://img.shields.io/badge/React-141A20?style=flat-square&logo=react&logoColor=A3F000" alt="React" />
-  <img src="https://img.shields.io/badge/Python-141A20?style=flat-square&logo=python&logoColor=A3F000" alt="Python" />
-  <img src="https://img.shields.io/badge/Kotlin-141A20?style=flat-square&logo=kotlin&logoColor=A3F000" alt="Kotlin" />
-  <img src="https://img.shields.io/badge/Java-141A20?style=flat-square&logo=openjdk&logoColor=A3F000" alt="Java" />
-  <img src="https://img.shields.io/badge/Node.js-141A20?style=flat-square&logo=nodedotjs&logoColor=A3F000" alt="Node.js" />
-  <img src="https://img.shields.io/badge/Flask-141A20?style=flat-square&logo=flask&logoColor=A3F000" alt="Flask" />
-  <img src="https://img.shields.io/badge/PostgreSQL-141A20?style=flat-square&logo=postgresql&logoColor=A3F000" alt="PostgreSQL" />
-  <img src="https://img.shields.io/badge/MySQL-141A20?style=flat-square&logo=mysql&logoColor=A3F000" alt="MySQL" />
-  <img src="https://img.shields.io/badge/Gemini_API-141A20?style=flat-square&logo=googlegemini&logoColor=A3F000" alt="Gemini API" />
-  <img src="https://img.shields.io/badge/Claude_API-141A20?style=flat-square&logo=anthropic&logoColor=A3F000" alt="Claude API" />
-  <img src="https://img.shields.io/badge/Docker-141A20?style=flat-square&logo=docker&logoColor=A3F000" alt="Docker" />
+  <img src="https://img.shields.io/badge/TypeScript-16110F?style=flat-square&logo=typescript&logoColor=FF5500" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Next.js-16110F?style=flat-square&logo=nextdotjs&logoColor=FF5500" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React-16110F?style=flat-square&logo=react&logoColor=FF5500" alt="React" />
+  <img src="https://img.shields.io/badge/Python-16110F?style=flat-square&logo=python&logoColor=FF5500" alt="Python" />
+  <img src="https://img.shields.io/badge/Kotlin-16110F?style=flat-square&logo=kotlin&logoColor=FF5500" alt="Kotlin" />
+  <img src="https://img.shields.io/badge/Java-16110F?style=flat-square&logo=openjdk&logoColor=FF5500" alt="Java" />
+  <img src="https://img.shields.io/badge/Node.js-16110F?style=flat-square&logo=nodedotjs&logoColor=FF5500" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Flask-16110F?style=flat-square&logo=flask&logoColor=FF5500" alt="Flask" />
+  <img src="https://img.shields.io/badge/PostgreSQL-16110F?style=flat-square&logo=postgresql&logoColor=FF5500" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/MySQL-16110F?style=flat-square&logo=mysql&logoColor=FF5500" alt="MySQL" />
+  <img src="https://img.shields.io/badge/Gemini_API-16110F?style=flat-square&logo=googlegemini&logoColor=FF5500" alt="Gemini API" />
+  <img src="https://img.shields.io/badge/Claude_API-16110F?style=flat-square&logo=anthropic&logoColor=FF5500" alt="Claude API" />
+  <img src="https://img.shields.io/badge/Docker-16110F?style=flat-square&logo=docker&logoColor=FF5500" alt="Docker" />
 </div>
 
 <br />
@@ -133,7 +139,18 @@ I am a Computer Science undergraduate at Aurora University in Hyderabad (B.Tech 
 | **VelvetCycle** | Protects reproductive health privacy on shared family devices | Calculator-disguise PIN + biometric lock, encrypted local storage, Hindi and Telugu | Kotlin, Android SDK | [Repo](https://github.com/N-AVTEJ/VelvetCycle_tracker_app) |
 
 <details>
-<summary><strong>Additional Verified Engineering Repositories</strong></summary>
+<summary><strong>System Case Studies: Inspect Key Engineering Decisions (DevLens AI, BuildMate, VelvetCycle)</strong></summary>
+
+<br />
+
+- **Case 01, DevLens AI (ElevanceSkills Internship):** Combines static GitHub metadata extraction with structured Gemini API responses across six engineering rubrics, pairing Recharts score breakdowns with interactive Three.js AST diagnostics inside Next.js 15 and React 19.
+- **Case 02, BuildMate (Zero-Trust Escrow Delivery):** Enforces all payment and milestone state transitions strictly on the server via Razorpay HMAC signature verification, Google OAuth identity checks, and role-based access control so client tampering cannot unlock deliverables.
+- **Case 03, VelvetCycle (Privacy-First Native Android):** Built in native Kotlin with zero third-party ad trackers, combining a working calculator-disguise shell, PIN and biometric gating, encrypted local persistence, and English, Hindi, and Telugu localization.
+
+</details>
+
+<details>
+<summary><strong>Additional Verified Engineering Repositories (5 Projects)</strong></summary>
 
 <br />
 
@@ -204,9 +221,9 @@ I am a Computer Science undergraduate at Aurora University in Hyderabad (B.Tech 
     <img width="49%" src="./assets/stats/languages-dark.svg" alt="Verified GitHub repository language distribution across 55 original repositories" />
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com?user=N-AVTEJ&disable_animations=true&background=0E1216&border=242F3A&border_radius=8&ring=A3F000&fire=A3F000&currStreakLabel=A3F000&sideLabels=7C8894&currStreakNum=F2F6F2&sideNums=F2F6F2&dates=7C8894&stroke=242F3A" />
-    <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com?user=N-AVTEJ&disable_animations=true&background=F6F8F5&border=CFD9CE&border_radius=8&ring=4D7C0F&fire=4D7C0F&currStreakLabel=4D7C0F&sideLabels=5E6B75&currStreakNum=11161A&sideNums=11161A&dates=5E6B75&stroke=CFD9CE" />
-    <img width="49%" src="https://streak-stats.demolab.com?user=N-AVTEJ&disable_animations=true&background=0E1216&border=242F3A&border_radius=8&ring=A3F000&fire=A3F000&currStreakLabel=A3F000&sideLabels=7C8894&currStreakNum=F2F6F2&sideNums=F2F6F2&dates=7C8894&stroke=242F3A" alt="GitHub contribution streak statistics for N-AVTEJ" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com?user=N-AVTEJ&disable_animations=true&background=0D0A09&border=2E1F1A&border_radius=8&ring=FF5500&fire=FFB800&currStreakLabel=FF5500&sideLabels=8F7A70&currStreakNum=FAF4F0&sideNums=FAF4F0&dates=8F7A70&stroke=2E1F1A" />
+    <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com?user=N-AVTEJ&disable_animations=true&background=FCF9F6&border=E2CFC3&border_radius=8&ring=C83200&fire=D97706&currStreakLabel=C83200&sideLabels=755B50&currStreakNum=1A110D&sideNums=1A110D&dates=755B50&stroke=E2CFC3" />
+    <img width="49%" src="https://streak-stats.demolab.com?user=N-AVTEJ&disable_animations=true&background=0D0A09&border=2E1F1A&border_radius=8&ring=FF5500&fire=FFB800&currStreakLabel=FF5500&sideLabels=8F7A70&currStreakNum=FAF4F0&sideNums=FAF4F0&dates=8F7A70&stroke=2E1F1A" alt="GitHub contribution streak statistics for N-AVTEJ" />
   </picture>
 </div>
 
@@ -214,9 +231,9 @@ I am a Computer Science undergraduate at Aurora University in Hyderabad (B.Tech 
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/snake-light.svg" />
-    <img width="100%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/snake-dark.svg" alt="GitHub contribution graph snake animation" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-light.svg" />
+    <img width="100%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" alt="3D Isometric Fire Contribution Skyline and 53-week momentum chart for N-AVTEJ" />
   </picture>
 </div>
 

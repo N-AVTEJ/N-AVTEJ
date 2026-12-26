@@ -1,0 +1,39 @@
+name: Refresh 3D Fire Contribution Skyline
+
+on:
+  schedule:
+    - cron: "15 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate live 3D Fire Contribution Skyline SVGs
+        run: python tools/build_profile_assets.py --live --out-dir /tmp/fire-assets
+
+      - name: Publish SVGs to orphan output branch
+        run: |
+          mkdir -p /tmp/output-publish
+          cp /tmp/fire-assets/stats/fire-contributions-dark.svg /tmp/output-publish/
+          cp /tmp/fire-assets/stats/fire-contributions-light.svg /tmp/output-publish/
+          cd /tmp/output-publish
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fire-contributions-dark.svg fire-contributions-light.svg
+          git commit -m "chore(output): refresh 3D fire contribution skyline SVGs"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/output
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
