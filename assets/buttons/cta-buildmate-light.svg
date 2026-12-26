@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="164" height="36" viewBox="0 0 164 36" role="img"><title>BUILDMATE LIVE</title><style>.s{font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif}.m{font-family:'JetBrains Mono','IBM Plex Mono','SF Mono',ui-monospace,Menlo,Consolas,monospace}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="34" viewBox="0 0 152 34" role="img"><title>BUILDMATE LIVE</title><style>.s{font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif}.m{font-family:'JetBrains Mono','IBM Plex Mono','SF Mono',ui-monospace,Menlo,Consolas,monospace}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
     @keyframes dotGlow { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
     .dglow { animation: dotGlow 2.4s ease-in-out infinite; }
     </style><defs>
@@ -8,4 +8,4 @@
       <stop offset="50%" stop-color="#C83200"/>
       <stop offset="100%" stop-color="#D97706"/>
     </linearGradient>
-    </defs><rect x="0.5" y="0.5" width="163" height="35" rx="6" fill="#F4ECE6" stroke="#E2CFC3" stroke-width="1"/><rect x="28" y="0.5" width="108" height="2" rx="1" fill="url(#btng-buildmate-light)"/><circle cx="19" cy="18" r="3" fill="#C83200" class="dglow"/><text x="90" y="22" font-size="11.2" fill="#1A110D" font-weight="700" text-anchor="middle" class="m" letter-spacing="0.4">BUILDMATE LIVE</text></svg>
+    </defs><rect x="0.5" y="0.5" width="151" height="33" rx="6" fill="#F4ECE6" stroke="#E2CFC3" stroke-width="1"/><rect x="24" y="0.5" width="104" height="2" rx="1" fill="url(#btng-buildmate-light)"/><circle cx="17" cy="17" r="2.8" fill="#C83200" class="dglow"/><text x="83" y="21" font-size="10.6" fill="#1A110D" font-weight="700" text-anchor="middle" class="m" letter-spacing="0.35">BUILDMATE LIVE</text></svg>

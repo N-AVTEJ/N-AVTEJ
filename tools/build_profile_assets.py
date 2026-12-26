@@ -363,7 +363,7 @@ CTA_BUTTONS = [
 
 def build_cta_button(mode, slug, label, primary=False):
     c = THEMES[mode]
-    w, h = 164, 36
+    w, h = 152, 34
     css = """
     @keyframes dotGlow { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
     .dglow { animation: dotGlow 2.4s ease-in-out infinite; }
@@ -383,13 +383,13 @@ def build_cta_button(mode, slug, label, primary=False):
     top_seam = (
         ""
         if primary
-        else f'<rect x="28" y="0.5" width="108" height="2" rx="1" fill="url(#btng-{slug}-{mode})"/>'
+        else f'<rect x="24" y="0.5" width="104" height="2" rx="1" fill="url(#btng-{slug}-{mode})"/>'
     )
     b = [
         f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="6" fill="{fill_bg}" stroke="{stroke_col}" stroke-width="1"/>',
         top_seam,
-        f'<circle cx="19" cy="18" r="3" fill="{dot_col}" class="dglow"/>',
-        txt(90, 22, label, 11.2, text_col, 700, "m", "middle", extra='letter-spacing="0.4"'),
+        f'<circle cx="17" cy="17" r="2.8" fill="{dot_col}" class="dglow"/>',
+        txt(83, 21, label, 10.6, text_col, 700, "m", "middle", extra='letter-spacing="0.35"'),
     ]
     return svg_wrap(w, h, css, defs, "".join(b), label)
 
