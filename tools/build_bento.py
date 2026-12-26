@@ -50,12 +50,13 @@ SANS = "'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif"
 MONO = "ui-monospace,'SF Mono',Menlo,Consolas,monospace"
 
 
-def svg_wrap(w, h, body, title=""):
+def svg_wrap(w, h, body, title="", extra_css=""):
     t_tag = f"<title>{esc(title)}</title>" if title else ""
     css = (
         f".s{{font-family:{SERIF}}}"
         f".b{{font-family:{SANS}}}"
         f".m{{font-family:{MONO}}}"
+        f"{extra_css}"
     )
     return (
         f'<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -127,11 +128,11 @@ def build_hero(mode):
         txt(220, 46, "B.Tech Computer Science, Class of 2028", 12, c["muted"], 500, "b"),
         txt(956, 46, "Open to SWE & AI internships", 12, c["ink"], 500, "b", "end"),
         f'<line x1="44" y1="62" x2="956" y2="62" stroke="{c["rule"]}" stroke-width="1"/>',
-        # Orange typographic construction guides behind display name (Studio signature)
-        f'<line x1="44" y1="98" x2="624" y2="98" stroke="{c["accent"]}" stroke-width="1" stroke-opacity="0.65"/>',
-        f'<line x1="44" y1="158" x2="624" y2="158" stroke="{c["accent"]}" stroke-width="1" stroke-opacity="0.85"/>',
+        # Orange typographic construction guides behind display name (1-shot plotter draw)
+        f'<line class="plot-rule" x1="44" y1="98" x2="624" y2="98" stroke="{c["accent"]}" stroke-width="1" stroke-opacity="0.65"/>',
+        f'<line class="plot-rule plot-rule-2" x1="44" y1="158" x2="624" y2="158" stroke="{c["accent"]}" stroke-width="1" stroke-opacity="0.85"/>',
         # Display name
-        txt(44, 152, "Navtej Madipadiga", 56, c["ink"], 400, "s", extra='letter-spacing="-1.2"'),
+        txt(44, 152, "Navtej Madipadiga", 56, c["ink"], 400, "s plot-name", extra='letter-spacing="-1.2"'),
         # Role & concrete focus line
         txt(44, 198, "Full-stack engineer and AI product builder.", 18, c["ink"], 500, "b"),
         txt(
@@ -169,11 +170,20 @@ def build_hero(mode):
             )
         ly += 62
 
+    hero_css = (
+        "@keyframes drawRule{from{stroke-dashoffset:580}to{stroke-dashoffset:0}}"
+        "@keyframes fadeIn{from{opacity:0}to{opacity:1}}"
+        ".plot-rule{stroke-dasharray:580;stroke-dashoffset:0;animation:drawRule .75s cubic-bezier(.16,1,.3,1) both}"
+        ".plot-rule-2{animation-delay:.1s}"
+        ".plot-name{animation:fadeIn .55s cubic-bezier(.16,1,.3,1) .14s both}"
+        "@media(prefers-reduced-motion:reduce){.plot-rule,.plot-name{animation:none;stroke-dasharray:none;opacity:1}}"
+    )
     return svg_wrap(
         w,
         h,
         "".join(b),
         "Navtej Madipadiga — Full-stack engineer and AI product builder, Hyderabad.",
+        hero_css,
     )
 
 

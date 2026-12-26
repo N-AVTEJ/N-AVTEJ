@@ -1,0 +1,4 @@
+﻿.hallmark/
+portfolio/.hallmark/
+__pycache__/
+*.pyc

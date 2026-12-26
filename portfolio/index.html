@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navtej Madipadiga, Systems in Motion</title>
+  <meta name="description" content="Full-stack web, native Android, and AI systems built solo by Navtej Madipadiga, Computer Science undergraduate in Hyderabad.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0b' stroke='%23f4f1ea' stroke-width='1.5'/%3E%3Cpath d='M16 7l9 17h-5.1L16 15.6 12.1 24H7z' fill='%23f4f1ea'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="scroll-spine" aria-hidden="true">
+    <div class="scroll-spine__fill" data-spine-fill></div>
+  </div>
+
+  <header class="site-header" data-header>
+    <div class="container nav-bar__inner">
+      <div class="brand-group">
+        <a class="brand" href="#main" aria-label="Navtej Madipadiga home">
+          <svg viewBox="0 0 22 18" aria-hidden="true">
+            <path d="M11 0l11 18h-6.2L11 9.6 6.2 18H0z"/>
+          </svg>
+          <span>Navtej</span>
+        </a>
+        <div class="pager" id="pager" aria-label="Scroll ribbon controls">
+          <button class="pager__btn" type="button" data-ribbon-prev aria-label="Previous ribbon stage">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="pager__btn" type="button" data-ribbon-next aria-label="Next ribbon stage">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#practice">Practice</a></li>
+          <li><a href="#work">Selected work</a></li>
+          <li><a href="#case">BuildMate case</a></li>
+          <li><a href="#stack">Stack</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <details class="nav-menu">
+          <summary>Menu</summary>
+          <ul class="nav-menu__list">
+            <li><a href="#practice">Practice</a></li>
+            <li><a href="#work">Selected work</a></li>
+            <li><a href="#case">BuildMate case</a></li>
+            <li><a href="#stack">Stack</a></li>
+          </ul>
+        </details>
+        <a class="btn btn--nav" href="#contact">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Vante 3D Curved Scroll Ribbon Hero (with full static / reduced-motion fallback) -->
+    <section class="vante-track" id="track" aria-labelledby="hero-heading">
+      <div class="vante-stage" id="stage">
+        <div class="vante-glow" id="glow" aria-hidden="true"></div>
+        <div class="vante-cross" id="cross" aria-hidden="true"><span>+</span></div>
+        <div class="vante-rule" id="rule" aria-hidden="true"></div>
+
+        <!-- Live motion opposing display headlines -->
+        <div class="vante-trains" aria-hidden="true">
+          <div class="vante-hl vante-hl--top" id="l1"><span>Navtej</span></div>
+          <div class="vante-hl vante-hl--bot" id="l2"><span>Madipadiga</span></div>
+        </div>
+        <div class="vante-cap" id="cap" aria-hidden="true">Six production systems, built solo from Hyderabad.</div>
+        <div class="vante-hint" id="hint" aria-hidden="true">Scroll to orbit six shipped builds</div>
+
+        <canvas class="vante-canvas" id="gl" aria-hidden="true"></canvas>
+
+        <div class="vante-bot">
+          <p>Full-stack engineering, server-verified workflows, and AI products shipped end to end.</p>
+          <span class="vante-bot__mid">Full-stack, Android, LLM systems, WebGL</span>
+          <div class="vante-bot__cta">
+            <a class="text-link" href="#work">Jump to index</a>
+            <a class="text-link" href="https://github.com/N-AVTEJ" rel="noopener noreferrer">GitHub profile</a>
+          </div>
+        </div>
+
+        <div class="vante-name-pill" id="name" aria-hidden="true"></div>
+
+        <!-- Static / reduced-motion / no-JS hero (automatically yields when live 3D ribbon mounts) -->
+        <div class="vante-static">
+          <div class="container hero-static-grid">
+            <div class="hero-static-copy">
+              <h1 id="hero-heading">Six shipped systems, built solo.</h1>
+              <p class="lead">Full-stack web, native Android, and LLM products built end to end.</p>
+              <div class="hero-static-actions">
+                <a class="btn btn--primary" href="mailto:madipadiganavtej@gmail.com">Write to Navtej</a>
+                <a class="btn" href="https://github.com/N-AVTEJ" rel="noopener noreferrer">Inspect GitHub</a>
+              </div>
+            </div>
+
+            <div class="hero-static-mosaic">
+              <figure class="mosaic-card">
+                <div class="mosaic-card__frame" data-slot="hero-devlens" data-kind="product" data-alt="DevLens AI diagnostic screen">
+                  <img src="./images/screens/devlens/screen-home-desktop.webp" width="1920" height="1200" alt="DevLens AI diagnostic interface" fetchpriority="high">
+                </div>
+              </figure>
+              <figure class="mosaic-card">
+                <div class="mosaic-card__frame" data-slot="hero-buildmate" data-kind="product" data-alt="BuildMate milestone delivery screen">
+                  <img src="./images/screens/buildmate/screen-home-desktop.png" width="2880" height="1800" alt="BuildMate milestone-locked platform">
+                </div>
+              </figure>
+              <figure class="mosaic-card">
+                <div class="mosaic-card__frame" data-slot="hero-learnova" data-kind="product" data-alt="Learnova AI concept mastery graph">
+                  <img src="./images/screens/learnova/screen-home-desktop.webp" width="1920" height="1200" alt="Learnova AI concept mastery graph">
+                </div>
+              </figure>
+              <figure class="mosaic-card">
+                <div class="mosaic-card__frame" data-slot="hero-batsense" data-kind="product" data-alt="BATsense smartphone cricket screen">
+                  <img src="./images/screens/batsense/screen-home-desktop.webp" width="1920" height="1200" alt="BATsense motion cricket entry">
+                </div>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-practice" id="practice" aria-labelledby="practice-heading">
+      <div class="container practice-grid">
+        <div class="practice-intro">
+          <h2 id="practice-heading">Aurora University and ElevanceSkills</h2>
+          <p class="lead">Computer Science undergraduate in Hyderabad, graduating 2028.</p>
+        </div>
+
+        <dl class="ledger">
+          <div class="ledger__row">
+            <dt>Internship</dt>
+            <dd>ElevanceSkills intern; shipped DevLens AI end to end.</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>AVISHKRUTI Build-a-Thon</dt>
+            <dd>2nd place among 50+ teams in 2025.</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>Hackathons</dt>
+            <dd>Finalist at IIT Hyderabad and IIT Madras; Top 1000 Vibe Hacks.</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>Focus</dt>
+            <dd>Server-verified backends, Gemini and Claude pipelines, and relational SQL.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section-work" id="work" aria-labelledby="work-heading">
+      <div class="container">
+        <div class="head-split">
+          <h2 id="work-heading">DevLens, BuildMate, and four more</h2>
+          <p class="lead">Six verified repositories with live captures and source records.</p>
+        </div>
+
+        <div class="work-switcher" data-switch>
+          <div class="work-index-col">
+            <div class="work-list" role="tablist" aria-label="Selected software projects">
+              <button class="work-tab" type="button" role="tab" id="tab-devlens" aria-controls="panel-devlens" aria-selected="true">
+                <span class="work-tab__name">DevLens AI</span>
+                <span class="work-tab__kind">Next.js, Gemini</span>
+              </button>
+
+              <button class="work-tab" type="button" role="tab" id="tab-buildmate" aria-controls="panel-buildmate" aria-selected="false" tabindex="-1">
+                <span class="work-tab__name">BuildMate</span>
+                <span class="work-tab__kind">TypeScript, Razorpay</span>
+              </button>
+
+              <button class="work-tab" type="button" role="tab" id="tab-learnova" aria-controls="panel-learnova" aria-selected="false" tabindex="-1">
+                <span class="work-tab__name">Learnova AI</span>
+                <span class="work-tab__kind">Python, AI</span>
+              </button>
+
+              <button class="work-tab" type="button" role="tab" id="tab-batsense" aria-controls="panel-batsense" aria-selected="false" tabindex="-1">
+                <span class="work-tab__name">BATsense</span>
+                <span class="work-tab__kind">JavaScript, Sensors</span>
+              </button>
+
+              <button class="work-tab" type="button" role="tab" id="tab-velvetcycle" aria-controls="panel-velvetcycle" aria-selected="false" tabindex="-1">
+                <span class="work-tab__name">VelvetCycle</span>
+                <span class="work-tab__kind">Kotlin, Android</span>
+              </button>
+
+              <button class="work-tab" type="button" role="tab" id="tab-autodoc" aria-controls="panel-autodoc" aria-selected="false" tabindex="-1">
+                <span class="work-tab__name">AutoDoc AI</span>
+                <span class="work-tab__kind">Multi-LLM, KV</span>
+              </button>
+            </div>
+            <span class="work-counter num" data-work-counter>01 / 06</span>
+          </div>
+
+          <div class="work-stage">
+            <article class="work-panel" role="tabpanel" id="panel-devlens" aria-labelledby="tab-devlens">
+              <figure class="frame-shell">
+                <div class="screen-frame" data-slot="work-devlens" data-kind="product" data-alt="DevLens AI live landing and diagnostic screen">
+                  <img src="./images/screens/devlens/screen-home-desktop.webp" width="1920" height="1200" alt="DevLens AI diagnostic interface showing AST code telemetry and readiness score" loading="lazy">
+                </div>
+                <figcaption class="redline">16:10 desktop capture, devlens-git.vercel.app</figcaption>
+              </figure>
+              <div class="work-panel__foot">
+                <p class="work-panel__desc">Built during the ElevanceSkills internship using Next.js 15, React 19, Gemini API, Three.js, and Recharts.</p>
+                <div class="work-panel__links">
+                  <a class="text-link" href="https://devlens-git.vercel.app" rel="noopener noreferrer">Open live app</a>
+                  <a class="text-link" href="https://github.com/N-AVTEJ/devlens_git" rel="noopener noreferrer">Read source</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="work-panel" role="tabpanel" id="panel-buildmate" aria-labelledby="tab-buildmate" hidden>
+              <figure class="frame-shell">
+                <div class="screen-frame" data-slot="work-buildmate" data-kind="product" data-alt="BuildMate milestone-locked marketplace live home screen">
+                  <img src="./images/screens/buildmate/screen-home-desktop.png" width="2880" height="1800" alt="BuildMate interface showing milestone-locked software delivery and payment verification" loading="lazy">
+                </div>
+                <figcaption class="redline">16:10 desktop capture, nbuildmate.vercel.app</figcaption>
+              </figure>
+              <div class="work-panel__foot">
+                <p class="work-panel__desc">Escrow-style academic project delivery with Google OAuth, RBAC, and HMAC-verified Razorpay checkout.</p>
+                <div class="work-panel__links">
+                  <a class="text-link" href="https://nbuildmate.vercel.app" rel="noopener noreferrer">Open live app</a>
+                  <a class="text-link" href="https://github.com/N-AVTEJ/BuildMate" rel="noopener noreferrer">Read source</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="work-panel" role="tabpanel" id="panel-learnova" aria-labelledby="tab-learnova" hidden>
+              <figure class="frame-shell">
+                <div class="screen-frame" data-slot="work-learnova" data-kind="product" data-alt="Learnova AI concept mastery graph screen">
+                  <img src="./images/screens/learnova/screen-home-desktop.webp" width="1920" height="1200" alt="Learnova AI learning map visualizing mastery across data structures and algorithms" loading="lazy">
+                </div>
+                <figcaption class="redline">16:10 desktop capture, learnova-ai-omega.vercel.app</figcaption>
+              </figure>
+              <div class="work-panel__foot">
+                <p class="work-panel__desc">Adaptive learning studio pairing AI tutoring with explicit prerequisite mastery graphs.</p>
+                <div class="work-panel__links">
+                  <a class="text-link" href="https://learnova-ai-omega.vercel.app" rel="noopener noreferrer">Open live app</a>
+                  <a class="text-link" href="https://github.com/N-AVTEJ/Learnova-AI" rel="noopener noreferrer">Read source</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="work-panel" role="tabpanel" id="panel-batsense" aria-labelledby="tab-batsense" hidden>
+              <figure class="frame-shell">
+                <div class="screen-frame" data-slot="work-batsense" data-kind="product" data-alt="BATsense smartphone cricket stadium entry screen">
+                  <img src="./images/screens/batsense/screen-home-desktop.webp" width="1920" height="1200" alt="BATsense entry screen for motion-controlled smartphone cricket" loading="lazy">
+                </div>
+                <figcaption class="redline">16:10 desktop capture, bat-sense-two.vercel.app</figcaption>
+              </figure>
+              <div class="work-panel__foot">
+                <p class="work-panel__desc">Deterministic swing-to-shot physics reading real-time DeviceMotion and gyroscope vectors with Web Audio feedback.</p>
+                <div class="work-panel__links">
+                  <a class="text-link" href="https://bat-sense-two.vercel.app" rel="noopener noreferrer">Open live app</a>
+                  <a class="text-link" href="https://github.com/N-AVTEJ/BAT-sense" rel="noopener noreferrer">Read source</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="work-panel" role="tabpanel" id="panel-velvetcycle" aria-labelledby="tab-velvetcycle" hidden>
+              <div class="spec-sheet">
+                <div class="spec-sheet__head">
+                  <h3>VelvetCycle Android</h3>
+                  <span>Native Kotlin specification</span>
+                </div>
+                <dl class="spec-sheet__dl">
+                  <div>
+                    <dt>Access gate</dt>
+                    <dd>Calculator disguise lock with PIN and biometric prompt</dd>
+                  </div>
+                  <div>
+                    <dt>Data model</dt>
+                    <dd>Encrypted on-device storage with zero ad trackers</dd>
+                  </div>
+                  <div>
+                    <dt>Localization</dt>
+                    <dd>English, Hindi, and Telugu interfaces</dd>
+                  </div>
+                  <div>
+                    <dt>Repository</dt>
+                    <dd>Open-source Kotlin codebase on GitHub</dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="work-panel__foot">
+                <p class="work-panel__desc">Offline-first native Android health tracker built specifically for privacy in Indian households.</p>
+                <div class="work-panel__links">
+                  <a class="text-link" href="https://github.com/N-AVTEJ/VelvetCycle_tracker_app" rel="noopener noreferrer">Read source</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="work-panel" role="tabpanel" id="panel-autodoc" aria-labelledby="tab-autodoc" hidden>
+              <div class="spec-sheet">
+                <div class="spec-sheet__head">
+                  <h3>AutoDoc AI</h3>
+                  <span>Multi-provider pipeline</span>
+                </div>
+                <dl class="spec-sheet__dl">
+                  <div>
+                    <dt>Core check</dt>
+                    <dd>Flags documentation drift whenever code diverges</dd>
+                  </div>
+                  <div>
+                    <dt>Model routing</dt>
+                    <dd>Gemini, Claude, and OpenAI provider support</dd>
+                  </div>
+                  <div>
+                    <dt>Caching</dt>
+                    <dd>Vercel KV state storage for fast repeat runs</dd>
+                  </div>
+                  <div>
+                    <dt>Repository</dt>
+                    <dd>Public JavaScript tooling on GitHub</dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="work-panel__foot">
+                <p class="work-panel__desc">Automated code documentation and staleness detection engineered to keep repository docs truthful.</p>
+                <div class="work-panel__links">
+                  <a class="text-link" href="https://github.com/N-AVTEJ/AutoDoc-ai-ForDevlopers" rel="noopener noreferrer">Read source</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-case" id="case" aria-labelledby="case-heading">
+      <div class="container">
+        <div class="head-split">
+          <h2 id="case-heading">BuildMate, verified before delivery</h2>
+          <p class="lead">An academic project marketplace where scope locks, payment verification, and code release stay strictly server-side.</p>
+        </div>
+
+        <figure class="case-figure">
+          <div class="case-hero" data-case-3d data-slot="case-buildmate" data-kind="product" data-alt="BuildMate production desktop milestone verification screen">
+            <img src="./images/screens/buildmate/screen-home-desktop.png" width="2880" height="1800" alt="BuildMate full production desktop interface displaying milestone protection and locked delivery gate" loading="lazy">
+          </div>
+          <figcaption class="redline">Interactive 3D proof stage, nbuildmate.vercel.app</figcaption>
+        </figure>
+
+        <div class="case-pair">
+          <div class="case-notes-wrap">
+            <div class="case-track" aria-hidden="true">
+              <div class="case-track__fill" data-case-track></div>
+            </div>
+            <dl class="case-notes">
+              <div class="case-notes__item is-active">
+                <dt>Locked scope</dt>
+                <dd>Quotations, deadlines, and deliverable checklists freeze in the database before builders begin coding.</dd>
+              </div>
+              <div class="case-notes__item">
+                <dt>Payment authority</dt>
+                <dd>Razorpay checkout responses are validated with server-side HMAC signatures; the client can never release delivery.</dd>
+              </div>
+              <div class="case-notes__item">
+                <dt>Access control</dt>
+                <dd>Google OAuth paired with strict role-based access separates student clients, vetted builders, and review admins.</dd>
+              </div>
+            </dl>
+          </div>
+
+          <figure class="case-secondary">
+            <div class="case-secondary__shell">
+              <div class="case-secondary__frame" data-slot="case-buildmate-mobile" data-kind="product" data-alt="BuildMate mobile viewport capture">
+                <img src="./images/screens/buildmate/screen-home-phone.png" width="780" height="1688" alt="BuildMate mobile layout rendered at 390 by 844 showing responsive milestone onboarding" loading="lazy">
+              </div>
+            </div>
+            <figcaption class="redline">4:5 phone viewport crop, 390 x 844 mobile flow</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-stack" id="stack" aria-labelledby="stack-heading">
+      <div class="container">
+        <div class="head-split">
+          <h2 id="stack-heading">TypeScript, Python, Kotlin, and Gemini</h2>
+          <p class="lead">Tools shipped across DevLens, BuildMate, VelvetCycle, and Learnova.</p>
+        </div>
+
+        <table class="stack-table">
+          <thead>
+            <tr>
+              <th scope="col">Layer</th>
+              <th scope="col">Technologies</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Languages</th>
+              <td>TypeScript, JavaScript, Python, Kotlin, Java, SQL</td>
+            </tr>
+            <tr>
+              <th scope="row">Frontend and mobile</th>
+              <td>Next.js, React, Android (Kotlin), Tailwind CSS, Three.js, GSAP</td>
+            </tr>
+            <tr>
+              <th scope="row">Backend and data</th>
+              <td>Node.js, Express, Flask, PostgreSQL, MySQL, MongoDB, Supabase, Vercel KV</td>
+            </tr>
+            <tr>
+              <th scope="row">AI engineering</th>
+              <td>Gemini API, Claude API, OpenAI API, RAG pipelines, Scikit-learn, TensorFlow</td>
+            </tr>
+            <tr>
+              <th scope="row">Security and delivery</th>
+              <td>Docker, GitHub Actions, Vercel, Google OAuth, RBAC, Razorpay HMAC verification</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-contact" id="contact" aria-labelledby="contact-heading">
+      <div class="container contact-grid">
+        <div>
+          <h2 id="contact-heading">Direct line for 2026 placements</h2>
+          <p class="contact-grid__note">Open to software engineering and AI product internships.</p>
+        </div>
+
+        <div class="contact-direct">
+          <a class="contact-email" href="mailto:madipadiganavtej@gmail.com">madipadiganavtej@gmail.com</a>
+          <div class="contact-actions">
+            <button class="btn" type="button" data-copy-email>Copy email address</button>
+            <a class="btn" href="https://github.com/N-AVTEJ" rel="noopener noreferrer">Open GitHub profile</a>
+          </div>
+          <p class="copy-status" aria-live="polite" data-copy-status></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>Navtej Madipadiga</h3>
+          <p>Full-stack web, native Android, and AI product engineer.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Repositories</h3>
+          <ul class="footer-list">
+            <li><a href="https://github.com/N-AVTEJ/devlens_git" rel="noopener noreferrer">DevLens AI</a></li>
+            <li><a href="https://github.com/N-AVTEJ/BuildMate" rel="noopener noreferrer">BuildMate</a></li>
+            <li><a href="https://github.com/N-AVTEJ/VelvetCycle_tracker_app" rel="noopener noreferrer">VelvetCycle</a></li>
+            <li><a href="https://github.com/N-AVTEJ/AutoDoc-ai-ForDevlopers" rel="noopener noreferrer">AutoDoc AI</a></li>
+            <li><a href="https://github.com/N-AVTEJ/speed_meter_gps" rel="noopener noreferrer">Apex Moto Speedo</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Live apps</h3>
+          <ul class="footer-list">
+            <li><a href="https://devlens-git.vercel.app" rel="noopener noreferrer">DevLens AI</a></li>
+            <li><a href="https://nbuildmate.vercel.app" rel="noopener noreferrer">BuildMate</a></li>
+            <li><a href="https://learnova-ai-omega.vercel.app" rel="noopener noreferrer">Learnova AI</a></li>
+            <li><a href="https://bat-sense-two.vercel.app" rel="noopener noreferrer">BATsense</a></li>
+            <li><a href="https://speedmetergps.vercel.app" rel="noopener noreferrer">Apex Moto Speedo</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Direct</h3>
+          <ul class="footer-list">
+            <li><a href="mailto:madipadiganavtej@gmail.com">Email</a></li>
+            <li><a href="https://github.com/N-AVTEJ" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://github.com/N-AVTEJ?tab=repositories" rel="noopener noreferrer">All repositories</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Aurora University, Class of 2028</span>
+        <span>Built with Three.js, GSAP ScrollTrigger, and Lenis</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
