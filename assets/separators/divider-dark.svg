@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="18" viewBox="0 0 1000 18" role="img"><title>Section divider</title><style>.s{font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif}.m{font-family:'JetBrains Mono','SF Mono',ui-monospace,Menlo,Consolas,monospace}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+    @keyframes glide { 0% { transform: translateX(-160px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateX(1000px); opacity: 0; } }
+    .pulse { animation: glide 6.5s linear infinite; }
+    </style><defs>
+    <linearGradient id="div-g-dark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#A3F000" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#A3F000" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#A3F000" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="div-c-dark"><rect x="0" y="0" width="1000" height="18"/></clipPath>
+    </defs><g clip-path="url(#div-c-dark)"><line x1="0" y1="9" x2="1000" y2="9" stroke="#242F3A" stroke-width="1"/><rect x="0" y="8" width="160" height="2" fill="url(#div-g-dark)" class="pulse"/><rect x="496" y="6" width="8" height="6" rx="1" fill="#0E1216" stroke="#A3F000" stroke-width="1"/></g></svg>
