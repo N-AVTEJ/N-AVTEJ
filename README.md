@@ -233,7 +233,7 @@ I am a Computer Science undergraduate at Aurora University in Hyderabad (B.Tech 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-light.svg" />
-    <img width="100%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" alt="Contribution forest where each active day grows an emerald tree scaled by daily commit intensity" />
+    <img width="100%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" alt="Contribution flame chart showing 365 days of GitHub activity in red, orange, and yellow fire intensity with prominent active streak" />
   </picture>
 </div>
 

@@ -238,6 +238,11 @@ def parse_contributions_html(html):
 
     cal_streak = compute_calendar_streak(sorted_days)
     live_streak = fetch_live_streak("N-AVTEJ", cal_streak)
+    cal_cur = int(re.sub(r"\D", "", str(cal_streak.get("current_streak", "0"))) or 0)
+    live_cur = int(re.sub(r"\D", "", str(live_streak.get("current_streak", "0"))) or 0)
+    if cal_cur > live_cur:
+        live_streak["current_streak"] = str(cal_cur)
+        live_streak["current_range"] = cal_streak["current_range"]
 
     return {
         "username": "N-AVTEJ",
@@ -1056,52 +1061,54 @@ def build_fire_streak(mode, contrib_data, simulate_state="auto"):
 
 
 # ---------------------------------------------------------------------------
-# 7. HALLMARK LIVING EMERALD & FIREFLY CONTRIBUTION FOREST (1000 x 340)
+# 7. HIGH-ENERGY CONTRIBUTION FLAME (1000 x 340)
 # ---------------------------------------------------------------------------
 def build_fire_contributions(mode, contrib_data):
     w, h = 1000, 340
     weeks = contrib_data["weeks"]
     num_weeks = len(weeks)
-    total_str = contrib_data.get("total_contributions", "1,932")
+    total_str = contrib_data.get("total_contributions", "1,933")
     active_days = contrib_data.get("active_days", 149)
+    st = contrib_data.get("streak") or {}
+    cur_num = int(re.sub(r"\D", "", str(st.get("current_streak", "12"))) or 0)
+    cur_range = str(st.get("current_range", "Dec 15 - Dec 27")).replace(" - ", " to ")
+    streak_sub = f"{cur_range}, burning live" if cur_num > 0 else "Push a commit to ignite"
 
     if mode == "dark":
         tok = """
         :root {
           --paper: #0D0A09;
-          --sky-top: #0B110E;
-          --sky-bot: #111D17;
-          --mist: rgba(64, 180, 115, 0.14);
-          --gold-mist: rgba(255, 196, 70, 0.12);
+          --sky-top: #0E0806;
+          --sky-bot: #1C0D08;
+          --hearth-glow: rgba(255, 85, 0, 0.24);
+          --solar-glow: rgba(255, 200, 0, 0.20);
+          --spot-top: rgba(255, 208, 0, 0.02);
+          --spot-bot: rgba(255, 102, 0, 0.18);
           --ink: #FAF4F0;
-          --ink-2: #C9D4CD;
-          --muted: #88968E;
-          --rule: #2A231F;
-          --r0: #111B16;
-          --r1: #13201A;
-          --r2: #15251E;
-          --r3: #172A21;
-          --r4: #182E24;
-          --r5: #162920;
-          --r6: #122119;
-          --ridge-edge: #213B2E;
-          --seed: #2D4A3B;
-          --bark: #3D281E;
-          --bark-hi: #593B2C;
-          --l1-d: #1B4D33;
-          --l1-l: #286E49;
-          --l2-d: #1F6642;
-          --l2-l: #349663;
-          --l3-d: #237D4F;
-          --l3-m: #38B273;
-          --l3-h: #6EE7A8;
-          --l4-d: #2B965E;
-          --l4-m: #4CD98D;
-          --l4-h: #9BF8C6;
-          --l4-c: #DDFEEB;
-          --firefly: #FFD166;
-          --halo-3: rgba(76, 217, 141, 0.18);
-          --halo-4: rgba(255, 209, 102, 0.24);
+          --ink-2: #E2CFC5;
+          --muted: #9A8278;
+          --rule: #2E1F1A;
+          --r0: #180E0B;
+          --r1: #1D100C;
+          --r2: #22120D;
+          --r3: #26140E;
+          --r4: #2A150F;
+          --r5: #23110C;
+          --r6: #1B0D09;
+          --ridge-edge: #472217;
+          --coal: #4A2419;
+          --red-d: #B81700;
+          --red-b: #E62800;
+          --org-d: #FF4D00;
+          --org-b: #FF7B00;
+          --yel-m: #FFB700;
+          --yel-b: #FFE135;
+          --wht-c: #FFFBEB;
+          --halo-3: rgba(255, 123, 0, 0.25);
+          --halo-4: rgba(255, 214, 10, 0.32);
+          --med-bg: rgba(18, 10, 8, 0.88);
+          --med-stroke: #FF5500;
+          --br-gold: #FFD000;
           --font-sans: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
         }
         """
@@ -1109,39 +1116,37 @@ def build_fire_contributions(mode, contrib_data):
         tok = """
         :root {
           --paper: #FCF9F6;
-          --sky-top: #F4F8F5;
-          --sky-bot: #E4F0E8;
-          --mist: rgba(45, 138, 86, 0.10);
-          --gold-mist: rgba(217, 119, 6, 0.10);
-          --ink: #1A1613;
-          --ink-2: #384A40;
-          --muted: #63736A;
-          --rule: #DFD3C8;
-          --r0: #D8E8DD;
-          --r1: #CCE0D3;
-          --r2: #C0D8C8;
-          --r3: #B3CEBC;
-          --r4: #A6C4B0;
-          --r5: #98B9A3;
-          --r6: #89AD95;
-          --ridge-edge: #799E86;
-          --seed: #6E947B;
-          --bark: #5C3D2E;
-          --bark-hi: #78513E;
-          --l1-d: #2D6A4F;
-          --l1-l: #3B8765;
-          --l2-d: #236E4B;
-          --l2-l: #319465;
-          --l3-d: #1B7A4D;
-          --l3-m: #2BA36A;
-          --l3-h: #57C991;
-          --l4-d: #147849;
-          --l4-m: #22B06D;
-          --l4-h: #5CE0A0;
-          --l4-c: #A8F5CE;
-          --firefly: #D97706;
-          --halo-3: rgba(43, 163, 106, 0.15);
-          --halo-4: rgba(217, 119, 6, 0.19);
+          --sky-top: #FFF8F3;
+          --sky-bot: #FBE8DC;
+          --hearth-glow: rgba(230, 60, 0, 0.14);
+          --solar-glow: rgba(217, 119, 6, 0.15);
+          --spot-top: rgba(217, 119, 6, 0.02);
+          --spot-bot: rgba(230, 69, 0, 0.14);
+          --ink: #1A110D;
+          --ink-2: #4A3228;
+          --muted: #785E54;
+          --rule: #E2CFC3;
+          --r0: #F0DCD0;
+          --r1: #E8CFC0;
+          --r2: #DFC2B0;
+          --r3: #D6B4A0;
+          --r4: #CCA690;
+          --r5: #C29982;
+          --r6: #B58B73;
+          --ridge-edge: #A67960;
+          --coal: #9E6B56;
+          --red-d: #A81400;
+          --red-b: #D92300;
+          --org-d: #E64500;
+          --org-b: #FF6D00;
+          --yel-m: #F59E0B;
+          --yel-b: #FACC15;
+          --wht-c: #FEF9C3;
+          --halo-3: rgba(230, 69, 0, 0.18);
+          --halo-4: rgba(217, 119, 6, 0.25);
+          --med-bg: rgba(255, 250, 246, 0.92);
+          --med-stroke: #D93800;
+          --br-gold: #C83200;
           --font-sans: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
         }
         """
@@ -1155,53 +1160,98 @@ def build_fire_contributions(mode, contrib_data):
         .f-stat { font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
         .f-meta { font-family: var(--font-sans); font-size: 11px; font-weight: 400; fill: var(--muted); }
         .f-leg  { font-family: var(--font-sans); font-size: 10.5px; font-weight: 500; fill: var(--muted); }
+        .f-med  { fill: var(--med-bg); stroke: var(--med-stroke); stroke-width: 1.2; }
+        .f-med-num { font-family: var(--font-sans); font-size: 19px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+        .f-med-hi  { fill: var(--br-gold); }
+        .f-med-sub { font-family: var(--font-sans); font-size: 11px; font-weight: 500; fill: var(--ink-2); }
+        .f-br      { fill: none; stroke: var(--br-gold); stroke-width: 1.8; stroke-linecap: round; animation: bracketPulse 1.3s ease-in-out infinite; }
+        .f-br-lbl  { font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; fill: var(--br-gold); }
         .r0 { fill: var(--r0); } .r1 { fill: var(--r1); } .r2 { fill: var(--r2); }
         .r3 { fill: var(--r3); } .r4 { fill: var(--r4); } .r5 { fill: var(--r5); } .r6 { fill: var(--r6); }
         .r-edge { fill: none; stroke: var(--ridge-edge); stroke-width: 0.9; opacity: 0.65; }
-        .seed { fill: var(--seed); opacity: 0.55; }
-        .bark { fill: var(--bark); }
-        .bark-hi { fill: var(--bark-hi); }
-        .l1-d { fill: var(--l1-d); } .l1-l { fill: var(--l1-l); }
-        .l2-d { fill: var(--l2-d); } .l2-l { fill: var(--l2-l); }
-        .l3-d { fill: var(--l3-d); } .l3-m { fill: var(--l3-m); } .l3-h { fill: var(--l3-h); }
-        .l4-d { fill: var(--l4-d); } .l4-m { fill: var(--l4-m); } .l4-h { fill: var(--l4-h); } .l4-c { fill: var(--l4-c); }
+        .coal  { fill: var(--coal); opacity: 0.55; }
+        .red-d { fill: var(--red-d); } .red-b { fill: var(--red-b); }
+        .org-d { fill: var(--org-d); } .org-b { fill: var(--org-b); }
+        .yel-m { fill: var(--yel-m); } .yel-b { fill: var(--yel-b); }
+        .wht-c { fill: var(--wht-c); }
         .halo-3 { fill: var(--halo-3); }
         .halo-4 { fill: var(--halo-4); }
-        .ff { fill: var(--firefly); }
-        @keyframes breezeA { 0%, 100% { transform: rotate(-1.7deg); } 50% { transform: rotate(2.1deg); } }
-        @keyframes breezeB { 0%, 100% { transform: rotate(1.9deg); } 50% { transform: rotate(-1.6deg); } }
-        @keyframes fireflyFloat {
-          0%, 100% { transform: translate(0px, 0px); opacity: 0.35; }
-          35% { transform: translate(-3.5px, -8px); opacity: 1; }
-          70% { transform: translate(2.5px, -13px); opacity: 0.72; }
+        @keyframes infernoA {
+          0%, 100% { transform: rotate(-4.2deg) scaleY(0.92); }
+          33%      { transform: rotate(3.8deg) scaleY(1.11); }
+          68%      { transform: rotate(-1.8deg) scaleY(1.04); }
         }
-        .sw0 { transform-origin: 0px 0px; animation: breezeA 5.4s ease-in-out -0.4s infinite; }
-        .sw1 { transform-origin: 0px 0px; animation: breezeB 6.1s ease-in-out -1.9s infinite; }
-        .sw2 { transform-origin: 0px 0px; animation: breezeA 5.8s ease-in-out -3.1s infinite; }
-        .sw3 { transform-origin: 0px 0px; animation: breezeB 6.5s ease-in-out -4.4s infinite; }
-        .ff0 { animation: fireflyFloat 3.6s ease-in-out 0.0s infinite; }
-        .ff1 { animation: fireflyFloat 4.2s ease-in-out -1.4s infinite; }
-        .ff2 { animation: fireflyFloat 3.9s ease-in-out -2.6s infinite; }
+        @keyframes infernoB {
+          0%, 100% { transform: rotate(4.5deg) scaleY(1.08); }
+          38%      { transform: rotate(-4.0deg) scaleY(0.91); }
+          72%      { transform: rotate(2.2deg) scaleY(1.13); }
+        }
+        @keyframes sparkJet {
+          0%   { transform: translate(0px, 0px) scale(1); opacity: 0; }
+          18%  { opacity: 1; }
+          100% { transform: translate(3px, -34px) scale(0.42); opacity: 0; }
+        }
+        @keyframes sparkJetL {
+          0%   { transform: translate(0px, 0px) scale(1); opacity: 0; }
+          18%  { opacity: 1; }
+          100% { transform: translate(-4px, -38px) scale(0.4); opacity: 0; }
+        }
+        @keyframes bracketPulse {
+          0%, 100% { opacity: 0.68; }
+          50%      { opacity: 1; }
+        }
+        .fl0 { transform-origin: 0px 0px; animation: infernoA 0.78s ease-in-out -0.10s infinite; }
+        .fl1 { transform-origin: 0px 0px; animation: infernoB 0.86s ease-in-out -0.35s infinite; }
+        .fl2 { transform-origin: 0px 0px; animation: infernoA 0.94s ease-in-out -0.58s infinite; }
+        .fl3 { transform-origin: 0px 0px; animation: infernoB 1.04s ease-in-out -0.77s infinite; }
+        .sp0 { animation: sparkJet  1.25s ease-out  0.00s infinite; }
+        .sp1 { animation: sparkJetL 1.48s ease-out -0.42s infinite; }
+        .sp2 { animation: sparkJet  1.36s ease-out -0.84s infinite; }
+        .sp3 { animation: sparkJetL 1.62s ease-out -1.15s infinite; }
         """
     )
 
     defs = f"""
-    <linearGradient id="fsky-{mode}" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="flsky-{mode}" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" style="stop-color:var(--sky-top)"/>
       <stop offset="100%" style="stop-color:var(--sky-bot)"/>
     </linearGradient>
-    <radialGradient id="fmist-{mode}" cx="0.72" cy="0.58" r="0.46">
-      <stop offset="0%" style="stop-color:var(--mist)"/>
+    <radialGradient id="flhearth-{mode}" cx="0.72" cy="0.62" r="0.48">
+      <stop offset="0%" style="stop-color:var(--hearth-glow)"/>
       <stop offset="100%" style="stop-color:var(--sky-bot);stop-opacity:0"/>
     </radialGradient>
-    <radialGradient id="fgold-{mode}" cx="0.82" cy="0.44" r="0.32">
-      <stop offset="0%" style="stop-color:var(--gold-mist)"/>
+    <radialGradient id="flsolar-{mode}" cx="0.86" cy="0.46" r="0.34">
+      <stop offset="0%" style="stop-color:var(--solar-glow)"/>
       <stop offset="100%" style="stop-color:var(--sky-bot);stop-opacity:0"/>
     </radialGradient>
-    <clipPath id="fclip-{mode}">
+    <linearGradient id="flspot-{mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" style="stop-color:var(--spot-top)"/>
+      <stop offset="100%" style="stop-color:var(--spot-bot)"/>
+    </linearGradient>
+    <clipPath id="flclip-{mode}">
       <rect x="24" y="54" width="952" height="230" rx="7"/>
     </clipPath>
     """
+
+    l4_core_frames = ";".join([
+        "M0 -3 C-4.2 -4 -4.5 -14 -2 -23 C-0.8 -28 0 -33 0 -38 C1.2 -32 2.5 -27 3.5 -22 C4.8 -13 4.2 -4 0 -3 Z",
+        "M0 -3 C-4.8 -5 -4 -15 -1.5 -25 C-0.4 -30 -1.8 -36 -0.8 -42 C1.4 -34 3.2 -28 3.8 -21 C4.8 -12 4 -4 0 -3 Z",
+        "M0 -3 C-3.8 -4 -5 -13 -2.5 -22 C-1 -27 1.2 -33 1.4 -40 C2.6 -32 4 -26 4.2 -20 C4.8 -12 4.4 -4 0 -3 Z",
+        "M0 -3 C-4.2 -4 -4.5 -14 -2 -23 C-0.8 -28 0 -33 0 -38 C1.2 -32 2.5 -27 3.5 -22 C4.8 -13 4.2 -4 0 -3 Z",
+    ])
+
+    med_outer_frames = ";".join([
+        "M0 4 C-13 2 -16 -10 -9 -21 C-5 -27 -3 -34 0 -41 C4 -34 7 -27 10 -20 C16 -10 13 2 0 4 Z",
+        "M0 4 C-14 1 -15 -12 -8 -23 C-4 -30 -6 -37 -2 -44 C3 -35 9 -28 11 -19 C16 -8 12 2 0 4 Z",
+        "M0 4 C-12 2 -17 -9 -10 -19 C-5 -26 1 -34 3 -43 C8 -33 11 -26 12 -18 C16 -8 13 2 0 4 Z",
+        "M0 4 C-13 2 -16 -10 -9 -21 C-5 -27 -3 -34 0 -41 C4 -34 7 -27 10 -20 C16 -10 13 2 0 4 Z",
+    ])
+    med_inner_frames = ";".join([
+        "M0 2 C-6.5 1 -7.5 -7 -3.8 -14 C-1.5 -18 0 -22 0 -27 C1.8 -21 3.8 -17 4.8 -13 C7.5 -6 6.5 1 0 2 Z",
+        "M0 2 C-7 0 -7 -8 -3 -16 C-1 -20 -2.5 -25 -1 -30 C1.5 -23 4.8 -18 5.4 -12 C7.5 -5 6 1 0 2 Z",
+        "M0 2 C-6 1 -8 -6 -4.5 -13 C-1.8 -17 1.5 -22 2 -29 C4 -21 5.5 -17 6 -12 C7.5 -5 6.5 1 0 2 Z",
+        "M0 2 C-6.5 1 -7.5 -7 -3.8 -14 C-1.5 -18 0 -22 0 -27 C1.8 -21 3.8 -17 4.8 -13 C7.5 -6 6.5 1 0 2 Z",
+    ])
 
     def ridge_y(d_idx, x_val):
         return (
@@ -1211,82 +1261,96 @@ def build_fire_contributions(mode, contrib_data):
             + 2.0 * math.cos(x_val / 56.0 - d_idx * 0.55)
         )
 
-    def render_tree(lvl, sw_cls):
+    def render_flame(lvl, fl_cls, emit_spark, sp_idx):
+        sp_c = f"sp{sp_idx % 4}"
+        sp_c2 = f"sp{(sp_idx + 1) % 4}"
+        sp_c3 = f"sp{(sp_idx + 2) % 4}"
+        sp_c4 = f"sp{(sp_idx + 3) % 4}"
         if lvl == 1:
-            # Stage 1: Slender pine sprout (~19px)
+            # L1: Deep crimson spark with warm orange heart (~19px)
+            sp = f'<circle cx="1.5" cy="-18" r="1.1" class="org-b {sp_c}"/>' if emit_spark else ""
             return (
-                f'<g class="{sw_cls}">'
-                f'<path class="bark" d="M-0.9 0L-0.6 -7L0.6 -7L0.9 0Z"/>'
-                f'<path class="l1-d" d="M0 -19L-5.2 -9L-2.4 -9L-6.2 -4.5L0 -4.5Z"/>'
-                f'<path class="l1-l" d="M0 -19L5.2 -9L2.4 -9L6.2 -4.5L0 -4.5Z"/>'
-                f"</g>"
+                f'<g class="{fl_cls}">'
+                f'<path class="red-b" d="M0 1C-4.8 0 -6.2 -6 -3.2 -12C-1.5 -15 -0.8 -17 0 -19.5C1.2 -16.5 2.5 -14 3.8 -11C6.2 -5.5 4.8 0 0 1Z"/>'
+                f'<path class="org-b" d="M0 0C-2.4 -0.5 -3 -4 -1.4 -7.5C-0.5 -9.5 0 -11 0 -12.5C0.8 -10.5 1.6 -9 2 -7C3 -3.5 2.4 -0.5 0 0Z"/>'
+                f"{sp}</g>"
             )
         if lvl == 2:
-            # Stage 2: Sculpted 3-tier alpine conifer (~33px)
+            # L2: Twin-licked bright orange flame with golden heart (~34px)
             return (
-                f'<g class="{sw_cls}">'
-                f'<path class="bark" d="M-1.3 0L-0.8 -11L0.8 -11L1.3 0Z"/>'
-                f'<path class="l2-d" d="M0 -33L-5.5 -22L-2.5 -22L-8.0 -14L-3.8 -14L-10.2 -7L0 -7Z"/>'
-                f'<path class="l2-l" d="M0 -33L5.5 -22L2.5 -22L8.0 -14L3.8 -14L10.2 -7L0 -7Z"/>'
+                f'<g class="{fl_cls}">'
+                f'<path class="org-d" d="M0 1.5C-7.8 0 -10 -9 -6.2 -18C-4.8 -21 -6 -25 -4.2 -28C-2.2 -24 -1.2 -28 0 -34C1.8 -27 3.8 -24 5.5 -27C7.2 -22 6.5 -18 8.2 -14C10.5 -7 7.8 0 0 1.5Z"/>'
+                f'<path class="org-b" d="M0 0.5C-5.2 -0.5 -6.2 -7 -3.5 -14C-1.6 -18.5 -0.6 -22 0 -26C1.4 -21 2.8 -18 4.2 -13.5C6.4 -6.8 5.2 -0.5 0 0.5Z"/>'
+                f'<path class="yel-m" d="M0 -0.5C-2.8 -1 -3.2 -5.5 -1.6 -10.5C-0.6 -13.5 0 -15.5 0 -18C1 -15 2 -12.5 2.4 -10C3.2 -5 2.8 -1 0 -0.5Z"/>'
+                f'<circle cx="-2.5" cy="-29" r="1.3" class="yel-b {sp_c}"/>'
                 f"</g>"
             )
         if lvl == 3:
-            # Stage 3: Branching lush emerald canopy tree (~48px) + 1 golden firefly
+            # L3: Roaring 3-tongue red-orange-yellow blaze (~49px) + halo + 2 rapid sparks
             return (
-                f'<g class="{sw_cls}">'
-                f'<circle cx="0" cy="-32" r="16" class="halo-3"/>'
-                f'<path class="bark" d="M-2.1 0L-1.2 -19L-5.5 -25L-4.3 -26L-0.9 -21L0.9 -21L4.5 -27L5.6 -26L1.2 -19L2.1 0Z"/>'
-                f'<ellipse cx="-4.5" cy="-29" rx="9.5" ry="7.8" class="l3-d"/>'
-                f'<ellipse cx="4.8" cy="-30" rx="9.0" ry="7.4" class="l3-m"/>'
-                f'<ellipse cx="0" cy="-37" rx="10.2" ry="8.4" class="l3-m"/>'
-                f'<ellipse cx="2.5" cy="-40" rx="6.2" ry="4.6" class="l3-h"/>'
-                f'<circle cx="9.5" cy="-42" r="1.7" class="ff ff1"/>'
+                f'<g class="{fl_cls}">'
+                f'<circle cx="0" cy="-25" r="18" class="halo-3"/>'
+                f'<path class="red-b" d="M0 2C-10.5 0 -13.5 -12 -8.8 -25C-7 -30 -9 -36 -6.2 -41C-3.2 -35 -1.8 -40 0 -49C2.6 -40 4.5 -35 7.2 -40C9.5 -33 8.2 -28 10.6 -22C13.8 -11 10.5 0 0 2Z"/>'
+                f'<path class="org-b" d="M0 1C-7.6 -0.5 -9.4 -10 -5.6 -20.5C-3 -27.5 -1.2 -33 0 -40C2.2 -32 4.5 -27 6.4 -19.5C9.5 -9.5 7.6 -0.5 0 1Z"/>'
+                f'<path class="yel-b" d="M0 -0.5C-4.5 -1.5 -5.4 -8 -2.8 -16C-1.2 -21 0 -25 0 -30C1.4 -24.5 2.8 -20 3.8 -15.5C5.4 -7.5 4.5 -1.5 0 -0.5Z"/>'
+                f'<path class="wht-c" d="M0 -1.5C-2.1 -2 -2.4 -6 -1.1 -11C-0.4 -14 0 -16 0 -19C0.8 -15.5 1.5 -13 1.8 -10.5C2.4 -5.5 2.1 -2 0 -1.5Z"/>'
+                f'<circle cx="-5" cy="-42" r="1.5" class="yel-b {sp_c}"/>'
+                f'<circle cx="6" cy="-46" r="1.3" class="wht-c {sp_c2}"/>'
                 f"</g>"
             )
-        # Stage 4: Ancient Radiant World-Tree (~64px) + halo + 3 golden fireflies
+        # L4: Towering supernova inferno pillar (~66px) + SMIL plasma core + 4 rapid sparks
         return (
-            f'<g class="{sw_cls}">'
-            f'<circle cx="0" cy="-43" r="24" class="halo-4"/>'
-            f'<path class="bark" d="M-3.2 0C-2.1 -8 -1.6 -17 -1.5 -25L-8.5 -34L-7.0 -35.5L-1.1 -28L1.1 -28L7.2 -36L8.7 -34.5L1.5 -25C1.6 -17 2.1 -8 3.2 0Z"/>'
-            f'<path class="bark-hi" d="M0.3 0C0.6 -8 0.9 -17 1.0 -25L7.2 -35.5L8.2 -34.6L1.4 -24.5C1.5 -16.5 1.9 -8 2.6 0Z"/>'
-            f'<ellipse cx="-8.5" cy="-38" rx="11.5" ry="8.5" class="l4-d"/>'
-            f'<ellipse cx="8.5" cy="-39" rx="11.2" ry="8.4" class="l4-m"/>'
-            f'<ellipse cx="0" cy="-46" rx="14.5" ry="11.0" class="l4-m"/>'
-            f'<ellipse cx="3.2" cy="-51" rx="9.6" ry="6.8" class="l4-h"/>'
-            f'<ellipse cx="4.5" cy="-54" rx="5.2" ry="3.4" class="l4-c"/>'
-            f'<circle cx="-13" cy="-51" r="1.9" class="ff ff0"/>'
-            f'<circle cx="14" cy="-55" r="2.1" class="ff ff1"/>'
-            f'<circle cx="2" cy="-63" r="1.6" class="ff ff2"/>'
+            f'<g class="{fl_cls}">'
+            f'<circle cx="0" cy="-35" r="27" class="halo-4"/>'
+            f'<path class="red-b" d="M0 2.5C-14.5 0 -18 -16 -12.2 -34C-9.6 -41 -12.5 -49 -8.6 -56C-4.5 -48 -2.4 -54 0 -66C3.5 -54 6.2 -48 9.8 -55C13 -45 11.4 -38 14.5 -30C18.5 -15 14.5 0 0 2.5Z"/>'
+            f'<path class="org-b" d="M0 1.5C-10.8 -0.5 -13.2 -13 -8.2 -28C-4.4 -38 -1.8 -45 0 -55C3 -44 6.2 -37 9 -27C13.2 -12.5 10.8 -0.5 0 1.5Z"/>'
+            f'<path class="yel-b" d="M0 -0.5C-6.8 -2 -8.2 -11 -4.4 -22.5C-2 -30 0 -36 0 -44C2.2 -35.5 4.5 -29 5.8 -21.5C8.2 -10.5 6.8 -2 0 -0.5Z"/>'
+            f'<path class="wht-c" d="M0 -3 C-4.2 -4 -4.5 -14 -2 -23 C-0.8 -28 0 -33 0 -38 C1.2 -32 2.5 -27 3.5 -22 C4.8 -13 4.2 -4 0 -3 Z">'
+            f'<animate attributeName="d" dur="0.62s" repeatCount="indefinite" values="{l4_core_frames}"/>'
+            f"</path>"
+            f'<circle cx="-9" cy="-54" r="1.8" class="yel-b {sp_c}"/>'
+            f'<circle cx="9" cy="-59" r="1.6" class="wht-c {sp_c2}"/>'
+            f'<circle cx="-2" cy="-65" r="1.5" class="org-b {sp_c3}"/>'
+            f'<circle cx="5" cy="-50" r="1.4" class="yel-b {sp_c4}"/>'
             f"</g>"
         )
 
+    step_x = 908.0 / max(1, num_weeks - 1)
+    streak_weeks = max(2, math.ceil(cur_num / 7.0)) if cur_num > 0 else 0
+    bx0 = max(360.0, 46.0 + (num_weeks - streak_weeks) * step_x - 10.0)
+    bx1 = 966.0
+
     b = [
         f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" class="f-card"/>',
-        # Hallmark Floor #9 & #10 compliant header: sentence case, untracked, no decorative dot or middle dots
-        f'<text x="28" y="31" class="f-head">Contribution forest</text>',
+        # Sentence-case untracked header (Hallmark Floor #9 & #10)
+        '<text x="28" y="31" class="f-head">Contribution flame</text>',
         f'<text x="972" y="31" text-anchor="end" class="f-stat">{esc(total_str)} contributions across {active_days} active days</text>',
-        f'<line x1="24" y1="45" x2="976" y2="45" class="f-rule"/>',
-        # Clipped woodland sanctuary
-        f'<g clip-path="url(#fclip-{mode})">',
-        f'<rect x="24" y="54" width="952" height="230" fill="url(#fsky-{mode})"/>',
-        f'<rect x="24" y="54" width="952" height="230" fill="url(#fmist-{mode})"/>',
-        f'<rect x="24" y="54" width="952" height="230" fill="url(#fgold-{mode})"/>',
+        '<line x1="24" y1="45" x2="976" y2="45" class="f-rule"/>',
+        # Clipped volcanic fire sanctuary
+        f'<g clip-path="url(#flclip-{mode})">',
+        f'<rect x="24" y="54" width="952" height="230" fill="url(#flsky-{mode})"/>',
+        f'<rect x="24" y="54" width="952" height="230" fill="url(#flhearth-{mode})"/>',
+        f'<rect x="24" y="54" width="952" height="230" fill="url(#flsolar-{mode})"/>',
     ]
 
-    # Paint 7 rolling woodland ridges + planted trees strictly back-to-front (d=0..6)
-    step_x = 908.0 / max(1, num_weeks - 1)
+    # Spotlight column behind trailing active streak zone
+    if cur_num > 0:
+        b.append(f'<rect x="{bx0:.1f}" y="54" width="{bx1 - bx0:.1f}" height="230" fill="url(#flspot-{mode})"/>')
+
+    # Paint 7 volcanic basalt ridges + 149+ daily flames back-to-front (d=0..6)
+    spark_counter = 0
     for d_idx in range(7):
         xs = list(range(24, 977, 24))
         if xs[-1] != 976:
             xs.append(976)
         top_pts = [f"{xv} {ridge_y(d_idx, xv):.1f}" for xv in xs]
-        ridge_poly = f"M24 284 L" + " L".join(top_pts) + " L976 284 Z"
+        ridge_poly = "M24 284 L" + " L".join(top_pts) + " L976 284 Z"
         ridge_line = "M" + " L".join(top_pts)
         b.append(f'<path class="r{d_idx}" d="{ridge_poly}"/>')
         b.append(f'<path class="r-edge" d="{ridge_line}"/>')
 
         depth_s = 0.76 + 0.044 * d_idx
-        depth_op = 0.84 + 0.026 * d_idx
+        depth_op = 0.85 + 0.025 * d_idx
         row_items = [f'<g opacity="{depth_op:.2f}">']
         for w_idx, wk in enumerate(weeks):
             lvl = max(0, min(4, int(wk["levels"][d_idx])))
@@ -1294,17 +1358,60 @@ def build_fire_contributions(mode, contrib_data):
             tx = 46.0 + w_idx * step_x + jx
             ty = ridge_y(d_idx, tx) + 2.0
             if lvl == 0:
-                row_items.append(f'<ellipse cx="{tx:.1f}" cy="{ty:.1f}" rx="1.5" ry="0.7" class="seed"/>')
+                row_items.append(f'<ellipse cx="{tx:.1f}" cy="{ty:.1f}" rx="1.6" ry="0.7" class="coal"/>')
             else:
-                sw_cls = f"sw{(w_idx + d_idx) % 4}"
-                row_items.append(f'<g transform="translate({tx:.1f},{ty:.1f}) scale({depth_s:.2f})">{render_tree(lvl, sw_cls)}</g>')
+                fl_cls = f"fl{(w_idx + d_idx) % 4}"
+                emit_sp = (lvl >= 2) or (spark_counter % 3 == 0)
+                spark_counter += 1
+                row_items.append(
+                    f'<g transform="translate({tx:.1f},{ty:.1f}) scale({depth_s:.2f})">'
+                    f"{render_flame(lvl, fl_cls, emit_sp, spark_counter)}</g>"
+                )
         row_items.append("</g>")
         b.append("".join(row_items))
+
+    # Right-edge Glowing Golden Active Streak Ignition Bracket (foreground overlay inside sanctuary)
+    if cur_num > 0:
+        b.append(
+            f'<path class="f-br" d="M{bx0+9:.1f} 64L{bx0:.1f} 64L{bx0:.1f} 78'
+            f'M{bx1-9:.1f} 64L{bx1:.1f} 64L{bx1:.1f} 78'
+            f'M{bx0+9:.1f} 276L{bx0:.1f} 276L{bx0:.1f} 262'
+            f'M{bx1-9:.1f} 276L{bx1:.1f} 276L{bx1:.1f} 262"/>'
+        )
+        b.append(f'<text x="{bx0 - 10.0:.1f}" y="74" text-anchor="end" class="f-br-lbl">Active streak ({cur_num}d)</text>')
+
+    # Upper-left Prominent Active Streak Blaze Medallion (sits cleanly above quiet Jan-Apr volcanic ridges)
+    b.append('<rect x="42" y="68" width="278" height="70" rx="8" class="f-med"/>')
+    b.append('<g transform="translate(74, 122)">')
+    if cur_num > 0:
+        b.append('<circle cx="0" cy="-18" r="22" class="halo-4"/>')
+        b.append(
+            f'<path class="red-b" d="M0 4 C-13 2 -16 -10 -9 -21 C-5 -27 -3 -34 0 -41 C4 -34 7 -27 10 -20 C16 -10 13 2 0 4 Z">'
+            f'<animate attributeName="d" dur="0.62s" repeatCount="indefinite" values="{med_outer_frames}"/>'
+            f"</path>"
+        )
+        b.append(
+            f'<path class="org-b" d="M0 3 C-9 1 -11 -8 -6 -17 C-3 -22 -1 -28 0 -34 C2.5 -28 5 -22 7 -16 C11 -8 9 1 0 3 Z"/>'
+        )
+        b.append(
+            f'<path class="yel-b" d="M0 2 C-6.5 1 -7.5 -7 -3.8 -14 C-1.5 -18 0 -22 0 -27 C1.8 -21 3.8 -17 4.8 -13 C7.5 -6 6.5 1 0 2 Z">'
+            f'<animate attributeName="d" dur="0.48s" repeatCount="indefinite" values="{med_inner_frames}"/>'
+            f"</path>"
+        )
+        b.append('<circle cx="-8" cy="-34" r="1.6" class="yel-b sp0"/>')
+        b.append('<circle cx="7" cy="-37" r="1.4" class="wht-c sp1"/>')
+    else:
+        b.append('<ellipse cx="0" cy="-6" rx="10" ry="6" class="coal"/>')
+    b.append("</g>")
+    b.append(
+        f'<text x="104" y="100" class="f-med-num"><tspan class="f-med-hi">{cur_num}</tspan> day active streak</text>'
+    )
+    b.append(f'<text x="104" y="120" class="f-med-sub">{esc(streak_sub)}</text>')
 
     b.append("</g>")
     b.append('<rect x="24" y="54" width="952" height="230" rx="7" fill="none" class="f-rule"/>')
 
-    # Sentence-case month timeline below the forest frame
+    # Sentence-case month timeline below sanctuary
     month_abbr = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     last_m = None
     last_mx = -100.0
@@ -1317,14 +1424,14 @@ def build_fire_contributions(mode, contrib_data):
                 last_mx = mx
             last_m = dt.month
 
-    # Bottom caption & 5-stage botanical legend (sentence case, untracked)
-    b.append('<text x="28" y="325" class="f-meta">Each active day grows one tree, scaled by daily commit intensity</text>')
+    # Bottom caption & 5-stage thermal legend (sentence case, untracked)
+    b.append('<text x="28" y="325" class="f-meta">Fire intensity scales with daily commits across 53 weeks</text>')
     legend_items = [
-        ("Dormant", "seed", 600),
-        ("Sprout", "l1-l", 676),
-        ("Conifer", "l2-l", 746),
-        ("Canopy", "l3-m", 818),
-        ("Ancient", "l4-h", 892),
+        ("Dormant", "coal", 604),
+        ("Ember", "red-b", 682),
+        ("Flame", "org-b", 748),
+        ("Blaze", "yel-m", 814),
+        ("Inferno", "yel-b", 878),
     ]
     for lbl, cls_name, lx in legend_items:
         b.append(f'<rect x="{lx}" y="316" width="10" height="10" rx="2.5" class="{cls_name}"/>')
@@ -1336,7 +1443,7 @@ def build_fire_contributions(mode, contrib_data):
         css,
         defs,
         "".join(b),
-        f"Contribution forest for N-AVTEJ: {total_str} contributions growing {active_days} trees across 53 weeks",
+        f"Contribution flame for N-AVTEJ: {total_str} contributions across {active_days} active days, {cur_num} day active streak",
     )
 
 
