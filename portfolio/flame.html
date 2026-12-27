@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090706'/%3E%3Cpath d='M16 28 C10 27 8 20 11 14 C13 10 14 7 16 3 C19 8 21 12 22 17 C24 23 21 27 16 28Z' fill='%23FF6500'/%3E%3Cpath d='M16 27 C13 26 12 22 14 17 C15 15 15.5 13 16 11 C17.5 14 18.5 16 19 19 C20 23 18.5 26 16 27Z' fill='%23FFF6D6'/%3E%3C/svg%3E"
+    />
+    <title>Contribution Flame | Navtej Madipadiga (N-AVTEJ)</title>
+    <meta
+      name="description"
+      content="Cinematic 3D volcanic landscape of 365 days of verified GitHub contributions for N-AVTEJ."
+    />
+    <style>
+      :root {
+        --bg: #090706;
+        --terrain: #17110e;
+        --core: #fff6d6;
+        --amber: #ffb000;
+        --orange: #ff6500;
+        --red: #c62812;
+        --ink: #f6efea;
+        --ink-2: #cbbab0;
+        --muted: #8a776d;
+        --glass: rgba(15, 11, 9, 0.76);
+        --glass-border: rgba(255, 176, 0, 0.24);
+        --glass-border-hi: rgba(255, 176, 0, 0.45);
+        --font-sans: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+        --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+
+      #flame-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: grab;
+      }
+
+      #flame-canvas.is-dragging {
+        cursor: grabbing;
+      }
+
+      #flame-canvas.is-hovering {
+        cursor: pointer;
+      }
+
+      .vignette {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse at 50% 56%, transparent 45%, rgba(9, 7, 6, 0.78) 100%),
+          linear-gradient(to bottom, rgba(9, 7, 6, 0.72) 0%, transparent 18%, transparent 82%, rgba(9, 7, 6, 0.84) 100%);
+      }
+
+      .hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 22px 28px;
+        z-index: 10;
+      }
+
+      .hud-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .brand-block {
+        pointer-events: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .kicker {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--amber);
+      }
+
+      .title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .title {
+        font-size: clamp(20px, 2.2vw, 26px);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .profile-link {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--ink-2);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(255, 176, 0, 0.35);
+        padding-bottom: 1px;
+        transition: color 180ms ease, border-color 180ms ease;
+      }
+
+      .profile-link:hover {
+        color: var(--amber);
+        border-color: var(--amber);
+      }
+
+      .summary-line {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 12.5px;
+        color: var(--ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .summary-line strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .summary-dot {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+
+      /* Refined dark-glass Active Streak Panel */
+      .streak-panel {
+        pointer-events: auto;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 13px 18px;
+        border-radius: 12px;
+        background: var(--glass);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid var(--glass-border);
+        box-shadow:
+          0 16px 40px rgba(0, 0, 0, 0.55),
+          0 0 28px rgba(255, 101, 0, 0.12),
+          inset 0 1px 0 rgba(255, 232, 176, 0.14);
+      }
+
+      .streak-panel::before {
+        content: '';
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 140, 0, 0.36) 0%, rgba(198, 40, 18, 0.12) 55%, transparent 75%);
+        pointer-events: none;
+      }
+
+      .flame-badge {
+        position: relative;
+        width: 34px;
+        height: 40px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+
+      .flame-badge svg {
+        width: 34px;
+        height: 40px;
+        overflow: visible;
+      }
+
+      .badge-flame-g {
+        transform-origin: 17px 36px;
+        animation: hudFlicker 1.35s ease-in-out infinite;
+      }
+
+      @keyframes hudFlicker {
+        0%,
+        100% {
+          transform: rotate(-2deg) scaleY(0.96) skewX(1deg);
+        }
+        45% {
+          transform: rotate(2.2deg) scaleY(1.06) skewX(-1.2deg);
+        }
+      }
+
+      .streak-metrics {
+        display: flex;
+        align-items: stretch;
+        gap: 16px;
+      }
+
+      .metric-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-width: 68px;
+      }
+
+      .metric-sep {
+        width: 1px;
+        background: rgba(255, 176, 0, 0.16);
+      }
+
+      .metric-label {
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .metric-value {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+      }
+
+      .metric-value.accent {
+        color: var(--amber);
+      }
+
+      .metric-value.sm {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .metric-sub {
+        font-size: 10.5px;
+        color: var(--ink-2);
+      }
+
+      /* Floating Day Hover Tooltip */
+      .day-tooltip {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 25;
+        pointer-events: none;
+        min-width: 210px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: rgba(14, 10, 8, 0.9);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 176, 0, 0.34);
+        box-shadow:
+          0 14px 36px rgba(0, 0, 0, 0.65),
+          0 0 24px rgba(255, 101, 0, 0.16);
+        opacity: 0;
+        transform: translate3d(-9999px, -9999px, 0);
+        transition: opacity 120ms ease;
+      }
+
+      .day-tooltip.visible {
+        opacity: 1;
+      }
+
+      .tt-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+
+      .tt-weekday {
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--amber);
+      }
+
+      .tt-date {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-2);
+      }
+
+      .tt-count {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        margin-bottom: 6px;
+      }
+
+      .tt-level-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        color: var(--ink-2);
+      }
+
+      .tt-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* Bottom Legend & Controls Bar */
+      .hud-bottom {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .legend-panel {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 10px 15px;
+        border-radius: 10px;
+        background: var(--glass);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 176, 0, 0.18);
+      }
+
+      .legend-title {
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .legend-items {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--ink-2);
+      }
+
+      .swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 2.5px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .swatch.l0 {
+        background: #17110e;
+        border-color: #362720;
+      }
+      .swatch.l1 {
+        background: radial-gradient(circle, #ffb000 18%, #8f1d0c 72%);
+        border-color: #c62812;
+      }
+      .swatch.l2 {
+        background: #c62812;
+        border-color: #ff6500;
+      }
+      .swatch.l3 {
+        background: #ff6500;
+        border-color: #ffb000;
+      }
+      .swatch.l4 {
+        background: radial-gradient(circle, #fff6d6 20%, #ffb000 78%);
+        border-color: #fff6d6;
+      }
+
+      .controls-panel {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .hint-text {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .reset-btn {
+        appearance: none;
+        border: 1px solid rgba(255, 176, 0, 0.28);
+        background: rgba(23, 17, 14, 0.85);
+        color: var(--ink-2);
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 7px 12px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+      }
+
+      .reset-btn:hover {
+        border-color: var(--amber);
+        color: var(--ink);
+        background: rgba(38, 22, 14, 0.92);
+      }
+
+      @media (max-width: 760px) {
+        .hud {
+          padding: 14px 14px;
+        }
+        .streak-panel {
+          width: 100%;
+          justify-content: space-between;
+          padding: 10px 12px;
+          gap: 10px;
+        }
+        .streak-metrics {
+          flex: 1;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .metric-col {
+          min-width: 0;
+        }
+        .metric-value {
+          font-size: 14px;
+        }
+        .metric-value.sm {
+          font-size: 11.5px;
+        }
+        .hint-text {
+          display: none;
+        }
+        .legend-panel {
+          padding: 8px 10px;
+          gap: 8px;
+        }
+        .legend-items {
+          gap: 8px;
+        }
+        .legend-item {
+          font-size: 10px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .badge-flame-g {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="flame-canvas" aria-label="Interactive 3D Volcanic Contribution Flame Landscape"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <div class="hud">
+      <header class="hud-top">
+        <div class="brand-block">
+          <span class="kicker">Volcanic Telemetry / 365-Day Contribution Calendar</span>
+          <div class="title-row">
+            <h1 class="title">Contribution Flame</h1>
+            <a class="profile-link" href="https://github.com/N-AVTEJ" target="_blank" rel="noreferrer">
+              github.com/N-AVTEJ
+            </a>
+          </div>
+          <div class="summary-line" id="summary-line">
+            <span><strong id="stat-total">--</strong> contributions</span>
+            <span class="summary-dot" aria-hidden="true"></span>
+            <span><strong id="stat-active">--</strong> active days</span>
+            <span class="summary-dot" aria-hidden="true"></span>
+            <span>Peak <strong id="stat-peak">--</strong>/day</span>
+          </div>
+        </div>
+
+        <aside class="streak-panel" aria-label="Active Contribution Streak">
+          <div class="flame-badge" aria-hidden="true">
+            <svg viewBox="0 0 34 40" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hudRed" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#8B1508" />
+                  <stop offset="55%" stop-color="#C62812" />
+                  <stop offset="100%" stop-color="#FF6500" stop-opacity="0.3" />
+                </linearGradient>
+                <linearGradient id="hudOrg" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#E64508" />
+                  <stop offset="65%" stop-color="#FF6500" />
+                  <stop offset="100%" stop-color="#FFB000" stop-opacity="0.4" />
+                </linearGradient>
+                <linearGradient id="hudCore" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#FFB000" />
+                  <stop offset="65%" stop-color="#FFF6D6" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.85" />
+                </linearGradient>
+              </defs>
+              <g class="badge-flame-g" id="hud-flame-icon">
+                <path
+                  d="M17 37 C9 36 6 27 10 18 C12 13 13 9 17 3 C20 9 23 14 24 20 C27 28 24 36 17 37 Z"
+                  fill="url(#hudRed)"
+                />
+                <path
+                  d="M17 36 C11.5 35 10 28 12.5 21 C14 17 15.5 13 17 9 C19.5 14 21 18 21.8 23 C23.5 29 21.5 35 17 36 Z"
+                  fill="url(#hudOrg)"
+                />
+                <path
+                  d="M17 35 C14 34.5 13.5 29 15 24.5 C16 21.5 16.5 19.5 17 17 C18.2 20 19.2 22.5 19.5 25.5 C20.4 30 19.6 34.5 17 35 Z"
+                  fill="url(#hudCore)"
+                />
+              </g>
+            </svg>
+          </div>
+
+          <div class="streak-metrics">
+            <div class="metric-col">
+              <span class="metric-label">Active Streak</span>
+              <span class="metric-value accent" id="streak-days">-- days</span>
+              <span class="metric-sub" id="streak-status">Live fire</span>
+            </div>
+            <div class="metric-sep" aria-hidden="true"></div>
+            <div class="metric-col">
+              <span class="metric-label">Streak Start</span>
+              <span class="metric-value sm" id="streak-start">--</span>
+              <span class="metric-sub">Continuous run</span>
+            </div>
+            <div class="metric-sep" aria-hidden="true"></div>
+            <div class="metric-col">
+              <span class="metric-label">Today</span>
+              <span class="metric-value" id="streak-today">--</span>
+              <span class="metric-sub" id="streak-today-sub">commits</span>
+            </div>
+          </div>
+        </aside>
+      </header>
+
+      <footer class="hud-bottom">
+        <div class="legend-panel" aria-label="Contribution intensity legend">
+          <span class="legend-title">Intensity</span>
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch l0"></span>L0 Unburned (0)</span>
+            <span class="legend-item"><span class="swatch l1"></span>L1 Embers (1-3)</span>
+            <span class="legend-item"><span class="swatch l2"></span>L2 Small (4-12)</span>
+            <span class="legend-item"><span class="swatch l3"></span>L3 Bright (13-29)</span>
+            <span class="legend-item"><span class="swatch l4"></span>L4 Intense (30+)</span>
+          </div>
+        </div>
+
+        <div class="controls-panel">
+          <span class="hint-text">Hover day to inspect / Drag to orbit / Scroll to zoom</span>
+          <button class="reset-btn" id="reset-view" type="button">Reset View</button>
+        </div>
+      </footer>
+    </div>
+
+    <div class="day-tooltip" id="day-tooltip" role="status" aria-live="polite">
+      <div class="tt-header">
+        <span class="tt-weekday" id="tt-weekday">Sunday</span>
+        <span class="tt-date" id="tt-date">2026-12-20</span>
+      </div>
+      <div class="tt-count" id="tt-count">58 contributions</div>
+      <div class="tt-level-row">
+        <span class="tt-dot" id="tt-dot"></span>
+        <span id="tt-level">Level 4 / Intense Fire</span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/flame3d.ts"></script>
+  </body>
+</html>

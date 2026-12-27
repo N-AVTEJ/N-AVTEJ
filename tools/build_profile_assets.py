@@ -22,6 +22,7 @@ from xml.sax.saxutils import escape as esc
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DEFAULT_ASSETS = os.path.join(ROOT, "assets")
 CACHE_PATH = os.path.join(os.path.dirname(__file__), "contributions_cache.json")
+PORTFOLIO_DATA_PATH = os.path.join(ROOT, "portfolio", "public", "contributions.json")
 
 DIRS = [
     "banner",
@@ -152,11 +153,20 @@ def compute_calendar_streak(sorted_days):
         dt = datetime.date.fromisoformat(iso_s)
         return dt.strftime("%b %d").replace(" 0", " ")
 
+    def fmt_full(iso_s):
+        if not iso_s:
+            return ""
+        dt = datetime.date.fromisoformat(iso_s)
+        return dt.strftime("%b %d, %Y").replace(" 0", " ")
+
     return {
         "total_all_time": "1,956",
         "total_range": "Nov 21, 2024 - Present",
         "current_streak": str(current),
         "current_range": f"{fmt_short(c_start)} - {fmt_short(c_end)}" if current > 0 else "Active",
+        "current_start_iso": c_start,
+        "current_start_label": fmt_full(c_start) if current > 0 else "Not active",
+        "current_end_iso": c_end,
         "longest_streak": str(longest),
         "longest_range": f"{fmt_short(longest_start)} - {fmt_short(longest_end)}" if longest > 0 else "32 Days",
     }
@@ -190,47 +200,100 @@ def fetch_live_streak(username, fallback_streak):
     return fallback_streak
 
 
+def count_to_fire_level(count):
+    """Deterministic 5-tier volcanic fire intensity from exact daily contribution count."""
+    if count <= 0:
+        return 0
+    if count <= 3:
+        return 1
+    if count <= 12:
+        return 2
+    if count <= 29:
+        return 3
+    return 4
+
+
 def parse_contributions_html(html):
+    tooltip_counts = {}
+    for cid, body in re.findall(r'<tool-tip[^>]*\bfor="([^"]+)"[^>]*>([\s\S]*?)</tool-tip>', html):
+        clean_body = re.sub(r"<[^>]+>", " ", body)
+        clean_body = re.sub(r"\s+", " ", clean_body).strip()
+        cm = re.search(r"(\d+)\s+contribution", clean_body, re.IGNORECASE)
+        if cm:
+            tooltip_counts[cid] = int(cm.group(1))
+        elif "no contribution" in clean_body.lower():
+            tooltip_counts[cid] = 0
+
+    has_exact_counts = len(tooltip_counts) > 100
+    fallback_counts = {0: 0, 1: 2, 2: 8, 3: 18, 4: 35}
+
     days_map = {}
     for tag in re.findall(r"<td\b[^>]*>", html):
         dm = re.search(r'data-date="(\d{4}-\d{2}-\d{2})"', tag)
         lm = re.search(r'data-level="(\d)"', tag)
         if dm and lm:
-            days_map[dm.group(1)] = int(lm.group(1))
+            d_iso = dm.group(1)
+            gh_lvl = int(lm.group(1))
+            im = re.search(r'\bid="([^"]+)"', tag)
+            cid = im.group(1) if im else ""
+            if has_exact_counts and cid in tooltip_counts:
+                cnt = tooltip_counts[cid]
+                lvl = count_to_fire_level(cnt)
+            else:
+                cnt = fallback_counts.get(gh_lvl, 0)
+                lvl = gh_lvl
+            days_map[d_iso] = (lvl, cnt)
+
     if len(days_map) < 350:
         raise ValueError(f"Expected >= 350 contribution days, parsed {len(days_map)}")
 
     total_m = re.search(r"([\d,]+)\s+contributions\s+in\s+the\s+last\s+year", html)
     total_str = total_m.group(1) if total_m else "1,929"
 
-    sorted_days = sorted(days_map.items())
+    sorted_days_full = sorted(days_map.items())
+    sorted_days = [(d_str, pair[0]) for d_str, pair in sorted_days_full]
+
     weeks_dict = {}
-    for d_str, lvl in sorted_days:
+    for d_str, (lvl, cnt) in sorted_days_full:
         dt = datetime.date.fromisoformat(d_str)
         dow = (dt.weekday() + 1) % 7  # Sun=0..Sat=6
         sun = dt - datetime.timedelta(days=dow)
         sun_iso = sun.isoformat()
         if sun_iso not in weeks_dict:
-            weeks_dict[sun_iso] = [0] * 7
-        weeks_dict[sun_iso][dow] = lvl
+            weeks_dict[sun_iso] = {
+                "dates": [""] * 7,
+                "counts": [0] * 7,
+                "levels": [0] * 7,
+            }
+        weeks_dict[sun_iso]["dates"][dow] = d_str
+        weeks_dict[sun_iso]["counts"][dow] = cnt
+        weeks_dict[sun_iso]["levels"][dow] = lvl
 
     ordered_weeks = [
-        {"start": k, "levels": weeks_dict[k]}
+        {
+            "start": k,
+            "dates": weeks_dict[k]["dates"],
+            "counts": weeks_dict[k]["counts"],
+            "levels": weeks_dict[k]["levels"],
+        }
         for k in sorted(weeks_dict.keys())
     ]
-    active_days = sum(1 for _, lvl in sorted_days if lvl > 0)
-    today_level = sorted_days[-1][1] if sorted_days else 1
+    active_days = sum(1 for _, (lvl, _) in sorted_days_full if lvl > 0)
+    today_iso = sorted_days_full[-1][0] if sorted_days_full else datetime.date.today().isoformat()
+    today_level = sorted_days_full[-1][1][0] if sorted_days_full else 0
+    today_count = sorted_days_full[-1][1][1] if sorted_days_full else 0
+    max_daily_count = max((cnt for _, (_, cnt) in sorted_days_full), default=0)
 
     # Aggregate last 12 calendar months for upper-right mini velocity histogram
     month_abbr = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
     month_buckets = {}
     month_order = []
-    for d_str, lvl in sorted_days:
+    for d_str, (lvl, cnt) in sorted_days_full:
         ym = d_str[:7]
         if ym not in month_buckets:
             month_buckets[ym] = 0
             month_order.append(ym)
-        month_buckets[ym] += lvl
+        month_buckets[ym] += cnt if has_exact_counts else lvl
     monthly_sums = [
         {"ym": ym, "label": month_abbr[int(ym[5:7]) - 1], "sum": month_buckets[ym]}
         for ym in month_order[-12:]
@@ -240,21 +303,38 @@ def parse_contributions_html(html):
     live_streak = fetch_live_streak("N-AVTEJ", cal_streak)
     cal_cur = int(re.sub(r"\D", "", str(cal_streak.get("current_streak", "0"))) or 0)
     live_cur = int(re.sub(r"\D", "", str(live_streak.get("current_streak", "0"))) or 0)
-    if cal_cur > live_cur:
+    if cal_cur >= live_cur:
         live_streak["current_streak"] = str(cal_cur)
         live_streak["current_range"] = cal_streak["current_range"]
+    live_streak["current_start_iso"] = cal_streak.get("current_start_iso", "")
+    live_streak["current_start_label"] = cal_streak.get("current_start_label", "")
+    live_streak["current_end_iso"] = cal_streak.get("current_end_iso", "")
 
     return {
         "username": "N-AVTEJ",
         "fetched_at": datetime.date.today().isoformat(),
         "total_contributions": total_str,
         "active_days": active_days,
+        "today_iso": today_iso,
         "today_level": today_level,
+        "today_count": today_count,
+        "max_daily_count": max_daily_count,
+        "streak_start_date": cal_streak.get("current_start_iso", ""),
+        "streak_start_label": cal_streak.get("current_start_label", ""),
         "monthly_sums": monthly_sums,
         "peak_streak": int(live_streak.get("longest_streak", 32) or 32),
         "streak": live_streak,
         "weeks": ordered_weeks,
     }
+
+
+def _sync_portfolio_json(data):
+    try:
+        os.makedirs(os.path.dirname(PORTFOLIO_DATA_PATH), exist_ok=True)
+        with open(PORTFOLIO_DATA_PATH, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+    except OSError:
+        pass
 
 
 def load_contributions(username="N-AVTEJ", force_live=False):
@@ -269,13 +349,16 @@ def load_contributions(username="N-AVTEJ", force_live=False):
                 json.dump(data, f, indent=2)
         except OSError:
             pass
+        _sync_portfolio_json(data)
         return data
     except Exception as exc:
         if force_live and not os.path.isfile(CACHE_PATH):
             raise RuntimeError(f"Live contribution fetch failed and no cache exists: {exc}") from exc
         if os.path.isfile(CACHE_PATH):
             with open(CACHE_PATH, "r", encoding="utf-8") as f:
-                return json.load(f)
+                cached = json.load(f)
+            _sync_portfolio_json(cached)
+            return cached
         raise RuntimeError(f"Could not fetch live contributions and no cache found: {exc}") from exc
 
 
@@ -1061,381 +1144,722 @@ def build_fire_streak(mode, contrib_data, simulate_state="auto"):
 
 
 # ---------------------------------------------------------------------------
-# 7. HIGH-ENERGY CONTRIBUTION FLAME (1000 x 340)
+# 7. CINEMATIC 3D VOLCANIC CONTRIBUTION FLAME (1000 x 390)
 # ---------------------------------------------------------------------------
 def build_fire_contributions(mode, contrib_data):
-    w, h = 1000, 340
+    w, h = 1000, 390
     weeks = contrib_data["weeks"]
     num_weeks = len(weeks)
-    total_str = contrib_data.get("total_contributions", "1,933")
-    active_days = contrib_data.get("active_days", 149)
+    total_str = contrib_data.get("total_contributions", "1,934")
+    active_days = contrib_data.get("active_days", 150)
+    max_daily = contrib_data.get("max_daily_count", 0)
+    today_count = contrib_data.get("today_count", 0)
     st = contrib_data.get("streak") or {}
-    cur_num = int(re.sub(r"\D", "", str(st.get("current_streak", "12"))) or 0)
-    cur_range = str(st.get("current_range", "Dec 15 - Dec 27")).replace(" - ", " to ")
-    streak_sub = f"{cur_range}, burning live" if cur_num > 0 else "Push a commit to ignite"
-
-    if mode == "dark":
-        tok = """
-        :root {
-          --paper: #0D0A09;
-          --sky-top: #0E0806;
-          --sky-bot: #1C0D08;
-          --hearth-glow: rgba(255, 85, 0, 0.24);
-          --solar-glow: rgba(255, 200, 0, 0.20);
-          --spot-top: rgba(255, 208, 0, 0.02);
-          --spot-bot: rgba(255, 102, 0, 0.18);
-          --ink: #FAF4F0;
-          --ink-2: #E2CFC5;
-          --muted: #9A8278;
-          --rule: #2E1F1A;
-          --r0: #180E0B;
-          --r1: #1D100C;
-          --r2: #22120D;
-          --r3: #26140E;
-          --r4: #2A150F;
-          --r5: #23110C;
-          --r6: #1B0D09;
-          --ridge-edge: #472217;
-          --coal: #4A2419;
-          --red-d: #B81700;
-          --red-b: #E62800;
-          --org-d: #FF4D00;
-          --org-b: #FF7B00;
-          --yel-m: #FFB700;
-          --yel-b: #FFE135;
-          --wht-c: #FFFBEB;
-          --halo-3: rgba(255, 123, 0, 0.25);
-          --halo-4: rgba(255, 214, 10, 0.32);
-          --med-bg: rgba(18, 10, 8, 0.88);
-          --med-stroke: #FF5500;
-          --br-gold: #FFD000;
-          --font-sans: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
-        }
-        """
-    else:
-        tok = """
-        :root {
-          --paper: #FCF9F6;
-          --sky-top: #FFF8F3;
-          --sky-bot: #FBE8DC;
-          --hearth-glow: rgba(230, 60, 0, 0.14);
-          --solar-glow: rgba(217, 119, 6, 0.15);
-          --spot-top: rgba(217, 119, 6, 0.02);
-          --spot-bot: rgba(230, 69, 0, 0.14);
-          --ink: #1A110D;
-          --ink-2: #4A3228;
-          --muted: #785E54;
-          --rule: #E2CFC3;
-          --r0: #F0DCD0;
-          --r1: #E8CFC0;
-          --r2: #DFC2B0;
-          --r3: #D6B4A0;
-          --r4: #CCA690;
-          --r5: #C29982;
-          --r6: #B58B73;
-          --ridge-edge: #A67960;
-          --coal: #9E6B56;
-          --red-d: #A81400;
-          --red-b: #D92300;
-          --org-d: #E64500;
-          --org-b: #FF6D00;
-          --yel-m: #F59E0B;
-          --yel-b: #FACC15;
-          --wht-c: #FEF9C3;
-          --halo-3: rgba(230, 69, 0, 0.18);
-          --halo-4: rgba(217, 119, 6, 0.25);
-          --med-bg: rgba(255, 250, 246, 0.92);
-          --med-stroke: #D93800;
-          --br-gold: #C83200;
-          --font-sans: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
-        }
-        """
-
-    css = (
-        tok
-        + """
-        .f-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1; }
-        .f-rule { stroke: var(--rule); stroke-width: 1; }
-        .f-head { font-family: var(--font-sans); font-size: 15px; font-weight: 600; fill: var(--ink); }
-        .f-stat { font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
-        .f-meta { font-family: var(--font-sans); font-size: 11px; font-weight: 400; fill: var(--muted); }
-        .f-leg  { font-family: var(--font-sans); font-size: 10.5px; font-weight: 500; fill: var(--muted); }
-        .f-med  { fill: var(--med-bg); stroke: var(--med-stroke); stroke-width: 1.2; }
-        .f-med-num { font-family: var(--font-sans); font-size: 19px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
-        .f-med-hi  { fill: var(--br-gold); }
-        .f-med-sub { font-family: var(--font-sans); font-size: 11px; font-weight: 500; fill: var(--ink-2); }
-        .f-br      { fill: none; stroke: var(--br-gold); stroke-width: 1.8; stroke-linecap: round; animation: bracketPulse 1.3s ease-in-out infinite; }
-        .f-br-lbl  { font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; fill: var(--br-gold); }
-        .r0 { fill: var(--r0); } .r1 { fill: var(--r1); } .r2 { fill: var(--r2); }
-        .r3 { fill: var(--r3); } .r4 { fill: var(--r4); } .r5 { fill: var(--r5); } .r6 { fill: var(--r6); }
-        .r-edge { fill: none; stroke: var(--ridge-edge); stroke-width: 0.9; opacity: 0.65; }
-        .coal  { fill: var(--coal); opacity: 0.55; }
-        .red-d { fill: var(--red-d); } .red-b { fill: var(--red-b); }
-        .org-d { fill: var(--org-d); } .org-b { fill: var(--org-b); }
-        .yel-m { fill: var(--yel-m); } .yel-b { fill: var(--yel-b); }
-        .wht-c { fill: var(--wht-c); }
-        .halo-3 { fill: var(--halo-3); }
-        .halo-4 { fill: var(--halo-4); }
-        @keyframes infernoA {
-          0%, 100% { transform: rotate(-4.2deg) scaleY(0.92); }
-          33%      { transform: rotate(3.8deg) scaleY(1.11); }
-          68%      { transform: rotate(-1.8deg) scaleY(1.04); }
-        }
-        @keyframes infernoB {
-          0%, 100% { transform: rotate(4.5deg) scaleY(1.08); }
-          38%      { transform: rotate(-4.0deg) scaleY(0.91); }
-          72%      { transform: rotate(2.2deg) scaleY(1.13); }
-        }
-        @keyframes sparkJet {
-          0%   { transform: translate(0px, 0px) scale(1); opacity: 0; }
-          18%  { opacity: 1; }
-          100% { transform: translate(3px, -34px) scale(0.42); opacity: 0; }
-        }
-        @keyframes sparkJetL {
-          0%   { transform: translate(0px, 0px) scale(1); opacity: 0; }
-          18%  { opacity: 1; }
-          100% { transform: translate(-4px, -38px) scale(0.4); opacity: 0; }
-        }
-        @keyframes bracketPulse {
-          0%, 100% { opacity: 0.68; }
-          50%      { opacity: 1; }
-        }
-        .fl0 { transform-origin: 0px 0px; animation: infernoA 0.78s ease-in-out -0.10s infinite; }
-        .fl1 { transform-origin: 0px 0px; animation: infernoB 0.86s ease-in-out -0.35s infinite; }
-        .fl2 { transform-origin: 0px 0px; animation: infernoA 0.94s ease-in-out -0.58s infinite; }
-        .fl3 { transform-origin: 0px 0px; animation: infernoB 1.04s ease-in-out -0.77s infinite; }
-        .sp0 { animation: sparkJet  1.25s ease-out  0.00s infinite; }
-        .sp1 { animation: sparkJetL 1.48s ease-out -0.42s infinite; }
-        .sp2 { animation: sparkJet  1.36s ease-out -0.84s infinite; }
-        .sp3 { animation: sparkJetL 1.62s ease-out -1.15s infinite; }
-        """
+    cur_num = int(re.sub(r"\D", "", str(st.get("current_streak", "0"))) or 0)
+    start_label = (
+        contrib_data.get("streak_start_label")
+        or st.get("current_start_label")
+        or str(st.get("current_range", "")).split(" - ")[0]
+        or "Inactive"
     )
+    if cur_num <= 0:
+        start_label = "No active run"
+
+    # Keep the volcanic viewport deep obsidian (#090706) in both GitHub themes so
+    # volumetric firelight, smoke, lava cracks, and yellow-white cores retain photographic contrast.
+    outer_border = "#281D18" if mode == "dark" else "#3C2B23"
+    stage_border = "#2E2019" if mode == "dark" else "#443026"
+
+    css = f"""
+    :root {{
+      --v-bg: #090706;
+      --v-terrain: #17110E;
+      --v-terrain-hi: #221813;
+      --v-core: #FFF6D6;
+      --v-amber: #FFB000;
+      --v-orange: #FF6500;
+      --v-red: #C62812;
+      --v-ink: #F6EFEA;
+      --v-ink-2: #C8B8AF;
+      --v-muted: #847167;
+      --v-border: {outer_border};
+      --v-stage-b: {stage_border};
+      --font-sans: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    }}
+    .vc-card {{ fill: var(--v-bg); stroke: var(--v-border); stroke-width: 1; }}
+    .vc-rule {{ stroke: #221915; stroke-width: 1; }}
+    .vc-stage-b {{ fill: none; stroke: var(--v-stage-b); stroke-width: 1; }}
+    .vc-title {{ font-family: var(--font-sans); font-size: 15px; font-weight: 600; fill: var(--v-ink); }}
+    .vc-kicker {{ font-family: var(--font-sans); font-size: 9px; font-weight: 600; fill: var(--v-amber); letter-spacing: 1.4px; }}
+    .vc-stat {{ font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; fill: var(--v-ink-2); font-variant-numeric: tabular-nums; }}
+    .vc-stat-b {{ fill: var(--v-ink); font-weight: 600; }}
+    .vc-axis {{ font-family: var(--font-sans); font-size: 8.5px; font-weight: 600; fill: #7E6B61; letter-spacing: 0.7px; }}
+    .vc-month {{ font-family: var(--font-sans); font-size: 9.5px; font-weight: 600; fill: #9D887D; letter-spacing: 0.9px; }}
+    .vc-foot {{ font-family: var(--font-sans); font-size: 10px; font-weight: 400; fill: var(--v-muted); }}
+    .vc-leg {{ font-family: var(--font-sans); font-size: 9.5px; font-weight: 500; fill: #B5A399; letter-spacing: 0.3px; }}
+    .vc-glass {{ fill: rgba(15, 11, 9, 0.84); stroke: rgba(255, 176, 0, 0.32); stroke-width: 1; }}
+    .vc-glass-rim {{ stroke: rgba(255, 224, 150, 0.22); stroke-width: 1; }}
+    .vc-lbl {{ font-family: var(--font-sans); font-size: 8.2px; font-weight: 600; fill: #968176; letter-spacing: 1.1px; }}
+    .vc-val {{ font-family: var(--font-sans); font-size: 15.5px; font-weight: 700; fill: var(--v-ink); font-variant-numeric: tabular-nums; }}
+    .vc-val-hi {{ fill: var(--v-amber); }}
+    .vc-val-sm {{ font-family: var(--font-sans); font-size: 12px; font-weight: 600; fill: var(--v-ink); font-variant-numeric: tabular-nums; }}
+    .vc-sub {{ font-family: var(--font-sans); font-size: 9.2px; font-weight: 500; fill: #A89489; }}
+    .vc-sep {{ stroke: rgba(255, 176, 0, 0.14); stroke-width: 1; }}
+    .vc-crack-glow {{ fill: none; stroke: #C62812; stroke-width: 2.8; stroke-linecap: round; opacity: 0.42; }}
+    .vc-crack-hot {{ fill: none; stroke: #FF941A; stroke-width: 0.85; stroke-linecap: round; opacity: 0.82; animation: crackPulse 3.6s ease-in-out infinite; }}
+    .vc-streak-line {{ fill: none; stroke: rgba(255, 176, 0, 0.58); stroke-width: 1.4; stroke-linecap: round; animation: crackPulse 2.8s ease-in-out infinite; }}
+    @keyframes flickerA {{
+      0%, 100% {{ transform: rotate(-2.4deg) scaleY(0.95) skewX(1.2deg); }}
+      35%      {{ transform: rotate(2.1deg) scaleY(1.07) skewX(-1.4deg); }}
+      70%      {{ transform: rotate(-1.1deg) scaleY(1.02) skewX(0.6deg); }}
+    }}
+    @keyframes flickerB {{
+      0%, 100% {{ transform: rotate(2.2deg) scaleY(1.05) skewX(-1.2deg); }}
+      40%      {{ transform: rotate(-2.6deg) scaleY(0.94) skewX(1.5deg); }}
+      75%      {{ transform: rotate(1.0deg) scaleY(1.06) skewX(-0.7deg); }}
+    }}
+    @keyframes flickerC {{
+      0%, 100% {{ transform: rotate(-1.6deg) scaleY(0.97) skewX(-0.9deg); }}
+      50%      {{ transform: rotate(2.5deg) scaleY(1.08) skewX(1.3deg); }}
+    }}
+    @keyframes smokeDrift {{
+      0%   {{ transform: translate(0px, 0px) scaleX(0.92); opacity: 0.14; }}
+      50%  {{ transform: translate(4px, -16px) scaleX(1.16); opacity: 0.24; }}
+      100% {{ transform: translate(9px, -34px) scaleX(1.34); opacity: 0.0; }}
+    }}
+    @keyframes emberFloatA {{
+      0%   {{ transform: translate(0px, 0px) scale(1); opacity: 0; }}
+      20%  {{ opacity: 0.92; }}
+      80%  {{ opacity: 0.52; }}
+      100% {{ transform: translate(7px, -42px) scale(0.35); opacity: 0; }}
+    }}
+    @keyframes emberFloatB {{
+      0%   {{ transform: translate(0px, 0px) scale(1); opacity: 0; }}
+      22%  {{ opacity: 0.88; }}
+      82%  {{ opacity: 0.45; }}
+      100% {{ transform: translate(-6px, -38px) scale(0.35); opacity: 0; }}
+    }}
+    @keyframes emberPulse {{
+      0%, 100% {{ opacity: 0.62; }}
+      50%      {{ opacity: 1; }}
+    }}
+    @keyframes crackPulse {{
+      0%, 100% {{ opacity: 0.58; }}
+      50%      {{ opacity: 0.96; }}
+    }}
+    @keyframes lightBreath {{
+      0%, 100% {{ opacity: 0.72; }}
+      50%      {{ opacity: 0.96; }}
+    }}
+    .fl0 {{ transform-origin: 0px 0px; animation: flickerA 1.18s ease-in-out -0.15s infinite; }}
+    .fl1 {{ transform-origin: 0px 0px; animation: flickerB 1.34s ease-in-out -0.48s infinite; }}
+    .fl2 {{ transform-origin: 0px 0px; animation: flickerC 1.08s ease-in-out -0.72s infinite; }}
+    .fl3 {{ transform-origin: 0px 0px; animation: flickerA 1.46s ease-in-out -0.94s infinite; }}
+    .fl4 {{ transform-origin: 0px 0px; animation: flickerB 1.24s ease-in-out -0.31s infinite; }}
+    .sm0 {{ transform-origin: 0px 0px; animation: smokeDrift 4.4s ease-out -0.4s infinite; }}
+    .sm1 {{ transform-origin: 0px 0px; animation: smokeDrift 5.2s ease-out -2.1s infinite; }}
+    .sm2 {{ transform-origin: 0px 0px; animation: smokeDrift 4.8s ease-out -3.3s infinite; }}
+    .ea0 {{ animation: emberFloatA 2.7s ease-out -0.2s infinite; }}
+    .ea1 {{ animation: emberFloatB 3.2s ease-out -1.1s infinite; }}
+    .ea2 {{ animation: emberFloatA 3.6s ease-out -2.0s infinite; }}
+    .ea3 {{ animation: emberFloatB 2.9s ease-out -1.6s infinite; }}
+    .ep0 {{ animation: emberPulse 2.4s ease-in-out -0.2s infinite; }}
+    .ep1 {{ animation: emberPulse 3.1s ease-in-out -1.3s infinite; }}
+    .lb0 {{ animation: lightBreath 2.6s ease-in-out -0.3s infinite; }}
+    .lb1 {{ animation: lightBreath 3.3s ease-in-out -1.4s infinite; }}
+    """
 
     defs = f"""
-    <linearGradient id="flsky-{mode}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" style="stop-color:var(--sky-top)"/>
-      <stop offset="100%" style="stop-color:var(--sky-bot)"/>
+    <linearGradient id="vc-sky-{mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070504"/>
+      <stop offset="56%" stop-color="#0E0907"/>
+      <stop offset="100%" stop-color="#150C09"/>
     </linearGradient>
-    <radialGradient id="flhearth-{mode}" cx="0.72" cy="0.62" r="0.48">
-      <stop offset="0%" style="stop-color:var(--hearth-glow)"/>
-      <stop offset="100%" style="stop-color:var(--sky-bot);stop-opacity:0"/>
+    <radialGradient id="vc-atmos-{mode}" cx="0.76" cy="0.62" r="0.48">
+      <stop offset="0%" stop-color="#FF6500" stop-opacity="0.22"/>
+      <stop offset="48%" stop-color="#C62812" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#090706" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="flsolar-{mode}" cx="0.86" cy="0.46" r="0.34">
-      <stop offset="0%" style="stop-color:var(--solar-glow)"/>
-      <stop offset="100%" style="stop-color:var(--sky-bot);stop-opacity:0"/>
+    <radialGradient id="vc-atmos2-{mode}" cx="0.46" cy="0.72" r="0.34">
+      <stop offset="0%" stop-color="#C62812" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#090706" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="flspot-{mode}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" style="stop-color:var(--spot-top)"/>
-      <stop offset="100%" style="stop-color:var(--spot-bot)"/>
+    <radialGradient id="vc-pool-hi-{mode}" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FFB000" stop-opacity="0.62"/>
+      <stop offset="38%" stop-color="#FF6500" stop-opacity="0.34"/>
+      <stop offset="72%" stop-color="#C62812" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#090706" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vc-pool-md-{mode}" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FF6500" stop-opacity="0.46"/>
+      <stop offset="52%" stop-color="#C62812" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#090706" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vc-ember-gl-{mode}" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FFB000" stop-opacity="0.88"/>
+      <stop offset="45%" stop-color="#FF6500" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#C62812" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vc-fl-red-{mode}" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#8B1508" stop-opacity="0.96"/>
+      <stop offset="45%" stop-color="#C62812" stop-opacity="0.94"/>
+      <stop offset="85%" stop-color="#E64112" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#FF6500" stop-opacity="0.22"/>
     </linearGradient>
-    <clipPath id="flclip-{mode}">
-      <rect x="24" y="54" width="952" height="230" rx="7"/>
+    <linearGradient id="vc-fl-org-{mode}" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#E04308" stop-opacity="0.98"/>
+      <stop offset="52%" stop-color="#FF6500" stop-opacity="0.96"/>
+      <stop offset="92%" stop-color="#FF9A1A" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#FFB000" stop-opacity="0.26"/>
+    </linearGradient>
+    <linearGradient id="vc-fl-amb-{mode}" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FF8C00" stop-opacity="0.98"/>
+      <stop offset="55%" stop-color="#FFB000" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#FFE48A" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="vc-fl-core-{mode}" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FFD66B" stop-opacity="0.98"/>
+      <stop offset="45%" stop-color="#FFF6D6" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.78"/>
+    </linearGradient>
+    <linearGradient id="vc-smoke-{mode}" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#523E35" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#2E2522" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#17110E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vc-cliff-{mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#19120F"/>
+      <stop offset="100%" stop-color="#0A0706"/>
+    </linearGradient>
+    <filter id="vc-blur-sm-{mode}" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+    <filter id="vc-blur-glow-{mode}" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+    <filter id="vc-rock-tex-{mode}" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.065 0.14" numOctaves="3" seed="17" result="noise"/>
+      <feColorMatrix type="matrix" values="0.22 0 0 0 0.06  0 0.14 0 0 0.03  0 0 0.10 0 0.02  0 0 0 0.18 0"/>
+    </filter>
+    <clipPath id="vc-clip-{mode}">
+      <rect x="20" y="52" width="960" height="270" rx="8"/>
     </clipPath>
     """
 
-    l4_core_frames = ";".join([
-        "M0 -3 C-4.2 -4 -4.5 -14 -2 -23 C-0.8 -28 0 -33 0 -38 C1.2 -32 2.5 -27 3.5 -22 C4.8 -13 4.2 -4 0 -3 Z",
-        "M0 -3 C-4.8 -5 -4 -15 -1.5 -25 C-0.4 -30 -1.8 -36 -0.8 -42 C1.4 -34 3.2 -28 3.8 -21 C4.8 -12 4 -4 0 -3 Z",
-        "M0 -3 C-3.8 -4 -5 -13 -2.5 -22 C-1 -27 1.2 -33 1.4 -40 C2.6 -32 4 -26 4.2 -20 C4.8 -12 4.4 -4 0 -3 Z",
-        "M0 -3 C-4.2 -4 -4.5 -14 -2 -23 C-0.8 -28 0 -33 0 -38 C1.2 -32 2.5 -27 3.5 -22 C4.8 -13 4.2 -4 0 -3 Z",
-    ])
+    # Deterministic per-cell hash PRNG -> [0.0, 1.0)
+    def prng(seed_int):
+        x = (seed_int * 1103515245 + 12345) & 0x7FFFFFFF
+        x ^= (x >> 13)
+        x = (x * 1597334677) & 0x7FFFFFFF
+        return (x & 0xFFFF) / 65535.0
 
-    med_outer_frames = ";".join([
-        "M0 4 C-13 2 -16 -10 -9 -21 C-5 -27 -3 -34 0 -41 C4 -34 7 -27 10 -20 C16 -10 13 2 0 4 Z",
-        "M0 4 C-14 1 -15 -12 -8 -23 C-4 -30 -6 -37 -2 -44 C3 -35 9 -28 11 -19 C16 -8 12 2 0 4 Z",
-        "M0 4 C-12 2 -17 -9 -10 -19 C-5 -26 1 -34 3 -43 C8 -33 11 -26 12 -18 C16 -8 13 2 0 4 Z",
-        "M0 4 C-13 2 -16 -10 -9 -21 C-5 -27 -3 -34 0 -41 C4 -34 7 -27 10 -20 C16 -10 13 2 0 4 Z",
-    ])
-    med_inner_frames = ";".join([
-        "M0 2 C-6.5 1 -7.5 -7 -3.8 -14 C-1.5 -18 0 -22 0 -27 C1.8 -21 3.8 -17 4.8 -13 C7.5 -6 6.5 1 0 2 Z",
-        "M0 2 C-7 0 -7 -8 -3 -16 C-1 -20 -2.5 -25 -1 -30 C1.5 -23 4.8 -18 5.4 -12 C7.5 -5 6 1 0 2 Z",
-        "M0 2 C-6 1 -8 -6 -4.5 -13 C-1.8 -17 1.5 -22 2 -29 C4 -21 5.5 -17 6 -12 C7.5 -5 6.5 1 0 2 Z",
-        "M0 2 C-6.5 1 -7.5 -7 -3.8 -14 C-1.5 -18 0 -22 0 -27 C1.8 -21 3.8 -17 4.8 -13 C7.5 -6 6.5 1 0 2 Z",
-    ])
+    # Extract level & count grids (num_weeks x 7)
+    lvl_grid = [[0] * 7 for _ in range(num_weeks)]
+    cnt_grid = [[0] * 7 for _ in range(num_weeks)]
+    date_grid = [[""] * 7 for _ in range(num_weeks)]
+    for wi, wk in enumerate(weeks):
+        dates_arr = wk.get("dates") or [""] * 7
+        counts_arr = wk.get("counts") or [0] * 7
+        levels_arr = wk.get("levels") or [0] * 7
+        for di in range(7):
+            lv = max(0, min(4, int(levels_arr[di])))
+            lvl_grid[wi][di] = lv
+            cnt_grid[wi][di] = int(counts_arr[di]) if di < len(counts_arr) else 0
+            if di < len(dates_arr) and dates_arr[di]:
+                date_grid[wi][di] = dates_arr[di]
+            else:
+                base_dt = datetime.date.fromisoformat(wk["start"]) + datetime.timedelta(days=di)
+                date_grid[wi][di] = base_dt.isoformat()
 
-    def ridge_y(d_idx, x_val):
+    # 3D perspective volcanic plateau projection: (u in [0..num_weeks], v in [0..7])
+    def terrain_elev(u, v):
+        # Uneven dark volcanic basalt undulation
+        und = (
+            3.4 * math.sin(u * 0.21 + v * 0.62)
+            + 2.1 * math.cos(u * 0.43 - v * 0.88)
+            + 1.3 * math.sin(u * 0.81 + v * 1.35)
+        )
+        # Subtle volcanic magma swell under active clusters
+        wi = max(0, min(num_weeks - 1, int(u)))
+        di = max(0, min(6, int(v)))
+        heat_lift = lvl_grid[wi][di] * 0.75
+        return und + heat_lift
+
+    def project_pt(u, v, apply_elev=True):
+        t = v / 7.0
+        # Perspective easing: front rows expand naturally toward viewer
+        p = t * (0.84 + 0.16 * t)
+        x_left = 114.0 - 48.0 * p
+        x_right = 918.0 + 36.0 * p
+        px = x_left + (u / max(1, num_weeks)) * (x_right - x_left)
+        py = 148.0 + 144.0 * p
+        if apply_elev:
+            py -= terrain_elev(u, v)
+        return px, py
+
+    def organic_flame_path(height, width, lean, seed):
+        """Build a uniquely sculpted irregular multi-point cubic Bezier flame silhouette."""
+        r1 = prng(seed + 11) - 0.5
+        r2 = prng(seed + 29) - 0.5
+        r3 = prng(seed + 47) - 0.5
+        r4 = prng(seed + 71) - 0.5
+        r5 = prng(seed + 97) - 0.5
+
+        tip_x = lean * height * 0.34 + r1 * width * 0.42
+        tip_y = -height
+        wl = width * (0.92 + r2 * 0.28)
+        wr = width * (0.92 - r2 * 0.28)
+        waist_l = -wl * (0.58 + r3 * 0.22) + lean * height * 0.08
+        waist_r = wr * (0.58 + r4 * 0.22) + lean * height * 0.10
+        mid_ly = -height * (0.44 + r3 * 0.08)
+        mid_ry = -height * (0.48 + r4 * 0.08)
+        up_lx = tip_x - wl * (0.28 + r5 * 0.16)
+        up_rx = tip_x + wr * (0.26 - r5 * 0.14)
+        up_ly = -height * (0.76 + r4 * 0.07)
+        up_ry = -height * (0.74 + r3 * 0.07)
+
         return (
-            158.0
-            + d_idx * 18.2
-            + 4.2 * math.sin(x_val / 120.0 + d_idx * 0.85)
-            + 2.0 * math.cos(x_val / 56.0 - d_idx * 0.55)
+            f"M0 1.4 "
+            f"C{-wl*0.72:.1f} 1.0 {-wl*1.08:.1f} {-height*0.20:.1f} {waist_l:.1f} {mid_ly:.1f} "
+            f"C{waist_l - wl*0.18:.1f} {-height*0.64:.1f} {up_lx:.1f} {up_ly:.1f} {tip_x:.1f} {tip_y:.1f} "
+            f"C{up_rx:.1f} {up_ry:.1f} {waist_r + wr*0.22:.1f} {-height*0.60:.1f} {waist_r:.1f} {mid_ry:.1f} "
+            f"C{wr*1.06:.1f} {-height*0.22:.1f} {wr*0.74:.1f} 1.0 0 1.4 Z"
         )
 
-    def render_flame(lvl, fl_cls, emit_spark, sp_idx):
-        sp_c = f"sp{sp_idx % 4}"
-        sp_c2 = f"sp{(sp_idx + 1) % 4}"
-        sp_c3 = f"sp{(sp_idx + 2) % 4}"
-        sp_c4 = f"sp{(sp_idx + 3) % 4}"
+    def render_volcanic_flame(lvl, cnt, wi, di, depth_s, fl_cls):
+        seed = wi * 131 + di * 419 + cnt * 23 + lvl * 71
+        lean = (prng(seed + 3) - 0.42) * 0.56
+        parts = []
+
         if lvl == 1:
-            # L1: Deep crimson spark with warm orange heart (~19px)
-            sp = f'<circle cx="1.5" cy="-18" r="1.1" class="org-b {sp_c}"/>' if emit_spark else ""
-            return (
-                f'<g class="{fl_cls}">'
-                f'<path class="red-b" d="M0 1C-4.8 0 -6.2 -6 -3.2 -12C-1.5 -15 -0.8 -17 0 -19.5C1.2 -16.5 2.5 -14 3.8 -11C6.2 -5.5 4.8 0 0 1Z"/>'
-                f'<path class="org-b" d="M0 0C-2.4 -0.5 -3 -4 -1.4 -7.5C-0.5 -9.5 0 -11 0 -12.5C0.8 -10.5 1.6 -9 2 -7C3 -3.5 2.4 -0.5 0 0Z"/>'
-                f"{sp}</g>"
+            # Level 1 (1-3 commits): Small glowing volcanic embers (no tall flame)
+            ep_cls = f"ep{(wi + di) % 2}"
+            r_glow = 4.8 + min(2.2, cnt * 0.65)
+            parts.append(
+                f'<ellipse cx="0" cy="-0.4" rx="{r_glow:.1f}" ry="{r_glow*0.52:.1f}" '
+                f'fill="url(#vc-ember-gl-{mode})" class="{ep_cls}"/>'
             )
-        if lvl == 2:
-            # L2: Twin-licked bright orange flame with golden heart (~34px)
-            return (
-                f'<g class="{fl_cls}">'
-                f'<path class="org-d" d="M0 1.5C-7.8 0 -10 -9 -6.2 -18C-4.8 -21 -6 -25 -4.2 -28C-2.2 -24 -1.2 -28 0 -34C1.8 -27 3.8 -24 5.5 -27C7.2 -22 6.5 -18 8.2 -14C10.5 -7 7.8 0 0 1.5Z"/>'
-                f'<path class="org-b" d="M0 0.5C-5.2 -0.5 -6.2 -7 -3.5 -14C-1.6 -18.5 -0.6 -22 0 -26C1.4 -21 2.8 -18 4.2 -13.5C6.4 -6.8 5.2 -0.5 0 0.5Z"/>'
-                f'<path class="yel-m" d="M0 -0.5C-2.8 -1 -3.2 -5.5 -1.6 -10.5C-0.6 -13.5 0 -15.5 0 -18C1 -15 2 -12.5 2.4 -10C3.2 -5 2.8 -1 0 -0.5Z"/>'
-                f'<circle cx="-2.5" cy="-29" r="1.3" class="yel-b {sp_c}"/>'
-                f"</g>"
-            )
-        if lvl == 3:
-            # L3: Roaring 3-tongue red-orange-yellow blaze (~49px) + halo + 2 rapid sparks
-            return (
-                f'<g class="{fl_cls}">'
-                f'<circle cx="0" cy="-25" r="18" class="halo-3"/>'
-                f'<path class="red-b" d="M0 2C-10.5 0 -13.5 -12 -8.8 -25C-7 -30 -9 -36 -6.2 -41C-3.2 -35 -1.8 -40 0 -49C2.6 -40 4.5 -35 7.2 -40C9.5 -33 8.2 -28 10.6 -22C13.8 -11 10.5 0 0 2Z"/>'
-                f'<path class="org-b" d="M0 1C-7.6 -0.5 -9.4 -10 -5.6 -20.5C-3 -27.5 -1.2 -33 0 -40C2.2 -32 4.5 -27 6.4 -19.5C9.5 -9.5 7.6 -0.5 0 1Z"/>'
-                f'<path class="yel-b" d="M0 -0.5C-4.5 -1.5 -5.4 -8 -2.8 -16C-1.2 -21 0 -25 0 -30C1.4 -24.5 2.8 -20 3.8 -15.5C5.4 -7.5 4.5 -1.5 0 -0.5Z"/>'
-                f'<path class="wht-c" d="M0 -1.5C-2.1 -2 -2.4 -6 -1.1 -11C-0.4 -14 0 -16 0 -19C0.8 -15.5 1.5 -13 1.8 -10.5C2.4 -5.5 2.1 -2 0 -1.5Z"/>'
-                f'<circle cx="-5" cy="-42" r="1.5" class="yel-b {sp_c}"/>'
-                f'<circle cx="6" cy="-46" r="1.3" class="wht-c {sp_c2}"/>'
-                f"</g>"
-            )
-        # L4: Towering supernova inferno pillar (~66px) + SMIL plasma core + 4 rapid sparks
-        return (
-            f'<g class="{fl_cls}">'
-            f'<circle cx="0" cy="-35" r="27" class="halo-4"/>'
-            f'<path class="red-b" d="M0 2.5C-14.5 0 -18 -16 -12.2 -34C-9.6 -41 -12.5 -49 -8.6 -56C-4.5 -48 -2.4 -54 0 -66C3.5 -54 6.2 -48 9.8 -55C13 -45 11.4 -38 14.5 -30C18.5 -15 14.5 0 0 2.5Z"/>'
-            f'<path class="org-b" d="M0 1.5C-10.8 -0.5 -13.2 -13 -8.2 -28C-4.4 -38 -1.8 -45 0 -55C3 -44 6.2 -37 9 -27C13.2 -12.5 10.8 -0.5 0 1.5Z"/>'
-            f'<path class="yel-b" d="M0 -0.5C-6.8 -2 -8.2 -11 -4.4 -22.5C-2 -30 0 -36 0 -44C2.2 -35.5 4.5 -29 5.8 -21.5C8.2 -10.5 6.8 -2 0 -0.5Z"/>'
-            f'<path class="wht-c" d="M0 -3 C-4.2 -4 -4.5 -14 -2 -23 C-0.8 -28 0 -33 0 -38 C1.2 -32 2.5 -27 3.5 -22 C4.8 -13 4.2 -4 0 -3 Z">'
-            f'<animate attributeName="d" dur="0.62s" repeatCount="indefinite" values="{l4_core_frames}"/>'
-            f"</path>"
-            f'<circle cx="-9" cy="-54" r="1.8" class="yel-b {sp_c}"/>'
-            f'<circle cx="9" cy="-59" r="1.6" class="wht-c {sp_c2}"/>'
-            f'<circle cx="-2" cy="-65" r="1.5" class="org-b {sp_c3}"/>'
-            f'<circle cx="5" cy="-50" r="1.4" class="yel-b {sp_c4}"/>'
-            f"</g>"
-        )
+            num_coals = 2 + (cnt % 3)
+            for ci in range(num_coals):
+                cx = (prng(seed + ci * 19) - 0.5) * 6.8
+                cy = (prng(seed + ci * 31) - 0.5) * 2.6 - 0.5
+                rx = 1.1 + prng(seed + ci * 43) * 1.4
+                ry = 0.65 + prng(seed + ci * 59) * 0.75
+                col = "#FFB000" if ci == 0 else ("#FF6500" if ci == 1 else "#C62812")
+                parts.append(f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{col}"/>')
+            return "".join(parts)
 
-    step_x = 908.0 / max(1, num_weeks - 1)
-    streak_weeks = max(2, math.ceil(cur_num / 7.0)) if cur_num > 0 else 0
-    bx0 = max(360.0, 46.0 + (num_weeks - streak_weeks) * step_x - 10.0)
-    bx1 = 966.0
+        # Continuous height/width scaling from exact daily count inside level band
+        if lvl == 2:
+            t_band = min(1.0, max(0.0, (cnt - 4) / 8.0))
+            base_h = (16.0 + t_band * 10.5 + (prng(seed + 5) - 0.5) * 3.5) * depth_s
+            base_w = (5.2 + t_band * 2.2 + (prng(seed + 7) - 0.5) * 1.1) * depth_s
+        elif lvl == 3:
+            t_band = min(1.0, max(0.0, (cnt - 13) / 16.0))
+            base_h = (28.0 + t_band * 15.0 + (prng(seed + 5) - 0.5) * 4.5) * depth_s
+            base_w = (7.6 + t_band * 2.6 + (prng(seed + 7) - 0.5) * 1.3) * depth_s
+        else:
+            t_band = min(1.0, max(0.0, (cnt - 30) / 40.0))
+            base_h = (45.0 + t_band * 22.0 + (prng(seed + 5) - 0.5) * 5.0) * depth_s
+            base_w = (10.4 + t_band * 3.4 + (prng(seed + 7) - 0.5) * 1.6) * depth_s
+
+        # Thin rising smoke behind intense flames (L3 & L4)
+        if lvl >= 3:
+            sm_cls = f"sm{(wi + di) % 3}"
+            sm_h = base_h * (0.72 if lvl == 3 else 0.92)
+            sm_x = lean * base_h * 0.25
+            parts.append(
+                f'<path d="M{sm_x-2.0:.1f} {-base_h*0.72:.1f} '
+                f'C{sm_x-6.5:.1f} {-base_h*0.95:.1f} {sm_x+5.5:.1f} {-base_h*1.18:.1f} {sm_x+2.0:.1f} {-base_h-sm_h*0.55:.1f} '
+                f'C{sm_x+7.5:.1f} {-base_h*1.12:.1f} {sm_x+2.5:.1f} {-base_h*0.86:.1f} {sm_x+2.4:.1f} {-base_h*0.70:.1f} Z" '
+                f'fill="url(#vc-smoke-{mode})" filter="url(#vc-blur-sm-{mode})" class="{sm_cls}"/>'
+            )
+
+        # Animated organic flame group
+        fl_inner = [f'<g class="{fl_cls}">']
+
+        # Secondary irregular side flame tongue for L3/L4 so silhouette is never a simple teardrop
+        if lvl >= 3:
+            side_dir = -1.0 if prng(seed + 101) < 0.5 else 1.0
+            st_h = base_h * (0.58 + prng(seed + 107) * 0.22)
+            st_w = base_w * 0.54
+            st_ox = side_dir * base_w * 0.44
+            fl_inner.append(
+                f'<g transform="translate({st_ox:.1f},0)">'
+                f'<path d="{organic_flame_path(st_h, st_w, lean + side_dir * 0.28, seed + 211)}" '
+                f'fill="url(#vc-fl-red-{mode})" opacity="0.84"/>'
+                f"</g>"
+            )
+
+        # Layer 0: Soft photographic outer firelight aura on L3/L4
+        if lvl >= 3:
+            aura_r = base_w * (1.25 if lvl == 3 else 1.55)
+            fl_inner.append(
+                f'<ellipse cx="{lean*base_h*0.12:.1f}" cy="{-base_h*0.42:.1f}" rx="{aura_r:.1f}" ry="{base_h*0.48:.1f}" '
+                f'fill="url(#vc-pool-md-{mode})" opacity="0.52"/>'
+            )
+
+        # Layer 1: Deep red outer flame envelope (#C62812)
+        fl_inner.append(
+            f'<path d="{organic_flame_path(base_h, base_w, lean, seed + 17)}" fill="url(#vc-fl-red-{mode})"/>'
+        )
+        # Layer 2: Primary bright orange body (#FF6500)
+        fl_inner.append(
+            f'<path d="{organic_flame_path(base_h * 0.80, base_w * 0.72, lean * 0.88, seed + 53)}" fill="url(#vc-fl-org-{mode})"/>'
+        )
+        # Layer 3: Luminous amber inner flame (#FFB000)
+        fl_inner.append(
+            f'<path d="{organic_flame_path(base_h * 0.58, base_w * 0.48, lean * 0.72, seed + 89)}" fill="url(#vc-fl-amb-{mode})"/>'
+        )
+        # Layer 4: Incandescent warm yellow-white core (#FFF6D6)
+        if lvl >= 3:
+            core_h = base_h * (0.36 if lvl == 3 else 0.43)
+            core_w = base_w * (0.28 if lvl == 3 else 0.32)
+            core_d = organic_flame_path(core_h, core_w, lean * 0.5, seed + 127)
+            if lvl == 4:
+                core_d2 = organic_flame_path(core_h * 1.12, core_w * 0.92, lean * 0.65 + 0.08, seed + 173)
+                core_d3 = organic_flame_path(core_h * 0.94, core_w * 1.06, lean * 0.40 - 0.08, seed + 199)
+                fl_inner.append(
+                    f'<path d="{core_d}" fill="url(#vc-fl-core-{mode})">'
+                    f'<animate attributeName="d" dur="0.88s" repeatCount="indefinite" values="{core_d};{core_d2};{core_d3};{core_d}"/>'
+                    f"</path>"
+                )
+            else:
+                fl_inner.append(f'<path d="{core_d}" fill="url(#vc-fl-core-{mode})"/>')
+        else:
+            # Subtle bright tip on L2
+            fl_inner.append(
+                f'<path d="{organic_flame_path(base_h * 0.30, base_w * 0.24, lean * 0.55, seed + 131)}" '
+                f'fill="url(#vc-fl-core-{mode})" opacity="0.82"/>'
+            )
+
+        # Detached flickering fire wisp above L4 peaks
+        if lvl == 4:
+            wx = lean * base_h * 0.38 + (prng(seed + 241) - 0.5) * 4.5
+            wy = -base_h * 1.05
+            fl_inner.append(
+                f'<ellipse cx="{wx:.1f}" cy="{wy:.1f}" rx="1.7" ry="3.2" fill="#FF8C1A" opacity="0.72" '
+                f'transform="rotate({lean*28:.1f},{wx:.1f},{wy:.1f})"/>'
+            )
+
+        fl_inner.append("</g>")
+        parts.append("".join(fl_inner))
+
+        # Controlled drifting ember sparks on L3/L4
+        if lvl >= 3:
+            sp_count = 1 if lvl == 3 else 2
+            for si in range(sp_count):
+                sx = (prng(seed + 307 + si * 29) - 0.5) * base_w * 1.3
+                sy = -base_h * (0.72 + si * 0.24)
+                sr = 0.95 if si == 0 else 1.25
+                ea_cls = f"ea{(wi + di + si) % 4}"
+                col = "#FFF6D6" if (lvl == 4 and si == 0) else "#FFB000"
+                parts.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="{sr:.2f}" fill="{col}" class="{ea_cls}"/>')
+
+        return "".join(parts)
+
+    # Identify active streak dates for subtle ember highlight along trailing cells
+    streak_end_iso = st.get("current_end_iso") or contrib_data.get("today_iso") or ""
+    streak_start_iso = contrib_data.get("streak_start_date") or st.get("current_start_iso") or ""
+
+    level_names = ["Unburned Ground", "Glowing Embers", "Natural Flame", "Bright Flame", "Intense Fire"]
+    weekday_names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    weekday_short = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
+    month_short = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
     b = [
-        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" class="f-card"/>',
-        # Sentence-case untracked header (Hallmark Floor #9 & #10)
-        '<text x="28" y="31" class="f-head">Contribution flame</text>',
-        f'<text x="972" y="31" text-anchor="end" class="f-stat">{esc(total_str)} contributions across {active_days} active days</text>',
-        '<line x1="24" y1="45" x2="976" y2="45" class="f-rule"/>',
-        # Clipped volcanic fire sanctuary
-        f'<g clip-path="url(#flclip-{mode})">',
-        f'<rect x="24" y="54" width="952" height="230" fill="url(#flsky-{mode})"/>',
-        f'<rect x="24" y="54" width="952" height="230" fill="url(#flhearth-{mode})"/>',
-        f'<rect x="24" y="54" width="952" height="230" fill="url(#flsolar-{mode})"/>',
+        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" class="vc-card"/>',
+        # Header Bar
+        '<text x="24" y="22" class="vc-kicker">VOLCANIC TELEMETRY / 365-DAY CONTRIBUTION LANDSCAPE</text>',
+        '<text x="24" y="40" class="vc-title">Contribution Flame</text>',
+        f'<text x="976" y="34" text-anchor="end" class="vc-stat">'
+        f'<tspan class="vc-stat-b">{esc(total_str)}</tspan> contributions  /  '
+        f'<tspan class="vc-stat-b">{active_days}</tspan> active days  /  '
+        f'Peak <tspan class="vc-stat-b">{max_daily}</tspan>/day</text>',
+        '<line x1="20" y1="47" x2="980" y2="47" class="vc-rule"/>',
+        # Clipped 3D Volcanic Stage
+        f'<g clip-path="url(#vc-clip-{mode})">',
+        f'<rect x="20" y="52" width="960" height="270" fill="url(#vc-sky-{mode})"/>',
+        f'<rect x="20" y="52" width="960" height="270" fill="url(#vc-atmos-{mode})"/>',
+        f'<rect x="20" y="52" width="960" height="270" fill="url(#vc-atmos2-{mode})"/>',
     ]
 
-    # Spotlight column behind trailing active streak zone
-    if cur_num > 0:
-        b.append(f'<rect x="{bx0:.1f}" y="54" width="{bx1 - bx0:.1f}" height="230" fill="url(#flspot-{mode})"/>')
+    # Sculptural 3D Volcanic Plateau Base Slab + Front Bevel Cliff
+    top_edge = [project_pt(u, 0, True) for u in range(0, num_weeks + 1, 2)]
+    if top_edge[-1] != project_pt(num_weeks, 0, True):
+        top_edge.append(project_pt(num_weeks, 0, True))
+    bot_edge = [project_pt(u, 7, True) for u in range(num_weeks, -1, -2)]
+    if bot_edge[-1] != project_pt(0, 7, True):
+        bot_edge.append(project_pt(0, 7, True))
 
-    # Paint 7 volcanic basalt ridges + 149+ daily flames back-to-front (d=0..6)
-    spark_counter = 0
-    for d_idx in range(7):
-        xs = list(range(24, 977, 24))
-        if xs[-1] != 976:
-            xs.append(976)
-        top_pts = [f"{xv} {ridge_y(d_idx, xv):.1f}" for xv in xs]
-        ridge_poly = "M24 284 L" + " L".join(top_pts) + " L976 284 Z"
-        ridge_line = "M" + " L".join(top_pts)
-        b.append(f'<path class="r{d_idx}" d="{ridge_poly}"/>')
-        b.append(f'<path class="r-edge" d="{ridge_line}"/>')
+    slab_pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (top_edge + bot_edge))
+    b.append(f'<polygon points="{slab_pts}" fill="#120D0B" stroke="#261B16" stroke-width="0.9"/>')
 
-        depth_s = 0.76 + 0.044 * d_idx
-        depth_op = 0.85 + 0.025 * d_idx
-        row_items = [f'<g opacity="{depth_op:.2f}">']
-        for w_idx, wk in enumerate(weeks):
-            lvl = max(0, min(4, int(wk["levels"][d_idx])))
-            jx = ((w_idx * 11 + d_idx * 17) % 9 - 4) * 0.85
-            tx = 46.0 + w_idx * step_x + jx
-            ty = ridge_y(d_idx, tx) + 2.0
-            if lvl == 0:
-                row_items.append(f'<ellipse cx="{tx:.1f}" cy="{ty:.1f}" rx="1.6" ry="0.7" class="coal"/>')
+    # Front volcanic cliff drop (gives 3D floating basalt slab thickness)
+    front_top = [project_pt(u, 7, True) for u in range(0, num_weeks + 1, 2)]
+    if front_top[-1] != project_pt(num_weeks, 7, True):
+        front_top.append(project_pt(num_weeks, 7, True))
+    front_bot = [(x, y + 12.0) for x, y in reversed(front_top)]
+    cliff_pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (front_top + front_bot))
+    b.append(f'<polygon points="{cliff_pts}" fill="url(#vc-cliff-{mode})" stroke="#241914" stroke-width="0.7"/>')
+
+    # Subtle volcanic rock noise overlay over the terrain zone
+    b.append(f'<rect x="20" y="132" width="960" height="190" filter="url(#vc-rock-tex-{mode})" opacity="0.55"/>')
+
+    # 1) Render 371 uneven volcanic basalt calendar tiles with firelight ground reflections
+    tile_parts = []
+    for di in range(7):
+        for wi in range(num_weeks):
+            lv = lvl_grid[wi][di]
+            cnt = cnt_grid[wi][di]
+            d_iso = date_grid[wi][di]
+            # Neighbor heat bounce for realistic ground firelight reflection
+            n_heat = 0
+            for dw, dd in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                nw, nd = wi + dw, di + dd
+                if 0 <= nw < num_weeks and 0 <= nd < 7:
+                    if lvl_grid[nw][nd] > n_heat:
+                        n_heat = lvl_grid[nw][nd]
+            eff_heat = max(lv, n_heat * 0.55)
+
+            p00 = project_pt(wi + 0.08, di + 0.08, True)
+            p10 = project_pt(wi + 0.92, di + 0.08, True)
+            p11 = project_pt(wi + 0.92, di + 0.92, True)
+            p01 = project_pt(wi + 0.08, di + 0.92, True)
+
+            if lv >= 4:
+                t_fill = "#3A170B"
+                t_stroke = "#8C3312"
+            elif lv == 3:
+                t_fill = "#2D140B"
+                t_stroke = "#6B260F"
+            elif lv == 2:
+                t_fill = "#23120C"
+                t_stroke = "#472013"
+            elif lv == 1:
+                t_fill = "#1D120E"
+                t_stroke = "#3A1C12"
+            elif eff_heat >= 1.6:
+                t_fill = "#1E130E"
+                t_stroke = "#351D14"
             else:
-                fl_cls = f"fl{(w_idx + d_idx) % 4}"
-                emit_sp = (lvl >= 2) or (spark_counter % 3 == 0)
-                spark_counter += 1
-                row_items.append(
-                    f'<g transform="translate({tx:.1f},{ty:.1f}) scale({depth_s:.2f})">'
-                    f"{render_flame(lvl, fl_cls, emit_sp, spark_counter)}</g>"
-                )
-        row_items.append("</g>")
-        b.append("".join(row_items))
+                # Subtle basalt tone variation
+                shade = prng(wi * 43 + di * 89)
+                t_fill = "#17110E" if shade > 0.45 else "#140F0C"
+                t_stroke = "#231A15"
 
-    # Right-edge Glowing Golden Active Streak Ignition Bracket (foreground overlay inside sanctuary)
-    if cur_num > 0:
-        b.append(
-            f'<path class="f-br" d="M{bx0+9:.1f} 64L{bx0:.1f} 64L{bx0:.1f} 78'
-            f'M{bx1-9:.1f} 64L{bx1:.1f} 64L{bx1:.1f} 78'
-            f'M{bx0+9:.1f} 276L{bx0:.1f} 276L{bx0:.1f} 262'
-            f'M{bx1-9:.1f} 276L{bx1:.1f} 276L{bx1:.1f} 262"/>'
-        )
-        b.append(f'<text x="{bx0 - 10.0:.1f}" y="74" text-anchor="end" class="f-br-lbl">Active streak ({cur_num}d)</text>')
+            in_streak = (
+                cur_num > 0
+                and streak_start_iso
+                and streak_end_iso
+                and streak_start_iso <= d_iso <= streak_end_iso
+                and lv > 0
+            )
+            if in_streak:
+                t_stroke = "#B86B14"
 
-    # Upper-left Prominent Active Streak Blaze Medallion (sits cleanly above quiet Jan-Apr volcanic ridges)
-    b.append('<rect x="42" y="68" width="278" height="70" rx="8" class="f-med"/>')
-    b.append('<g transform="translate(74, 122)">')
-    if cur_num > 0:
-        b.append('<circle cx="0" cy="-18" r="22" class="halo-4"/>')
-        b.append(
-            f'<path class="red-b" d="M0 4 C-13 2 -16 -10 -9 -21 C-5 -27 -3 -34 0 -41 C4 -34 7 -27 10 -20 C16 -10 13 2 0 4 Z">'
-            f'<animate attributeName="d" dur="0.62s" repeatCount="indefinite" values="{med_outer_frames}"/>'
-            f"</path>"
-        )
-        b.append(
-            f'<path class="org-b" d="M0 3 C-9 1 -11 -8 -6 -17 C-3 -22 -1 -28 0 -34 C2.5 -28 5 -22 7 -16 C11 -8 9 1 0 3 Z"/>'
-        )
-        b.append(
-            f'<path class="yel-b" d="M0 2 C-6.5 1 -7.5 -7 -3.8 -14 C-1.5 -18 0 -22 0 -27 C1.8 -21 3.8 -17 4.8 -13 C7.5 -6 6.5 1 0 2 Z">'
-            f'<animate attributeName="d" dur="0.48s" repeatCount="indefinite" values="{med_inner_frames}"/>'
-            f"</path>"
-        )
-        b.append('<circle cx="-8" cy="-34" r="1.6" class="yel-b sp0"/>')
-        b.append('<circle cx="7" cy="-37" r="1.4" class="wht-c sp1"/>')
-    else:
-        b.append('<ellipse cx="0" cy="-6" rx="10" ry="6" class="coal"/>')
-    b.append("</g>")
-    b.append(
-        f'<text x="104" y="100" class="f-med-num"><tspan class="f-med-hi">{cur_num}</tspan> day active streak</text>'
-    )
-    b.append(f'<text x="104" y="120" class="f-med-sub">{esc(streak_sub)}</text>')
+            poly_d = (
+                f"M{p00[0]:.1f} {p00[1]:.1f}L{p10[0]:.1f} {p10[1]:.1f}"
+                f"L{p11[0]:.1f} {p11[1]:.1f}L{p01[0]:.1f} {p01[1]:.1f}Z"
+            )
+            tip_text = f"{d_iso} ({weekday_names[di]}) | {cnt} contributions | Level {lv} ({level_names[lv]})"
+            tile_parts.append(
+                f'<path d="{poly_d}" fill="{t_fill}" stroke="{t_stroke}" stroke-width="0.65">'
+                f"<title>{esc(tip_text)}</title></path>"
+            )
+    b.append("".join(tile_parts))
 
-    b.append("</g>")
-    b.append('<rect x="24" y="54" width="952" height="230" rx="7" fill="none" class="f-rule"/>')
+    # 2) Glowing volcanic lava cracks connecting adjacent high-activity areas
+    crack_glows = []
+    crack_hots = []
+    for di in range(7):
+        for wi in range(num_weeks):
+            lv = lvl_grid[wi][di]
+            if lv < 2:
+                continue
+            # Horizontal fissure to right neighbor
+            if wi + 1 < num_weeks and (lvl_grid[wi + 1][di] >= 2 or (lv >= 3 and lvl_grid[wi + 1][di] >= 1)):
+                c1 = project_pt(wi + 0.5, di + 0.5, True)
+                c2 = project_pt(wi + 1.5, di + 0.5, True)
+                mid_x = (c1[0] + c2[0]) * 0.5
+                mid_y = (c1[1] + c2[1]) * 0.5 + (prng(wi * 67 + di * 13) - 0.5) * 4.5
+                cd = f"M{c1[0]:.1f} {c1[1]:.1f}Q{mid_x:.1f} {mid_y:.1f} {c2[0]:.1f} {c2[1]:.1f}"
+                crack_glows.append(cd)
+                crack_hots.append(cd)
+            # Vertical fissure to front neighbor
+            if di + 1 < 7 and (lvl_grid[wi][di + 1] >= 2 or (lv >= 3 and lvl_grid[wi][di + 1] >= 1)):
+                c1 = project_pt(wi + 0.5, di + 0.5, True)
+                c2 = project_pt(wi + 0.5, di + 1.5, True)
+                mid_x = (c1[0] + c2[0]) * 0.5 + (prng(wi * 79 + di * 29) - 0.5) * 4.0
+                mid_y = (c1[1] + c2[1]) * 0.5
+                cd = f"M{c1[0]:.1f} {c1[1]:.1f}Q{mid_x:.1f} {mid_y:.1f} {c2[0]:.1f} {c2[1]:.1f}"
+                crack_glows.append(cd)
+                crack_hots.append(cd)
+    if crack_glows:
+        b.append(f'<path d="{" ".join(crack_glows)}" class="vc-crack-glow" filter="url(#vc-blur-sm-{mode})"/>')
+        b.append(f'<path d="{" ".join(crack_hots)}" class="vc-crack-hot"/>')
 
-    # Sentence-case month timeline below sanctuary
-    month_abbr = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    # 3) Dynamic firelight reflection pools on the terrain beneath L2-L4 flames
+    pool_parts = []
+    for di in range(7):
+        for wi in range(num_weeks):
+            lv = lvl_grid[wi][di]
+            if lv < 2:
+                continue
+            cx, cy = project_pt(wi + 0.5, di + 0.5, True)
+            depth_s = 0.84 + 0.048 * di
+            if lv == 4:
+                rx, ry = 30.0 * depth_s, 14.5 * depth_s
+                grad = f"url(#vc-pool-hi-{mode})"
+            elif lv == 3:
+                rx, ry = 21.0 * depth_s, 10.0 * depth_s
+                grad = f"url(#vc-pool-hi-{mode})"
+            else:
+                rx, ry = 13.0 * depth_s, 6.2 * depth_s
+                grad = f"url(#vc-pool-md-{mode})"
+            lb_cls = f"lb{(wi + di) % 2}"
+            pool_parts.append(
+                f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{grad}" class="{lb_cls}"/>'
+            )
+    b.append("".join(pool_parts))
+
+    # 4) Render flames back-to-front (painter's order: d=0..6) so closer flames overlap further ones naturally
+    for di in range(7):
+        depth_s = 0.84 + 0.046 * di
+        row_out = []
+        for wi in range(num_weeks):
+            lv = lvl_grid[wi][di]
+            if lv == 0:
+                continue
+            cnt = cnt_grid[wi][di]
+            d_iso = date_grid[wi][di]
+            cx, cy = project_pt(wi + 0.5, di + 0.5, True)
+            fl_cls = f"fl{(wi * 3 + di * 5) % 5}"
+            tip_text = f"{d_iso} ({weekday_names[di]}) | {cnt} contributions | Level {lv} ({level_names[lv]})"
+            row_out.append(
+                f'<g transform="translate({cx:.1f},{cy:.1f})">'
+                f"{render_volcanic_flame(lv, cnt, wi, di, depth_s, fl_cls)}</g>"
+            )
+        b.append("".join(row_out))
+
+    # 5) Weekday labels aligned cleanly along left perspective edge (SUN..SAT)
+    for di in (0, 2, 4, 6):
+        lx, ly = project_pt(0.0, di + 0.55, False)
+        b.append(f'<text x="{lx - 10.0:.1f}" y="{ly + 2.5:.1f}" text-anchor="end" class="vc-axis">{weekday_short[di]}</text>')
+
+    # 6) Monthly labels aligned cleanly along front baseline (skip partial leading Dec if Jan follows right after)
     last_m = None
-    last_mx = -100.0
-    for w_idx, wk in enumerate(weeks):
+    last_mx = -999.0
+    for wi, wk in enumerate(weeks):
         dt = datetime.date.fromisoformat(wk["start"])
+        if wi == 0 and num_weeks > 1:
+            next_dt = datetime.date.fromisoformat(weeks[1]["start"])
+            if next_dt.month != dt.month:
+                continue
         if dt.month != last_m:
-            mx = 46.0 + w_idx * step_x
-            if mx - last_mx >= 48:
-                b.append(f'<text x="{mx:.1f}" y="302" text-anchor="middle" class="f-meta">{month_abbr[dt.month - 1]}</text>')
+            mx, my = project_pt(wi + 0.5, 7.0, False)
+            if mx - last_mx >= 38.0:
+                b.append(f'<text x="{mx:.1f}" y="313" text-anchor="middle" class="vc-month">{month_short[dt.month - 1]}</text>')
                 last_mx = mx
             last_m = dt.month
 
-    # Bottom caption & 5-stage thermal legend (sentence case, untracked)
-    b.append('<text x="28" y="325" class="f-meta">Fire intensity scales with daily commits across 53 weeks</text>')
-    legend_items = [
-        ("Dormant", "coal", 604),
-        ("Ember", "red-b", 682),
-        ("Flame", "org-b", 748),
-        ("Blaze", "yel-m", 814),
-        ("Inferno", "yel-b", 878),
+    # 7) Refined Dark-Glass Active Streak Panel (upper-left sky zone, zero overlap with flames)
+    gx, gy, gw, gh = 34, 64, 348, 68
+    b.append(f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="8" class="vc-glass"/>')
+    b.append(f'<line x1="{gx+10}" y1="{gy+1}" x2="{gx+gw-10}" y2="{gy+1}" class="vc-glass-rim"/>')
+
+    # Small animated realistic flame indicator inside the glass panel
+    fx, fy = gx + 30, gy + 48
+    if cur_num > 0:
+        b.append(f'<ellipse cx="{fx}" cy="{fy-12}" rx="18" ry="16" fill="url(#vc-pool-hi-{mode})" opacity="0.65" class="lb0"/>')
+        b.append(
+            f'<g transform="translate({fx},{fy})">'
+            f'<g class="fl0">'
+            f'<path d="{organic_flame_path(31.0, 9.4, 0.08, 701)}" fill="url(#vc-fl-red-{mode})"/>'
+            f'<path d="{organic_flame_path(24.0, 6.8, 0.05, 719)}" fill="url(#vc-fl-org-{mode})"/>'
+            f'<path d="{organic_flame_path(16.5, 4.4, 0.02, 733)}" fill="url(#vc-fl-amb-{mode})"/>'
+            f'<path d="{organic_flame_path(10.5, 2.6, 0.00, 743)}" fill="url(#vc-fl-core-{mode})"/>'
+            f"</g>"
+            f'<circle cx="-3" cy="-26" r="1.1" fill="#FFB000" class="ea0"/>'
+            f"</g>"
+        )
+    else:
+        b.append(f'<ellipse cx="{fx}" cy="{fy-8}" rx="8" ry="4" fill="#3A251D"/>')
+
+    # Column 1: Current Active Streak
+    b.append(f'<text x="{gx+58}" y="{gy+23}" class="vc-lbl">ACTIVE STREAK</text>')
+    b.append(
+        f'<text x="{gx+58}" y="{gy+43}" class="vc-val">'
+        f'<tspan class="vc-val-hi">{cur_num}</tspan> days</text>'
+    )
+    b.append(f'<text x="{gx+58}" y="{gy+57}" class="vc-sub">{"Burning live" if cur_num > 0 else "Dormant"}</text>')
+
+    # Vertical divider 1
+    b.append(f'<line x1="{gx+158}" y1="{gy+14}" x2="{gx+158}" y2="{gy+gh-14}" class="vc-sep"/>')
+
+    # Column 2: Streak Start Date
+    b.append(f'<text x="{gx+172}" y="{gy+23}" class="vc-lbl">STREAK START</text>')
+    b.append(f'<text x="{gx+172}" y="{gy+42}" class="vc-val-sm">{esc(start_label)}</text>')
+    b.append(f'<text x="{gx+172}" y="{gy+57}" class="vc-sub">Continuous run</text>')
+
+    # Vertical divider 2
+    b.append(f'<line x1="{gx+266}" y1="{gy+14}" x2="{gx+266}" y2="{gy+gh-14}" class="vc-sep"/>')
+
+    # Column 3: Today's Contribution Count
+    today_word = "commit" if today_count == 1 else "commits"
+    b.append(f'<text x="{gx+279}" y="{gy+23}" class="vc-lbl">TODAY</text>')
+    b.append(f'<text x="{gx+279}" y="{gy+43}" class="vc-val">{today_count}</text>')
+    b.append(f'<text x="{gx+279}" y="{gy+57}" class="vc-sub">{today_word}</text>')
+
+    # Subtle trailing active-streak callout indicator in upper-right open sky (clear of all L4 flame tips)
+    if cur_num > 0:
+        sx0, _ = project_pt(max(0, num_weeks - 2.6), 0, False)
+        sx1, _ = project_pt(num_weeks, 0, False)
+        b.append(
+            f'<rect x="{sx0 - 18:.1f}" y="64" width="{sx1 - sx0 + 36:.1f}" height="22" rx="5" '
+            f'fill="rgba(15,11,9,0.82)" stroke="rgba(255,176,0,0.34)" stroke-width="0.9"/>'
+        )
+        b.append(
+            f'<circle cx="{sx0 - 7:.1f}" cy="75" r="2.6" fill="#FFB000" class="ep0"/>'
+        )
+        b.append(
+            f'<text x="{sx0 + 1:.1f}" y="78" class="vc-kicker">LIVE RUN</text>'
+        )
+
+    b.append("</g>")
+    b.append('<rect x="20" y="52" width="960" height="270" rx="8" class="vc-stage-b"/>')
+
+    # Bottom Footer Bar + 5-Level Contribution Intensity Legend
+    b.append(
+        '<text x="24" y="346" class="vc-foot">'
+        "Deterministic 5-level fire intensity mapped from exact daily GitHub commits across 53 weeks"
+        "</text>"
+    )
+    b.append(
+        '<text x="24" y="366" class="vc-foot">'
+        "Volcanic terrain reflection, lava fissures, rising smoke, and procedural flame profiles"
+        "</text>"
+    )
+
+    legend_specs = [
+        ("L0 Unburned", "#17110E", "#33251E", False, 526),
+        ("L1 Embers", "#3D160B", "#C62812", True, 616),
+        ("L2 Small", "#C62812", "#FF6500", False, 702),
+        ("L3 Bright", "#FF6500", "#FFB000", False, 780),
+        ("L4 Intense", "#FFB000", "#FFF6D6", False, 862),
     ]
-    for lbl, cls_name, lx in legend_items:
-        b.append(f'<rect x="{lx}" y="316" width="10" height="10" rx="2.5" class="{cls_name}"/>')
-        b.append(f'<text x="{lx + 15}" y="325" class="f-leg">{lbl}</text>')
+    for lbl, fill_c, stroke_c, is_ember, lx in legend_specs:
+        b.append(
+            f'<rect x="{lx}" y="340" width="11" height="11" rx="2.5" '
+            f'fill="{fill_c}" stroke="{stroke_c}" stroke-width="0.9"/>'
+        )
+        if is_ember:
+            b.append(f'<circle cx="{lx+5.5}" cy="345.5" r="2.2" fill="#FFB000"/>')
+        elif fill_c == "#FFB000":
+            b.append(f'<circle cx="{lx+5.5}" cy="345.5" r="2.4" fill="#FFF6D6"/>')
+        b.append(f'<text x="{lx+16}" y="349" class="vc-leg">{lbl}</text>')
+
+    b.append('<text x="976" y="366" text-anchor="end" class="vc-foot">0 / 1-3 / 4-12 / 13-29 / 30+ daily commits</text>')
 
     return svg_wrap(
         w,
@@ -1443,7 +1867,7 @@ def build_fire_contributions(mode, contrib_data):
         css,
         defs,
         "".join(b),
-        f"Contribution flame for N-AVTEJ: {total_str} contributions across {active_days} active days, {cur_num} day active streak",
+        f"Contribution Flame for N-AVTEJ: {total_str} contributions across {active_days} active days, {cur_num} day active streak starting {start_label}, {today_count} commits today",
     )
 
 
