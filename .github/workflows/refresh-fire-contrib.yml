@@ -1,4 +1,4 @@
-name: Refresh Living Flame Streak and 360 3D Reactor
+name: Refresh Living Phoenix Streak and Contribution Forest
 
 on:
   schedule:
@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate live Living Flame Streak and 360 3D Contribution Reactor SVGs
+      - name: Generate live Living Phoenix Streak and Contribution Forest SVGs
         run: python tools/build_profile_assets.py --live --out-dir /tmp/fire-assets
 
       - name: Publish live SVGs to orphan output branch
@@ -35,7 +35,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add fire-streak-dark.svg fire-streak-light.svg fire-contributions-dark.svg fire-contributions-light.svg
-          git commit -m "chore(output): refresh living flame streak and 360 3D reactor SVGs"
+          git commit -m "chore(output): refresh living phoenix streak and contribution forest SVGs"
           git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/output
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

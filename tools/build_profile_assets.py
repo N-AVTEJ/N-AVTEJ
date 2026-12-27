@@ -1056,183 +1056,279 @@ def build_fire_streak(mode, contrib_data, simulate_state="auto"):
 
 
 # ---------------------------------------------------------------------------
-# 7. ANIMATED 3D ISOMETRIC 53x7 MOLTEN WAVE TERRAIN (1000 x 320)
+# 7. HALLMARK LIVING EMERALD & FIREFLY CONTRIBUTION FOREST (1000 x 340)
 # ---------------------------------------------------------------------------
 def build_fire_contributions(mode, contrib_data):
-    c = THEMES[mode]
-    w, h = 1000, 320
+    w, h = 1000, 340
     weeks = contrib_data["weeks"]
     num_weeks = len(weeks)
-    total_str = contrib_data.get("total_contributions", "1,931")
+    total_str = contrib_data.get("total_contributions", "1,932")
     active_days = contrib_data.get("active_days", 149)
 
-    # Monthly sums for upper-right 12-month mini velocity histogram
-    monthly_sums = contrib_data.get("monthly_sums")
-    if not monthly_sums:
-        month_abbr = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-        mb, mo = {}, []
-        for wk in weeks:
-            ym = wk["start"][:7]
-            if ym not in mb:
-                mb[ym] = 0
-                mo.append(ym)
-            mb[ym] += sum(wk["levels"])
-        monthly_sums = [{"label": month_abbr[int(ym[5:7]) - 1], "sum": mb[ym]} for ym in mo[-12:]]
+    if mode == "dark":
+        tok = """
+        :root {
+          --paper: #0D0A09;
+          --sky-top: #0B110E;
+          --sky-bot: #111D17;
+          --mist: rgba(64, 180, 115, 0.14);
+          --gold-mist: rgba(255, 196, 70, 0.12);
+          --ink: #FAF4F0;
+          --ink-2: #C9D4CD;
+          --muted: #88968E;
+          --rule: #2A231F;
+          --r0: #111B16;
+          --r1: #13201A;
+          --r2: #15251E;
+          --r3: #172A21;
+          --r4: #182E24;
+          --r5: #162920;
+          --r6: #122119;
+          --ridge-edge: #213B2E;
+          --seed: #2D4A3B;
+          --bark: #3D281E;
+          --bark-hi: #593B2C;
+          --l1-d: #1B4D33;
+          --l1-l: #286E49;
+          --l2-d: #1F6642;
+          --l2-l: #349663;
+          --l3-d: #237D4F;
+          --l3-m: #38B273;
+          --l3-h: #6EE7A8;
+          --l4-d: #2B965E;
+          --l4-m: #4CD98D;
+          --l4-h: #9BF8C6;
+          --l4-c: #DDFEEB;
+          --firefly: #FFD166;
+          --halo-3: rgba(76, 217, 141, 0.18);
+          --halo-4: rgba(255, 209, 102, 0.24);
+          --font-sans: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+        }
+        """
+    else:
+        tok = """
+        :root {
+          --paper: #FCF9F6;
+          --sky-top: #F4F8F5;
+          --sky-bot: #E4F0E8;
+          --mist: rgba(45, 138, 86, 0.10);
+          --gold-mist: rgba(217, 119, 6, 0.10);
+          --ink: #1A1613;
+          --ink-2: #384A40;
+          --muted: #63736A;
+          --rule: #DFD3C8;
+          --r0: #D8E8DD;
+          --r1: #CCE0D3;
+          --r2: #C0D8C8;
+          --r3: #B3CEBC;
+          --r4: #A6C4B0;
+          --r5: #98B9A3;
+          --r6: #89AD95;
+          --ridge-edge: #799E86;
+          --seed: #6E947B;
+          --bark: #5C3D2E;
+          --bark-hi: #78513E;
+          --l1-d: #2D6A4F;
+          --l1-l: #3B8765;
+          --l2-d: #236E4B;
+          --l2-l: #319465;
+          --l3-d: #1B7A4D;
+          --l3-m: #2BA36A;
+          --l3-h: #57C991;
+          --l4-d: #147849;
+          --l4-m: #22B06D;
+          --l4-h: #5CE0A0;
+          --l4-c: #A8F5CE;
+          --firefly: #D97706;
+          --halo-3: rgba(43, 163, 106, 0.15);
+          --halo-4: rgba(217, 119, 6, 0.19);
+          --font-sans: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+        }
+        """
 
-    css = """
-    @keyframes moltenWave {
-      0%, 100% { transform: translateY(0px); }
-      40% { transform: translateY(-7.5px); }
-      75% { transform: translateY(2px); }
-    }
-    @keyframes hdrDot { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
-    @keyframes peakSpark {
-      0% { transform: translateY(0px); opacity: 0; }
-      25% { opacity: 0.92; }
-      100% { transform: translateY(-24px); opacity: 0; }
-    }
-    .wk { animation: moltenWave 4.4s ease-in-out infinite; }
-    .hdot { animation: hdrDot 2.2s ease-in-out infinite; }
-    .ps1 { animation: peakSpark 2.8s ease-out 0.0s infinite; }
-    .ps2 { animation: peakSpark 3.4s ease-out 0.9s infinite; }
-    .ps3 { animation: peakSpark 3.1s ease-out 1.8s infinite; }
-    """
+    css = (
+        tok
+        + """
+        .f-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1; }
+        .f-rule { stroke: var(--rule); stroke-width: 1; }
+        .f-head { font-family: var(--font-sans); font-size: 15px; font-weight: 600; fill: var(--ink); }
+        .f-stat { font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+        .f-meta { font-family: var(--font-sans); font-size: 11px; font-weight: 400; fill: var(--muted); }
+        .f-leg  { font-family: var(--font-sans); font-size: 10.5px; font-weight: 500; fill: var(--muted); }
+        .r0 { fill: var(--r0); } .r1 { fill: var(--r1); } .r2 { fill: var(--r2); }
+        .r3 { fill: var(--r3); } .r4 { fill: var(--r4); } .r5 { fill: var(--r5); } .r6 { fill: var(--r6); }
+        .r-edge { fill: none; stroke: var(--ridge-edge); stroke-width: 0.9; opacity: 0.65; }
+        .seed { fill: var(--seed); opacity: 0.55; }
+        .bark { fill: var(--bark); }
+        .bark-hi { fill: var(--bark-hi); }
+        .l1-d { fill: var(--l1-d); } .l1-l { fill: var(--l1-l); }
+        .l2-d { fill: var(--l2-d); } .l2-l { fill: var(--l2-l); }
+        .l3-d { fill: var(--l3-d); } .l3-m { fill: var(--l3-m); } .l3-h { fill: var(--l3-h); }
+        .l4-d { fill: var(--l4-d); } .l4-m { fill: var(--l4-m); } .l4-h { fill: var(--l4-h); } .l4-c { fill: var(--l4-c); }
+        .halo-3 { fill: var(--halo-3); }
+        .halo-4 { fill: var(--halo-4); }
+        .ff { fill: var(--firefly); }
+        @keyframes breezeA { 0%, 100% { transform: rotate(-1.7deg); } 50% { transform: rotate(2.1deg); } }
+        @keyframes breezeB { 0%, 100% { transform: rotate(1.9deg); } 50% { transform: rotate(-1.6deg); } }
+        @keyframes fireflyFloat {
+          0%, 100% { transform: translate(0px, 0px); opacity: 0.35; }
+          35% { transform: translate(-3.5px, -8px); opacity: 1; }
+          70% { transform: translate(2.5px, -13px); opacity: 0.72; }
+        }
+        .sw0 { transform-origin: 0px 0px; animation: breezeA 5.4s ease-in-out -0.4s infinite; }
+        .sw1 { transform-origin: 0px 0px; animation: breezeB 6.1s ease-in-out -1.9s infinite; }
+        .sw2 { transform-origin: 0px 0px; animation: breezeA 5.8s ease-in-out -3.1s infinite; }
+        .sw3 { transform-origin: 0px 0px; animation: breezeB 6.5s ease-in-out -4.4s infinite; }
+        .ff0 { animation: fireflyFloat 3.6s ease-in-out 0.0s infinite; }
+        .ff1 { animation: fireflyFloat 4.2s ease-in-out -1.4s infinite; }
+        .ff2 { animation: fireflyFloat 3.9s ease-in-out -2.6s infinite; }
+        """
+    )
 
     defs = f"""
-    <linearGradient id="mbar-{mode}" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="{c['accent3']}"/>
-      <stop offset="55%" stop-color="{c['accent']}"/>
-      <stop offset="100%" stop-color="{c['accent2']}"/>
+    <linearGradient id="fsky-{mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" style="stop-color:var(--sky-top)"/>
+      <stop offset="100%" style="stop-color:var(--sky-bot)"/>
     </linearGradient>
-    <radialGradient id="terr-glow-{mode}" cx="0.56" cy="0.66" r="0.48">
-      <stop offset="0%" stop-color="{c['accent']}" stop-opacity="{'0.15' if mode == 'dark' else '0.07'}"/>
-      <stop offset="100%" stop-color="{c['accent']}" stop-opacity="0"/>
+    <radialGradient id="fmist-{mode}" cx="0.72" cy="0.58" r="0.46">
+      <stop offset="0%" style="stop-color:var(--mist)"/>
+      <stop offset="100%" style="stop-color:var(--sky-bot);stop-opacity:0"/>
     </radialGradient>
+    <radialGradient id="fgold-{mode}" cx="0.82" cy="0.44" r="0.32">
+      <stop offset="0%" style="stop-color:var(--gold-mist)"/>
+      <stop offset="100%" style="stop-color:var(--sky-bot);stop-opacity:0"/>
+    </radialGradient>
+    <clipPath id="fclip-{mode}">
+      <rect x="24" y="54" width="952" height="230" rx="7"/>
+    </clipPath>
     """
 
-    pal_dark = [
-        ("#1D1411", "#140E0C", "#0F0A09"),
-        ("#A82400", "#7D1A00", "#591200"),
-        ("#FF4500", "#C73200", "#8F2200"),
-        ("#FF8400", "#D16000", "#9C4200"),
-        ("#FFD000", "#FF9500", "#C95B00"),
-    ]
-    pal_light = [
-        ("#EDE2DA", "#E0D2C8", "#D4C4B8"),
-        ("#E06D3B", "#C25425", "#9E4019"),
-        ("#D93D00", "#B33000", "#8C2400"),
-        ("#EB6A00", "#C45200", "#993D00"),
-        ("#F59E0B", "#D97706", "#B45309"),
-    ]
-    pal = pal_dark if mode == "dark" else pal_light
+    def ridge_y(d_idx, x_val):
+        return (
+            158.0
+            + d_idx * 18.2
+            + 4.2 * math.sin(x_val / 120.0 + d_idx * 0.85)
+            + 2.0 * math.cos(x_val / 56.0 - d_idx * 0.55)
+        )
+
+    def render_tree(lvl, sw_cls):
+        if lvl == 1:
+            # Stage 1: Slender pine sprout (~19px)
+            return (
+                f'<g class="{sw_cls}">'
+                f'<path class="bark" d="M-0.9 0L-0.6 -7L0.6 -7L0.9 0Z"/>'
+                f'<path class="l1-d" d="M0 -19L-5.2 -9L-2.4 -9L-6.2 -4.5L0 -4.5Z"/>'
+                f'<path class="l1-l" d="M0 -19L5.2 -9L2.4 -9L6.2 -4.5L0 -4.5Z"/>'
+                f"</g>"
+            )
+        if lvl == 2:
+            # Stage 2: Sculpted 3-tier alpine conifer (~33px)
+            return (
+                f'<g class="{sw_cls}">'
+                f'<path class="bark" d="M-1.3 0L-0.8 -11L0.8 -11L1.3 0Z"/>'
+                f'<path class="l2-d" d="M0 -33L-5.5 -22L-2.5 -22L-8.0 -14L-3.8 -14L-10.2 -7L0 -7Z"/>'
+                f'<path class="l2-l" d="M0 -33L5.5 -22L2.5 -22L8.0 -14L3.8 -14L10.2 -7L0 -7Z"/>'
+                f"</g>"
+            )
+        if lvl == 3:
+            # Stage 3: Branching lush emerald canopy tree (~48px) + 1 golden firefly
+            return (
+                f'<g class="{sw_cls}">'
+                f'<circle cx="0" cy="-32" r="16" class="halo-3"/>'
+                f'<path class="bark" d="M-2.1 0L-1.2 -19L-5.5 -25L-4.3 -26L-0.9 -21L0.9 -21L4.5 -27L5.6 -26L1.2 -19L2.1 0Z"/>'
+                f'<ellipse cx="-4.5" cy="-29" rx="9.5" ry="7.8" class="l3-d"/>'
+                f'<ellipse cx="4.8" cy="-30" rx="9.0" ry="7.4" class="l3-m"/>'
+                f'<ellipse cx="0" cy="-37" rx="10.2" ry="8.4" class="l3-m"/>'
+                f'<ellipse cx="2.5" cy="-40" rx="6.2" ry="4.6" class="l3-h"/>'
+                f'<circle cx="9.5" cy="-42" r="1.7" class="ff ff1"/>'
+                f"</g>"
+            )
+        # Stage 4: Ancient Radiant World-Tree (~64px) + halo + 3 golden fireflies
+        return (
+            f'<g class="{sw_cls}">'
+            f'<circle cx="0" cy="-43" r="24" class="halo-4"/>'
+            f'<path class="bark" d="M-3.2 0C-2.1 -8 -1.6 -17 -1.5 -25L-8.5 -34L-7.0 -35.5L-1.1 -28L1.1 -28L7.2 -36L8.7 -34.5L1.5 -25C1.6 -17 2.1 -8 3.2 0Z"/>'
+            f'<path class="bark-hi" d="M0.3 0C0.6 -8 0.9 -17 1.0 -25L7.2 -35.5L8.2 -34.6L1.4 -24.5C1.5 -16.5 1.9 -8 2.6 0Z"/>'
+            f'<ellipse cx="-8.5" cy="-38" rx="11.5" ry="8.5" class="l4-d"/>'
+            f'<ellipse cx="8.5" cy="-39" rx="11.2" ry="8.4" class="l4-m"/>'
+            f'<ellipse cx="0" cy="-46" rx="14.5" ry="11.0" class="l4-m"/>'
+            f'<ellipse cx="3.2" cy="-51" rx="9.6" ry="6.8" class="l4-h"/>'
+            f'<ellipse cx="4.5" cy="-54" rx="5.2" ry="3.4" class="l4-c"/>'
+            f'<circle cx="-13" cy="-51" r="1.9" class="ff ff0"/>'
+            f'<circle cx="14" cy="-55" r="2.1" class="ff ff1"/>'
+            f'<circle cx="2" cy="-63" r="1.6" class="ff ff2"/>'
+            f"</g>"
+        )
 
     b = [
-        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" fill="{c["bg"]}" stroke="{c["rule"]}" stroke-width="1"/>',
-        f'<rect x="1" y="45" width="{w-2}" height="{h-46}" rx="9" fill="url(#terr-glow-{mode})"/>',
-        # Header bar
-        f'<circle cx="30" cy="24" r="3.5" fill="{c["accent"]}" class="hdot"/>',
-        txt(44, 28, "365-DAY 3D ISOMETRIC CONTRIBUTION TERRAIN", 12.2, c["ink"], 700, "m", extra='letter-spacing="0.5"'),
-        txt(
-            972,
-            28,
-            f"{total_str} CONTRIBUTIONS  |  {active_days} ACTIVE DAYS  |  LIVE MOLTEN WAVE",
-            10.6,
-            c["accent"],
-            600,
-            "m",
-            "end",
-        ),
-        f'<line x1="24" y1="44" x2="976" y2="44" stroke="{c["rule"]}" stroke-width="1"/>',
+        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" class="f-card"/>',
+        # Hallmark Floor #9 & #10 compliant header: sentence case, untracked, no decorative dot or middle dots
+        f'<text x="28" y="31" class="f-head">Contribution forest</text>',
+        f'<text x="972" y="31" text-anchor="end" class="f-stat">{esc(total_str)} contributions across {active_days} active days</text>',
+        f'<line x1="24" y1="45" x2="976" y2="45" class="f-rule"/>',
+        # Clipped woodland sanctuary
+        f'<g clip-path="url(#fclip-{mode})">',
+        f'<rect x="24" y="54" width="952" height="230" fill="url(#fsky-{mode})"/>',
+        f'<rect x="24" y="54" width="952" height="230" fill="url(#fmist-{mode})"/>',
+        f'<rect x="24" y="54" width="952" height="230" fill="url(#fgold-{mode})"/>',
     ]
 
-    # Upper-right sky pocket: 12-Month Thermal Velocity Mini-Histogram (x=722..968, y=56..118)
-    max_m = max(1, max(m["sum"] for m in monthly_sums))
-    b.append(txt(724, 65, "12-MONTH VELOCITY", 8.8, c["muted"], 600, "m", extra='letter-spacing="0.6"'))
-    b.append(txt(968, 65, f"{total_str} YR", 9.0, c["accent2"], 700, "m", "end"))
-    b.append(f'<line x1="724" y1="104" x2="968" y2="104" stroke="{c["rule"]}" stroke-width="1"/>')
-    for idx, m_item in enumerate(monthly_sums[-12:]):
-        bx = 726 + idx * 20.4
-        bh = max(3.0, (m_item["sum"] / max_m) * 30.0)
-        b.append(f'<rect x="{bx:.1f}" y="{104.0 - bh:.1f}" width="13" height="{bh:.1f}" rx="2" fill="url(#mbar-{mode})" opacity="{0.32 if m_item["sum"] == 0 else 0.92}"/>')
-        b.append(txt(round(bx + 6.5, 1), 115, m_item["label"][0], 8.2, c["muted"], 500, "m", "middle"))
+    # Paint 7 rolling woodland ridges + planted trees strictly back-to-front (d=0..6)
+    step_x = 908.0 / max(1, num_weeks - 1)
+    for d_idx in range(7):
+        xs = list(range(24, 977, 24))
+        if xs[-1] != 976:
+            xs.append(976)
+        top_pts = [f"{xv} {ridge_y(d_idx, xv):.1f}" for xv in xs]
+        ridge_poly = f"M24 284 L" + " L".join(top_pts) + " L976 284 Z"
+        ridge_line = "M" + " L".join(top_pts)
+        b.append(f'<path class="r{d_idx}" d="{ridge_poly}"/>')
+        b.append(f'<path class="r-edge" d="{ridge_line}"/>')
 
-    # Scaled-up 53x7 3D Isometric Molten Wave Terrain
-    dx_w, dy_w = 14.2, 2.25
-    dx_d, dy_d = -11.4, 5.8
-    ox = 500.0 - ((num_weeks - 1) * dx_w + 6 * dx_d) / 2.0
-    oy = 118.0
+        depth_s = 0.76 + 0.044 * d_idx
+        depth_op = 0.84 + 0.026 * d_idx
+        row_items = [f'<g opacity="{depth_op:.2f}">']
+        for w_idx, wk in enumerate(weeks):
+            lvl = max(0, min(4, int(wk["levels"][d_idx])))
+            jx = ((w_idx * 11 + d_idx * 17) % 9 - 4) * 0.85
+            tx = 46.0 + w_idx * step_x + jx
+            ty = ridge_y(d_idx, tx) + 2.0
+            if lvl == 0:
+                row_items.append(f'<ellipse cx="{tx:.1f}" cy="{ty:.1f}" rx="1.5" ry="0.7" class="seed"/>')
+            else:
+                sw_cls = f"sw{(w_idx + d_idx) % 4}"
+                row_items.append(f'<g transform="translate({tx:.1f},{ty:.1f}) scale({depth_s:.2f})">{render_tree(lvl, sw_cls)}</g>')
+        row_items.append("</g>")
+        b.append("".join(row_items))
 
-    ux, uy = 6.0, 0.95
-    vx, vy = -4.7, 2.40
-    heights = [3.2, 11.0, 20.0, 30.0, 42.0]
+    b.append("</g>")
+    b.append('<rect x="24" y="54" width="952" height="230" rx="7" fill="none" class="f-rule"/>')
 
-    # Projected isometric Month labels along front-bottom edge (d = 7.45, never occluded by rising cubes)
-    month_abbr = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    # Sentence-case month timeline below the forest frame
+    month_abbr = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     last_m = None
     last_mx = -100.0
     for w_idx, wk in enumerate(weeks):
         dt = datetime.date.fromisoformat(wk["start"])
         if dt.month != last_m:
-            mx = ox + w_idx * dx_w + 7.25 * dx_d
-            my = oy + w_idx * dy_w + 7.25 * dy_d + 8.0
-            if mx - last_mx >= 48 and my <= 290:
-                b.append(txt(round(mx, 1), round(my, 1), month_abbr[dt.month - 1], 8.8, c["muted"], 600, "m", "middle"))
+            mx = 46.0 + w_idx * step_x
+            if mx - last_mx >= 48:
+                b.append(f'<text x="{mx:.1f}" y="302" text-anchor="middle" class="f-meta">{month_abbr[dt.month - 1]}</text>')
                 last_mx = mx
             last_m = dt.month
 
-    # Projected isometric Day labels along left edge (w = -1.35)
-    for d_idx, d_lbl in ((0, "SUN"), (3, "WED"), (6, "SAT")):
-        lx = ox + (-1.45) * dx_w + d_idx * dx_d
-        ly = oy + (-1.45) * dy_w + d_idx * dy_d + 2.0
-        b.append(txt(round(lx, 1), round(ly, 1), d_lbl, 8.6, c["muted"], 600, "m", "end"))
-
-    # Render 53 animated week groups back-to-front
-    spark_classes = ["ps1", "ps2", "ps3"]
-    spark_count = 0
-    week_groups = []
-    for w_idx, wk in enumerate(weeks):
-        delay = -(w_idx * 0.085)
-        lvls = wk["levels"]
-        parts = [f'<g class="wk" style="animation-delay:{delay:.2f}s">']
-        for d_idx in range(7):
-            lvl = max(0, min(4, int(lvls[d_idx])))
-            cx = ox + w_idx * dx_w + d_idx * dx_d
-            cy = oy + w_idx * dy_w + d_idx * dy_d
-            ht = heights[lvl]
-            col_top, col_left, col_right = pal[lvl]
-
-            bx0, by0 = cx - ux - vx, cy - uy - vy
-            bx1, by1 = cx + ux - vx, cy + uy - vy
-            bx2, by2 = cx + ux + vx, cy + uy + vy
-            bx3, by3 = cx - ux + vx, cy - uy + vy
-
-            ty0, ty1, ty2, ty3 = by0 - ht, by1 - ht, by2 - ht, by3 - ht
-
-            parts.append(
-                f'<path d="M{bx3:.1f} {ty3:.1f}L{bx2:.1f} {ty2:.1f}L{bx2:.1f} {by2:.1f}L{bx3:.1f} {by3:.1f}Z" fill="{col_left}"/>'
-                f'<path d="M{bx2:.1f} {ty2:.1f}L{bx1:.1f} {ty1:.1f}L{bx1:.1f} {by1:.1f}L{bx2:.1f} {by2:.1f}Z" fill="{col_right}"/>'
-                f'<path d="M{bx0:.1f} {ty0:.1f}L{bx1:.1f} {ty1:.1f}L{bx2:.1f} {ty2:.1f}L{bx3:.1f} {ty3:.1f}Z" fill="{col_top}"/>'
-            )
-
-            if lvl >= 3 and spark_count < 14:
-                scls = spark_classes[spark_count % 3]
-                parts.append(
-                    f'<circle cx="{cx:.1f}" cy="{cy - ht - 3.5:.1f}" r="{2.0 if lvl == 4 else 1.4}" '
-                    f'fill="{c["accent2"]}" class="{scls}"/>'
-                )
-                spark_count += 1
-        parts.append("</g>")
-        week_groups.append("".join(parts))
-
-    b.append("".join(week_groups))
-
-    # Footer legend
-    b.append(txt(28, 305, "53x7 ISOMETRIC 3D WAVE TERRAIN  /  LIVE GITHUB CONTRIBUTION CALENDAR", 9.6, c["muted"], 500, "m"))
-    b.append(txt(810, 305, "LESS", 9.5, c["muted"], 600, "m", "end"))
-    for idx in range(5):
-        lx = 818 + idx * 17
-        b.append(f'<rect x="{lx}" y="296" width="11" height="10" rx="2" fill="{pal[idx][0]}" stroke="{c["rule"]}" stroke-width="0.6"/>')
-    b.append(txt(910, 305, "MORE", 9.5, c["muted"], 600, "m", "start"))
+    # Bottom caption & 5-stage botanical legend (sentence case, untracked)
+    b.append('<text x="28" y="325" class="f-meta">Each active day grows one tree, scaled by daily commit intensity</text>')
+    legend_items = [
+        ("Dormant", "seed", 600),
+        ("Sprout", "l1-l", 676),
+        ("Conifer", "l2-l", 746),
+        ("Canopy", "l3-m", 818),
+        ("Ancient", "l4-h", 892),
+    ]
+    for lbl, cls_name, lx in legend_items:
+        b.append(f'<rect x="{lx}" y="316" width="10" height="10" rx="2.5" class="{cls_name}"/>')
+        b.append(f'<text x="{lx + 15}" y="325" class="f-leg">{lbl}</text>')
 
     return svg_wrap(
         w,
@@ -1240,7 +1336,7 @@ def build_fire_contributions(mode, contrib_data):
         css,
         defs,
         "".join(b),
-        f"Animated 3D Isometric 53x7 Molten Wave Terrain for N-AVTEJ ({total_str} contributions in the last year)",
+        f"Contribution forest for N-AVTEJ: {total_str} contributions growing {active_days} trees across 53 weeks",
     )
 
 

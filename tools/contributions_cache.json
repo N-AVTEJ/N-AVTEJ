@@ -1,9 +1,9 @@
 {
   "username": "N-AVTEJ",
-  "fetched_at": "2026-12-26",
-  "total_contributions": "1,932",
+  "fetched_at": "2026-12-27",
+  "total_contributions": "1,933",
   "active_days": 149,
-  "today_level": 1,
+  "today_level": 0,
   "monthly_sums": [
     {
       "ym": "2026-01",
@@ -68,7 +68,7 @@
   ],
   "peak_streak": 32,
   "streak": {
-    "total_all_time": "1,956",
+    "total_all_time": "1,960",
     "total_range": "Nov 21, 2024 - Present",
     "current_streak": "12",
     "current_range": "Dec 15 - Dec 26",
@@ -76,18 +76,6 @@
     "longest_range": "Nov 12 - Dec 13"
   },
   "weeks": [
-    {
-      "start": "2025-12-21",
-      "levels": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ]
-    },
     {
       "start": "2025-12-28",
       "levels": [
@@ -710,6 +698,18 @@
         1,
         1,
         1
+      ]
+    },
+    {
+      "start": "2026-12-27",
+      "levels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
       ]
     }
   ]
