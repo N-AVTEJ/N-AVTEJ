@@ -231,9 +231,9 @@ I am a Computer Science undergraduate at Aurora University in Hyderabad (B.Tech 
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-light.svg" />
-    <img width="100%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/fire-contributions-dark.svg" alt="Cinematic 3D volcanic Contribution Flame landscape mapping 365 days of verified GitHub activity across five fire intensity levels with active streak telemetry" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/contributions-3d-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/contributions-3d-light.svg" />
+    <img width="100%" src="https://raw.githubusercontent.com/N-AVTEJ/N-AVTEJ/output/contributions-3d-dark.svg" alt="365-day 3D architectural GitHub contribution sculpture mapping daily commits across 53 weeks and five extruded intensity tiers for N-AVTEJ" />
   </picture>
 </div>
 

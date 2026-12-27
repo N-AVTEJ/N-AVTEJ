@@ -1144,610 +1144,359 @@ def build_fire_streak(mode, contrib_data, simulate_state="auto"):
 
 
 # ---------------------------------------------------------------------------
-# 7. CINEMATIC 3D VOLCANIC CONTRIBUTION FLAME (1000 x 390)
+# 7. 3D ARCHITECTURAL CONTRIBUTION SCULPTURE (1020 x 340, 3:1)
 # ---------------------------------------------------------------------------
-def build_fire_contributions(mode, contrib_data):
-    w, h = 1000, 390
+def build_architectural_contributions(mode, contrib_data):
+    w, h = 1020, 340
     weeks = contrib_data["weeks"]
     num_weeks = len(weeks)
-    total_str = contrib_data.get("total_contributions", "1,934")
+    total_str = contrib_data.get("total_contributions", "1,935")
     active_days = contrib_data.get("active_days", 150)
-    max_daily = contrib_data.get("max_daily_count", 0)
-    today_count = contrib_data.get("today_count", 0)
     st = contrib_data.get("streak") or {}
     cur_num = int(re.sub(r"\D", "", str(st.get("current_streak", "0"))) or 0)
-    start_label = (
-        contrib_data.get("streak_start_label")
-        or st.get("current_start_label")
-        or str(st.get("current_range", "")).split(" - ")[0]
-        or "Inactive"
-    )
-    if cur_num <= 0:
-        start_label = "No active run"
+    longest_num = int(re.sub(r"\D", "", str(st.get("longest_streak", contrib_data.get("peak_streak", 0)))) or 0)
 
-    # Keep the volcanic viewport deep obsidian (#090706) in both GitHub themes so
-    # volumetric firelight, smoke, lava cracks, and yellow-white cores retain photographic contrast.
-    outer_border = "#281D18" if mode == "dark" else "#3C2B23"
-    stage_border = "#2E2019" if mode == "dark" else "#443026"
-
-    css = f"""
-    :root {{
-      --v-bg: #090706;
-      --v-terrain: #17110E;
-      --v-terrain-hi: #221813;
-      --v-core: #FFF6D6;
-      --v-amber: #FFB000;
-      --v-orange: #FF6500;
-      --v-red: #C62812;
-      --v-ink: #F6EFEA;
-      --v-ink-2: #C8B8AF;
-      --v-muted: #847167;
-      --v-border: {outer_border};
-      --v-stage-b: {stage_border};
-      --font-sans: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
-    }}
-    .vc-card {{ fill: var(--v-bg); stroke: var(--v-border); stroke-width: 1; }}
-    .vc-rule {{ stroke: #221915; stroke-width: 1; }}
-    .vc-stage-b {{ fill: none; stroke: var(--v-stage-b); stroke-width: 1; }}
-    .vc-title {{ font-family: var(--font-sans); font-size: 15px; font-weight: 600; fill: var(--v-ink); }}
-    .vc-kicker {{ font-family: var(--font-sans); font-size: 9px; font-weight: 600; fill: var(--v-amber); letter-spacing: 1.4px; }}
-    .vc-stat {{ font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; fill: var(--v-ink-2); font-variant-numeric: tabular-nums; }}
-    .vc-stat-b {{ fill: var(--v-ink); font-weight: 600; }}
-    .vc-axis {{ font-family: var(--font-sans); font-size: 8.5px; font-weight: 600; fill: #7E6B61; letter-spacing: 0.7px; }}
-    .vc-month {{ font-family: var(--font-sans); font-size: 9.5px; font-weight: 600; fill: #9D887D; letter-spacing: 0.9px; }}
-    .vc-foot {{ font-family: var(--font-sans); font-size: 10px; font-weight: 400; fill: var(--v-muted); }}
-    .vc-leg {{ font-family: var(--font-sans); font-size: 9.5px; font-weight: 500; fill: #B5A399; letter-spacing: 0.3px; }}
-    .vc-glass {{ fill: rgba(15, 11, 9, 0.84); stroke: rgba(255, 176, 0, 0.32); stroke-width: 1; }}
-    .vc-glass-rim {{ stroke: rgba(255, 224, 150, 0.22); stroke-width: 1; }}
-    .vc-lbl {{ font-family: var(--font-sans); font-size: 8.2px; font-weight: 600; fill: #968176; letter-spacing: 1.1px; }}
-    .vc-val {{ font-family: var(--font-sans); font-size: 15.5px; font-weight: 700; fill: var(--v-ink); font-variant-numeric: tabular-nums; }}
-    .vc-val-hi {{ fill: var(--v-amber); }}
-    .vc-val-sm {{ font-family: var(--font-sans); font-size: 12px; font-weight: 600; fill: var(--v-ink); font-variant-numeric: tabular-nums; }}
-    .vc-sub {{ font-family: var(--font-sans); font-size: 9.2px; font-weight: 500; fill: #A89489; }}
-    .vc-sep {{ stroke: rgba(255, 176, 0, 0.14); stroke-width: 1; }}
-    .vc-crack-glow {{ fill: none; stroke: #C62812; stroke-width: 2.8; stroke-linecap: round; opacity: 0.42; }}
-    .vc-crack-hot {{ fill: none; stroke: #FF941A; stroke-width: 0.85; stroke-linecap: round; opacity: 0.82; animation: crackPulse 3.6s ease-in-out infinite; }}
-    .vc-streak-line {{ fill: none; stroke: rgba(255, 176, 0, 0.58); stroke-width: 1.4; stroke-linecap: round; animation: crackPulse 2.8s ease-in-out infinite; }}
-    @keyframes flickerA {{
-      0%, 100% {{ transform: rotate(-2.4deg) scaleY(0.95) skewX(1.2deg); }}
-      35%      {{ transform: rotate(2.1deg) scaleY(1.07) skewX(-1.4deg); }}
-      70%      {{ transform: rotate(-1.1deg) scaleY(1.02) skewX(0.6deg); }}
-    }}
-    @keyframes flickerB {{
-      0%, 100% {{ transform: rotate(2.2deg) scaleY(1.05) skewX(-1.2deg); }}
-      40%      {{ transform: rotate(-2.6deg) scaleY(0.94) skewX(1.5deg); }}
-      75%      {{ transform: rotate(1.0deg) scaleY(1.06) skewX(-0.7deg); }}
-    }}
-    @keyframes flickerC {{
-      0%, 100% {{ transform: rotate(-1.6deg) scaleY(0.97) skewX(-0.9deg); }}
-      50%      {{ transform: rotate(2.5deg) scaleY(1.08) skewX(1.3deg); }}
-    }}
-    @keyframes smokeDrift {{
-      0%   {{ transform: translate(0px, 0px) scaleX(0.92); opacity: 0.14; }}
-      50%  {{ transform: translate(4px, -16px) scaleX(1.16); opacity: 0.24; }}
-      100% {{ transform: translate(9px, -34px) scaleX(1.34); opacity: 0.0; }}
-    }}
-    @keyframes emberFloatA {{
-      0%   {{ transform: translate(0px, 0px) scale(1); opacity: 0; }}
-      20%  {{ opacity: 0.92; }}
-      80%  {{ opacity: 0.52; }}
-      100% {{ transform: translate(7px, -42px) scale(0.35); opacity: 0; }}
-    }}
-    @keyframes emberFloatB {{
-      0%   {{ transform: translate(0px, 0px) scale(1); opacity: 0; }}
-      22%  {{ opacity: 0.88; }}
-      82%  {{ opacity: 0.45; }}
-      100% {{ transform: translate(-6px, -38px) scale(0.35); opacity: 0; }}
-    }}
-    @keyframes emberPulse {{
-      0%, 100% {{ opacity: 0.62; }}
-      50%      {{ opacity: 1; }}
-    }}
-    @keyframes crackPulse {{
-      0%, 100% {{ opacity: 0.58; }}
-      50%      {{ opacity: 0.96; }}
-    }}
-    @keyframes lightBreath {{
-      0%, 100% {{ opacity: 0.72; }}
-      50%      {{ opacity: 0.96; }}
-    }}
-    .fl0 {{ transform-origin: 0px 0px; animation: flickerA 1.18s ease-in-out -0.15s infinite; }}
-    .fl1 {{ transform-origin: 0px 0px; animation: flickerB 1.34s ease-in-out -0.48s infinite; }}
-    .fl2 {{ transform-origin: 0px 0px; animation: flickerC 1.08s ease-in-out -0.72s infinite; }}
-    .fl3 {{ transform-origin: 0px 0px; animation: flickerA 1.46s ease-in-out -0.94s infinite; }}
-    .fl4 {{ transform-origin: 0px 0px; animation: flickerB 1.24s ease-in-out -0.31s infinite; }}
-    .sm0 {{ transform-origin: 0px 0px; animation: smokeDrift 4.4s ease-out -0.4s infinite; }}
-    .sm1 {{ transform-origin: 0px 0px; animation: smokeDrift 5.2s ease-out -2.1s infinite; }}
-    .sm2 {{ transform-origin: 0px 0px; animation: smokeDrift 4.8s ease-out -3.3s infinite; }}
-    .ea0 {{ animation: emberFloatA 2.7s ease-out -0.2s infinite; }}
-    .ea1 {{ animation: emberFloatB 3.2s ease-out -1.1s infinite; }}
-    .ea2 {{ animation: emberFloatA 3.6s ease-out -2.0s infinite; }}
-    .ea3 {{ animation: emberFloatB 2.9s ease-out -1.6s infinite; }}
-    .ep0 {{ animation: emberPulse 2.4s ease-in-out -0.2s infinite; }}
-    .ep1 {{ animation: emberPulse 3.1s ease-in-out -1.3s infinite; }}
-    .lb0 {{ animation: lightBreath 2.6s ease-in-out -0.3s infinite; }}
-    .lb1 {{ animation: lightBreath 3.3s ease-in-out -1.4s infinite; }}
-    """
-
-    defs = f"""
-    <linearGradient id="vc-sky-{mode}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#070504"/>
-      <stop offset="56%" stop-color="#0E0907"/>
-      <stop offset="100%" stop-color="#150C09"/>
-    </linearGradient>
-    <radialGradient id="vc-atmos-{mode}" cx="0.76" cy="0.62" r="0.48">
-      <stop offset="0%" stop-color="#FF6500" stop-opacity="0.22"/>
-      <stop offset="48%" stop-color="#C62812" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#090706" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="vc-atmos2-{mode}" cx="0.46" cy="0.72" r="0.34">
-      <stop offset="0%" stop-color="#C62812" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#090706" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="vc-pool-hi-{mode}" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0%" stop-color="#FFB000" stop-opacity="0.62"/>
-      <stop offset="38%" stop-color="#FF6500" stop-opacity="0.34"/>
-      <stop offset="72%" stop-color="#C62812" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#090706" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="vc-pool-md-{mode}" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0%" stop-color="#FF6500" stop-opacity="0.46"/>
-      <stop offset="52%" stop-color="#C62812" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#090706" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="vc-ember-gl-{mode}" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0%" stop-color="#FFB000" stop-opacity="0.88"/>
-      <stop offset="45%" stop-color="#FF6500" stop-opacity="0.36"/>
-      <stop offset="100%" stop-color="#C62812" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="vc-fl-red-{mode}" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#8B1508" stop-opacity="0.96"/>
-      <stop offset="45%" stop-color="#C62812" stop-opacity="0.94"/>
-      <stop offset="85%" stop-color="#E64112" stop-opacity="0.78"/>
-      <stop offset="100%" stop-color="#FF6500" stop-opacity="0.22"/>
-    </linearGradient>
-    <linearGradient id="vc-fl-org-{mode}" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#E04308" stop-opacity="0.98"/>
-      <stop offset="52%" stop-color="#FF6500" stop-opacity="0.96"/>
-      <stop offset="92%" stop-color="#FF9A1A" stop-opacity="0.82"/>
-      <stop offset="100%" stop-color="#FFB000" stop-opacity="0.26"/>
-    </linearGradient>
-    <linearGradient id="vc-fl-amb-{mode}" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#FF8C00" stop-opacity="0.98"/>
-      <stop offset="55%" stop-color="#FFB000" stop-opacity="0.96"/>
-      <stop offset="100%" stop-color="#FFE48A" stop-opacity="0.62"/>
-    </linearGradient>
-    <linearGradient id="vc-fl-core-{mode}" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#FFD66B" stop-opacity="0.98"/>
-      <stop offset="45%" stop-color="#FFF6D6" stop-opacity="0.98"/>
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.78"/>
-    </linearGradient>
-    <linearGradient id="vc-smoke-{mode}" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#523E35" stop-opacity="0.34"/>
-      <stop offset="55%" stop-color="#2E2522" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#17110E" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="vc-cliff-{mode}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#19120F"/>
-      <stop offset="100%" stop-color="#0A0706"/>
-    </linearGradient>
-    <filter id="vc-blur-sm-{mode}" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="2.6"/>
-    </filter>
-    <filter id="vc-blur-glow-{mode}" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="4.5"/>
-    </filter>
-    <filter id="vc-rock-tex-{mode}" x="0%" y="0%" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.065 0.14" numOctaves="3" seed="17" result="noise"/>
-      <feColorMatrix type="matrix" values="0.22 0 0 0 0.06  0 0.14 0 0 0.03  0 0 0.10 0 0.02  0 0 0 0.18 0"/>
-    </filter>
-    <clipPath id="vc-clip-{mode}">
-      <rect x="20" y="52" width="960" height="270" rx="8"/>
-    </clipPath>
-    """
-
-    # Deterministic per-cell hash PRNG -> [0.0, 1.0)
-    def prng(seed_int):
-        x = (seed_int * 1103515245 + 12345) & 0x7FFFFFFF
-        x ^= (x >> 13)
-        x = (x * 1597334677) & 0x7FFFFFFF
-        return (x & 0xFFFF) / 65535.0
-
-    # Extract level & count grids (num_weeks x 7)
+    # Extract exact dates, counts, and levels (preserving verified daily data; empty string = future slot)
     lvl_grid = [[0] * 7 for _ in range(num_weeks)]
     cnt_grid = [[0] * 7 for _ in range(num_weeks)]
     date_grid = [[""] * 7 for _ in range(num_weeks)]
+    valid_grid = [[False] * 7 for _ in range(num_weeks)]
+    first_date = ""
+    last_date = ""
     for wi, wk in enumerate(weeks):
-        dates_arr = wk.get("dates") or [""] * 7
+        dates_arr = wk.get("dates")
         counts_arr = wk.get("counts") or [0] * 7
         levels_arr = wk.get("levels") or [0] * 7
         for di in range(7):
             lv = max(0, min(4, int(levels_arr[di])))
             lvl_grid[wi][di] = lv
             cnt_grid[wi][di] = int(counts_arr[di]) if di < len(counts_arr) else 0
-            if di < len(dates_arr) and dates_arr[di]:
-                date_grid[wi][di] = dates_arr[di]
+            if dates_arr is not None:
+                d_iso = dates_arr[di] if di < len(dates_arr) else ""
             else:
-                base_dt = datetime.date.fromisoformat(wk["start"]) + datetime.timedelta(days=di)
-                date_grid[wi][di] = base_dt.isoformat()
+                d_iso = (datetime.date.fromisoformat(wk["start"]) + datetime.timedelta(days=di)).isoformat()
+            if d_iso:
+                valid_grid[wi][di] = True
+                date_grid[wi][di] = d_iso
+                if not first_date or d_iso < first_date:
+                    first_date = d_iso
+                if not last_date or d_iso > last_date:
+                    last_date = d_iso
 
-    # 3D perspective volcanic plateau projection: (u in [0..num_weeks], v in [0..7])
-    def terrain_elev(u, v):
-        # Uneven dark volcanic basalt undulation
-        und = (
-            3.4 * math.sin(u * 0.21 + v * 0.62)
-            + 2.1 * math.cos(u * 0.43 - v * 0.88)
-            + 1.3 * math.sin(u * 0.81 + v * 1.35)
-        )
-        # Subtle volcanic magma swell under active clusters
-        wi = max(0, min(num_weeks - 1, int(u)))
-        di = max(0, min(6, int(v)))
-        heat_lift = lvl_grid[wi][di] * 0.75
-        return und + heat_lift
+    def fmt_date_human(iso_s):
+        if not iso_s:
+            return ""
+        dt = datetime.date.fromisoformat(iso_s)
+        return dt.strftime("%b %d, %Y").replace(" 0", " ")
 
-    def project_pt(u, v, apply_elev=True):
-        t = v / 7.0
-        # Perspective easing: front rows expand naturally toward viewer
-        p = t * (0.84 + 0.16 * t)
-        x_left = 114.0 - 48.0 * p
-        x_right = 918.0 + 36.0 * p
+    period_label = f"{fmt_date_human(first_date)} to {fmt_date_human(last_date)}  /  {num_weeks} weeks"
+
+    # Outer architectural card tokens adapt cleanly to GitHub Dark & Light themes,
+    # while the recessed CNC dark-graphite plinth preserves authentic dark-surface materials in both.
+    if mode == "dark":
+        card_bg = "#0C0D10"
+        card_border = "#232730"
+        rule_c = "#1D2129"
+        ink = "#F2F4F8"
+        ink_sub = "#98A1AF"
+        muted = "#7A8392"
+        stat_bg = "#13161C"
+        stat_border = "#242934"
+        stat_sep = "#232833"
+        accent_val = "#F59E0B"
+        plinth_rim = "#2A303B"
+    else:
+        card_bg = "#F6F7F9"
+        card_border = "#D5DBE3"
+        rule_c = "#E1E5EC"
+        ink = "#12151B"
+        ink_sub = "#4D5664"
+        muted = "#5F6877"
+        stat_bg = "#ECEFF4"
+        stat_border = "#D4DAE3"
+        stat_sep = "#D0D7E0"
+        accent_val = "#C46308"
+        plinth_rim = "#BFC7D4"
+
+    css = f"""
+    :root {{
+      --a-bg: {card_bg};
+      --a-border: {card_border};
+      --a-rule: {rule_c};
+      --a-ink: {ink};
+      --a-sub: {ink_sub};
+      --a-muted: {muted};
+      --a-stat-bg: {stat_bg};
+      --a-stat-b: {stat_border};
+      --a-stat-sep: {stat_sep};
+      --a-accent: {accent_val};
+      --font-sans: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    }}
+    .ac-card {{ fill: var(--a-bg); stroke: var(--a-border); stroke-width: 1; }}
+    .ac-rule {{ stroke: var(--a-rule); stroke-width: 1; }}
+    .ac-title {{ font-family: var(--font-sans); font-size: 15.5px; font-weight: 600; fill: var(--a-ink); }}
+    .ac-sub {{ font-family: var(--font-sans); font-size: 11px; font-weight: 400; fill: var(--a-sub); font-variant-numeric: tabular-nums; }}
+    .ac-stat-box {{ fill: var(--a-stat-bg); stroke: var(--a-stat-b); stroke-width: 1; }}
+    .ac-stat-sep {{ stroke: var(--a-stat-sep); stroke-width: 1; }}
+    .ac-s-lbl {{ font-family: var(--font-sans); font-size: 9px; font-weight: 600; fill: var(--a-muted); letter-spacing: 0.75px; }}
+    .ac-s-val {{ font-family: var(--font-sans); font-size: 14px; font-weight: 700; fill: var(--a-ink); font-variant-numeric: tabular-nums; }}
+    .ac-s-hi {{ fill: var(--a-accent); }}
+    .ac-axis {{ font-family: var(--font-sans); font-size: 10px; font-weight: 500; fill: #848E9C; letter-spacing: 0.4px; }}
+    .ac-month {{ font-family: var(--font-sans); font-size: 10.8px; font-weight: 600; fill: #B5BDC9; letter-spacing: 0.35px; }}
+    .ac-foot {{ font-family: var(--font-sans); font-size: 10.5px; font-weight: 400; fill: var(--a-muted); }}
+    .ac-leg {{ font-family: var(--font-sans); font-size: 10.5px; font-weight: 500; fill: var(--a-sub); }}
+    .ac-tray-rim {{ fill: none; stroke: {plinth_rim}; stroke-width: 1.1; }}
+    """
+
+    defs = f"""
+    <linearGradient id="ac-tray-{mode}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14171D"/>
+      <stop offset="50%" stop-color="#101217"/>
+      <stop offset="100%" stop-color="#0B0C10"/>
+    </linearGradient>
+    <radialGradient id="ac-key-{mode}" cx="0.22" cy="0.12" r="0.72">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="55%" stop-color="#C8D2E2" stop-opacity="0.015"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ac-bevel-{mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222731"/>
+      <stop offset="45%" stop-color="#15181F"/>
+      <stop offset="100%" stop-color="#0B0D11"/>
+    </linearGradient>
+    <linearGradient id="ac-l1-top-{mode}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#333944"/>
+      <stop offset="100%" stop-color="#232730"/>
+    </linearGradient>
+    <linearGradient id="ac-l1-front-{mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22262F"/>
+      <stop offset="100%" stop-color="#14171D"/>
+    </linearGradient>
+    <linearGradient id="ac-l2-top-{mode}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#CF8320"/>
+      <stop offset="100%" stop-color="#A6600E"/>
+    </linearGradient>
+    <linearGradient id="ac-l2-front-{mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#96540B"/>
+      <stop offset="100%" stop-color="#572F05"/>
+    </linearGradient>
+    <linearGradient id="ac-l3-top-{mode}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F08620"/>
+      <stop offset="100%" stop-color="#C9600A"/>
+    </linearGradient>
+    <linearGradient id="ac-l3-front-{mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B85508"/>
+      <stop offset="100%" stop-color="#6B2F04"/>
+    </linearGradient>
+    <linearGradient id="ac-l4-top-{mode}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFC74A"/>
+      <stop offset="55%" stop-color="#F8A118"/>
+      <stop offset="100%" stop-color="#DF7C0B"/>
+    </linearGradient>
+    <linearGradient id="ac-l4-front-{mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DC7A0C"/>
+      <stop offset="100%" stop-color="#803E04"/>
+    </linearGradient>
+    <clipPath id="ac-clip-{mode}">
+      <rect x="18" y="60" width="984" height="242" rx="8"/>
+    </clipPath>
+    """
+
+    # Consistent architectural 3/4 perspective projection (53 columns x 7 rows)
+    # Camera positioned slightly right-front elevated so every tile reveals top cap, front wall, and shaded right wall.
+    def project(u, v):
+        nv = v / 7.0
+        x_left = 92.0 - 40.0 * nv
+        x_right = 990.0 - 22.0 * nv
         px = x_left + (u / max(1, num_weeks)) * (x_right - x_left)
-        py = 148.0 + 144.0 * p
-        if apply_elev:
-            py -= terrain_elev(u, v)
+        py = 104.0 + 162.0 * nv
         return px, py
 
-    def organic_flame_path(height, width, lean, seed):
-        """Build a uniquely sculpted irregular multi-point cubic Bezier flame silhouette."""
-        r1 = prng(seed + 11) - 0.5
-        r2 = prng(seed + 29) - 0.5
-        r3 = prng(seed + 47) - 0.5
-        r4 = prng(seed + 71) - 0.5
-        r5 = prng(seed + 97) - 0.5
-
-        tip_x = lean * height * 0.34 + r1 * width * 0.42
-        tip_y = -height
-        wl = width * (0.92 + r2 * 0.28)
-        wr = width * (0.92 - r2 * 0.28)
-        waist_l = -wl * (0.58 + r3 * 0.22) + lean * height * 0.08
-        waist_r = wr * (0.58 + r4 * 0.22) + lean * height * 0.10
-        mid_ly = -height * (0.44 + r3 * 0.08)
-        mid_ry = -height * (0.48 + r4 * 0.08)
-        up_lx = tip_x - wl * (0.28 + r5 * 0.16)
-        up_rx = tip_x + wr * (0.26 - r5 * 0.14)
-        up_ly = -height * (0.76 + r4 * 0.07)
-        up_ry = -height * (0.74 + r3 * 0.07)
-
-        return (
-            f"M0 1.4 "
-            f"C{-wl*0.72:.1f} 1.0 {-wl*1.08:.1f} {-height*0.20:.1f} {waist_l:.1f} {mid_ly:.1f} "
-            f"C{waist_l - wl*0.18:.1f} {-height*0.64:.1f} {up_lx:.1f} {up_ly:.1f} {tip_x:.1f} {tip_y:.1f} "
-            f"C{up_rx:.1f} {up_ry:.1f} {waist_r + wr*0.22:.1f} {-height*0.60:.1f} {waist_r:.1f} {mid_ry:.1f} "
-            f"C{wr*1.06:.1f} {-height*0.22:.1f} {wr*0.74:.1f} 1.0 0 1.4 Z"
-        )
-
-    def render_volcanic_flame(lvl, cnt, wi, di, depth_s, fl_cls):
-        seed = wi * 131 + di * 419 + cnt * 23 + lvl * 71
-        lean = (prng(seed + 3) - 0.42) * 0.56
-        parts = []
-
-        if lvl == 1:
-            # Level 1 (1-3 commits): Small glowing volcanic embers (no tall flame)
-            ep_cls = f"ep{(wi + di) % 2}"
-            r_glow = 4.8 + min(2.2, cnt * 0.65)
-            parts.append(
-                f'<ellipse cx="0" cy="-0.4" rx="{r_glow:.1f}" ry="{r_glow*0.52:.1f}" '
-                f'fill="url(#vc-ember-gl-{mode})" class="{ep_cls}"/>'
-            )
-            num_coals = 2 + (cnt % 3)
-            for ci in range(num_coals):
-                cx = (prng(seed + ci * 19) - 0.5) * 6.8
-                cy = (prng(seed + ci * 31) - 0.5) * 2.6 - 0.5
-                rx = 1.1 + prng(seed + ci * 43) * 1.4
-                ry = 0.65 + prng(seed + ci * 59) * 0.75
-                col = "#FFB000" if ci == 0 else ("#FF6500" if ci == 1 else "#C62812")
-                parts.append(f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{col}"/>')
-            return "".join(parts)
-
-        # Continuous height/width scaling from exact daily count inside level band
-        if lvl == 2:
-            t_band = min(1.0, max(0.0, (cnt - 4) / 8.0))
-            base_h = (16.0 + t_band * 10.5 + (prng(seed + 5) - 0.5) * 3.5) * depth_s
-            base_w = (5.2 + t_band * 2.2 + (prng(seed + 7) - 0.5) * 1.1) * depth_s
-        elif lvl == 3:
-            t_band = min(1.0, max(0.0, (cnt - 13) / 16.0))
-            base_h = (28.0 + t_band * 15.0 + (prng(seed + 5) - 0.5) * 4.5) * depth_s
-            base_w = (7.6 + t_band * 2.6 + (prng(seed + 7) - 0.5) * 1.3) * depth_s
-        else:
-            t_band = min(1.0, max(0.0, (cnt - 30) / 40.0))
-            base_h = (45.0 + t_band * 22.0 + (prng(seed + 5) - 0.5) * 5.0) * depth_s
-            base_w = (10.4 + t_band * 3.4 + (prng(seed + 7) - 0.5) * 1.6) * depth_s
-
-        # Thin rising smoke behind intense flames (L3 & L4)
-        if lvl >= 3:
-            sm_cls = f"sm{(wi + di) % 3}"
-            sm_h = base_h * (0.72 if lvl == 3 else 0.92)
-            sm_x = lean * base_h * 0.25
-            parts.append(
-                f'<path d="M{sm_x-2.0:.1f} {-base_h*0.72:.1f} '
-                f'C{sm_x-6.5:.1f} {-base_h*0.95:.1f} {sm_x+5.5:.1f} {-base_h*1.18:.1f} {sm_x+2.0:.1f} {-base_h-sm_h*0.55:.1f} '
-                f'C{sm_x+7.5:.1f} {-base_h*1.12:.1f} {sm_x+2.5:.1f} {-base_h*0.86:.1f} {sm_x+2.4:.1f} {-base_h*0.70:.1f} Z" '
-                f'fill="url(#vc-smoke-{mode})" filter="url(#vc-blur-sm-{mode})" class="{sm_cls}"/>'
-            )
-
-        # Animated organic flame group
-        fl_inner = [f'<g class="{fl_cls}">']
-
-        # Secondary irregular side flame tongue for L3/L4 so silhouette is never a simple teardrop
-        if lvl >= 3:
-            side_dir = -1.0 if prng(seed + 101) < 0.5 else 1.0
-            st_h = base_h * (0.58 + prng(seed + 107) * 0.22)
-            st_w = base_w * 0.54
-            st_ox = side_dir * base_w * 0.44
-            fl_inner.append(
-                f'<g transform="translate({st_ox:.1f},0)">'
-                f'<path d="{organic_flame_path(st_h, st_w, lean + side_dir * 0.28, seed + 211)}" '
-                f'fill="url(#vc-fl-red-{mode})" opacity="0.84"/>'
-                f"</g>"
-            )
-
-        # Layer 0: Soft photographic outer firelight aura on L3/L4
-        if lvl >= 3:
-            aura_r = base_w * (1.25 if lvl == 3 else 1.55)
-            fl_inner.append(
-                f'<ellipse cx="{lean*base_h*0.12:.1f}" cy="{-base_h*0.42:.1f}" rx="{aura_r:.1f}" ry="{base_h*0.48:.1f}" '
-                f'fill="url(#vc-pool-md-{mode})" opacity="0.52"/>'
-            )
-
-        # Layer 1: Deep red outer flame envelope (#C62812)
-        fl_inner.append(
-            f'<path d="{organic_flame_path(base_h, base_w, lean, seed + 17)}" fill="url(#vc-fl-red-{mode})"/>'
-        )
-        # Layer 2: Primary bright orange body (#FF6500)
-        fl_inner.append(
-            f'<path d="{organic_flame_path(base_h * 0.80, base_w * 0.72, lean * 0.88, seed + 53)}" fill="url(#vc-fl-org-{mode})"/>'
-        )
-        # Layer 3: Luminous amber inner flame (#FFB000)
-        fl_inner.append(
-            f'<path d="{organic_flame_path(base_h * 0.58, base_w * 0.48, lean * 0.72, seed + 89)}" fill="url(#vc-fl-amb-{mode})"/>'
-        )
-        # Layer 4: Incandescent warm yellow-white core (#FFF6D6)
-        if lvl >= 3:
-            core_h = base_h * (0.36 if lvl == 3 else 0.43)
-            core_w = base_w * (0.28 if lvl == 3 else 0.32)
-            core_d = organic_flame_path(core_h, core_w, lean * 0.5, seed + 127)
-            if lvl == 4:
-                core_d2 = organic_flame_path(core_h * 1.12, core_w * 0.92, lean * 0.65 + 0.08, seed + 173)
-                core_d3 = organic_flame_path(core_h * 0.94, core_w * 1.06, lean * 0.40 - 0.08, seed + 199)
-                fl_inner.append(
-                    f'<path d="{core_d}" fill="url(#vc-fl-core-{mode})">'
-                    f'<animate attributeName="d" dur="0.88s" repeatCount="indefinite" values="{core_d};{core_d2};{core_d3};{core_d}"/>'
-                    f"</path>"
-                )
+    def rounded_quad(pts, frac=0.20):
+        """Convert 4 quad vertices into a smooth slightly-rounded rectangular SVG path."""
+        segs = []
+        for idx in range(4):
+            p_prev = pts[(idx - 1) % 4]
+            p_curr = pts[idx]
+            p_next = pts[(idx + 1) % 4]
+            ax = p_curr[0] + (p_prev[0] - p_curr[0]) * frac
+            ay = p_curr[1] + (p_prev[1] - p_curr[1]) * frac
+            bx = p_curr[0] + (p_next[0] - p_curr[0]) * frac
+            by = p_curr[1] + (p_next[1] - p_curr[1]) * frac
+            if idx == 0:
+                segs.append(f"M{ax:.1f} {ay:.1f}")
             else:
-                fl_inner.append(f'<path d="{core_d}" fill="url(#vc-fl-core-{mode})"/>')
-        else:
-            # Subtle bright tip on L2
-            fl_inner.append(
-                f'<path d="{organic_flame_path(base_h * 0.30, base_w * 0.24, lean * 0.55, seed + 131)}" '
-                f'fill="url(#vc-fl-core-{mode})" opacity="0.82"/>'
-            )
+                segs.append(f"L{ax:.1f} {ay:.1f}")
+            segs.append(f"Q{p_curr[0]:.1f} {p_curr[1]:.1f} {bx:.1f} {by:.1f}")
+        segs.append("Z")
+        return "".join(segs)
 
-        # Detached flickering fire wisp above L4 peaks
-        if lvl == 4:
-            wx = lean * base_h * 0.38 + (prng(seed + 241) - 0.5) * 4.5
-            wy = -base_h * 1.05
-            fl_inner.append(
-                f'<ellipse cx="{wx:.1f}" cy="{wy:.1f}" rx="1.7" ry="3.2" fill="#FF8C1A" opacity="0.72" '
-                f'transform="rotate({lean*28:.1f},{wx:.1f},{wy:.1f})"/>'
-            )
+    def tile_height(lv, cnt):
+        if lv <= 0:
+            return 0.0
+        if lv == 1:
+            return 4.6 + min(3, max(1, cnt)) * 0.75
+        if lv == 2:
+            t = min(1.0, max(0.0, (cnt - 4) / 8.0))
+            return 10.5 + t * 5.0
+        if lv == 3:
+            t = min(1.0, max(0.0, (cnt - 13) / 16.0))
+            return 18.5 + t * 7.5
+        t = min(1.0, max(0.0, (cnt - 30) / 45.0))
+        return 29.0 + t * 11.5
 
-        fl_inner.append("</g>")
-        parts.append("".join(fl_inner))
+    mat_specs = {
+        1: (f"url(#ac-l1-top-{mode})", f"url(#ac-l1-front-{mode})", "#12151B", "#404754"),
+        2: (f"url(#ac-l2-top-{mode})", f"url(#ac-l2-front-{mode})", "#4D2904", "#E29D42"),
+        3: (f"url(#ac-l3-top-{mode})", f"url(#ac-l3-front-{mode})", "#5C2703", "#F7A854"),
+        4: (f"url(#ac-l4-top-{mode})", f"url(#ac-l4-front-{mode})", "#703604", "#FFE394"),
+    }
 
-        # Controlled drifting ember sparks on L3/L4
-        if lvl >= 3:
-            sp_count = 1 if lvl == 3 else 2
-            for si in range(sp_count):
-                sx = (prng(seed + 307 + si * 29) - 0.5) * base_w * 1.3
-                sy = -base_h * (0.72 + si * 0.24)
-                sr = 0.95 if si == 0 else 1.25
-                ea_cls = f"ea{(wi + di + si) % 4}"
-                col = "#FFF6D6" if (lvl == 4 and si == 0) else "#FFB000"
-                parts.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="{sr:.2f}" fill="{col}" class="{ea_cls}"/>')
-
-        return "".join(parts)
-
-    # Identify active streak dates for subtle ember highlight along trailing cells
-    streak_end_iso = st.get("current_end_iso") or contrib_data.get("today_iso") or ""
-    streak_start_iso = contrib_data.get("streak_start_date") or st.get("current_start_iso") or ""
-
-    level_names = ["Unburned Ground", "Glowing Embers", "Natural Flame", "Bright Flame", "Intense Fire"]
+    level_names = ["Flat", "Charcoal", "Amber", "Orange", "Golden-Orange"]
     weekday_names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-    weekday_short = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
-    month_short = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    weekday_short = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    month_short = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
     b = [
-        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" class="vc-card"/>',
-        # Header Bar
-        '<text x="24" y="22" class="vc-kicker">VOLCANIC TELEMETRY / 365-DAY CONTRIBUTION LANDSCAPE</text>',
-        '<text x="24" y="40" class="vc-title">Contribution Flame</text>',
-        f'<text x="976" y="34" text-anchor="end" class="vc-stat">'
-        f'<tspan class="vc-stat-b">{esc(total_str)}</tspan> contributions  /  '
-        f'<tspan class="vc-stat-b">{active_days}</tspan> active days  /  '
-        f'Peak <tspan class="vc-stat-b">{max_daily}</tspan>/day</text>',
-        '<line x1="20" y1="47" x2="980" y2="47" class="vc-rule"/>',
-        # Clipped 3D Volcanic Stage
-        f'<g clip-path="url(#vc-clip-{mode})">',
-        f'<rect x="20" y="52" width="960" height="270" fill="url(#vc-sky-{mode})"/>',
-        f'<rect x="20" y="52" width="960" height="270" fill="url(#vc-atmos-{mode})"/>',
-        f'<rect x="20" y="52" width="960" height="270" fill="url(#vc-atmos2-{mode})"/>',
+        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="10" class="ac-card"/>',
+        # Minimal Statistics Header (above grid)
+        '<text x="22" y="25" class="ac-title">Contribution Architecture</text>',
+        f'<text x="22" y="42" class="ac-sub">{esc(period_label)}</text>',
+        # Right Smoked-Glass 4-Metric Header Bar
+        '<rect x="536" y="10" width="466" height="38" rx="7" class="ac-stat-box"/>',
+        '<text x="554" y="23" class="ac-s-lbl">TOTAL (365D)</text>',
+        f'<text x="554" y="39" class="ac-s-val">{esc(total_str)}</text>',
+        '<line x1="654" y1="17" x2="654" y2="41" class="ac-stat-sep"/>',
+        '<text x="670" y="23" class="ac-s-lbl">ACTIVE DAYS</text>',
+        f'<text x="670" y="39" class="ac-s-val">{active_days}</text>',
+        '<line x1="766" y1="17" x2="766" y2="41" class="ac-stat-sep"/>',
+        '<text x="782" y="23" class="ac-s-lbl">CURRENT STREAK</text>',
+        f'<text x="782" y="39" class="ac-s-val ac-s-hi">{cur_num} days</text>',
+        '<line x1="890" y1="17" x2="890" y2="41" class="ac-stat-sep"/>',
+        '<text x="906" y="23" class="ac-s-lbl">LONGEST</text>',
+        f'<text x="906" y="39" class="ac-s-val">{longest_num} days</text>',
+        '<line x1="18" y1="54" x2="1002" y2="54" class="ac-rule"/>',
+        # Main 3D Architectural Plinth Container (occupies majority of 3:1 canvas)
+        f'<g clip-path="url(#ac-clip-{mode})">',
+        f'<rect x="18" y="60" width="984" height="242" fill="url(#ac-tray-{mode})"/>',
+        f'<rect x="18" y="60" width="984" height="242" fill="url(#ac-key-{mode})"/>',
     ]
 
-    # Sculptural 3D Volcanic Plateau Base Slab + Front Bevel Cliff
-    top_edge = [project_pt(u, 0, True) for u in range(0, num_weeks + 1, 2)]
-    if top_edge[-1] != project_pt(num_weeks, 0, True):
-        top_edge.append(project_pt(num_weeks, 0, True))
-    bot_edge = [project_pt(u, 7, True) for u in range(num_weeks, -1, -2)]
-    if bot_edge[-1] != project_pt(0, 7, True):
-        bot_edge.append(project_pt(0, 7, True))
+    # Monolithic Recessed Deck Slab + Front Metallic Bevel
+    d00 = project(-0.4, -0.25)
+    d10 = project(num_weeks + 0.4, -0.25)
+    d11 = project(num_weeks + 0.4, 7.25)
+    d01 = project(-0.4, 7.25)
+    b.append(
+        f'<path d="{rounded_quad([d00, d10, d11, d01], 0.025)}" '
+        f'fill="#12151B" stroke="#242934" stroke-width="1"/>'
+    )
+    # Front slab thickness bevel (3D plinth elevation)
+    b.append(
+        f'<path d="M{d01[0]:.1f} {d01[1]:.1f}L{d11[0]:.1f} {d11[1]:.1f}'
+        f'L{d11[0]:.1f} {d11[1]+9.0:.1f}L{d01[0]:.1f} {d01[1]+9.0:.1f}Z" '
+        f'fill="url(#ac-bevel-{mode})" stroke="#1E232C" stroke-width="0.7"/>'
+    )
+    b.append(
+        f'<path d="M{d11[0]:.1f} {d11[1]:.1f}L{d10[0]:.1f} {d10[1]:.1f}'
+        f'L{d10[0]:.1f} {d10[1]+9.0:.1f}L{d11[0]:.1f} {d11[1]+9.0:.1f}Z" '
+        f'fill="#0B0D11" stroke="#1A1E26" stroke-width="0.6"/>'
+    )
 
-    slab_pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (top_edge + bot_edge))
-    b.append(f'<polygon points="{slab_pts}" fill="#120D0B" stroke="#261B16" stroke-width="0.9"/>')
-
-    # Front volcanic cliff drop (gives 3D floating basalt slab thickness)
-    front_top = [project_pt(u, 7, True) for u in range(0, num_weeks + 1, 2)]
-    if front_top[-1] != project_pt(num_weeks, 7, True):
-        front_top.append(project_pt(num_weeks, 7, True))
-    front_bot = [(x, y + 12.0) for x, y in reversed(front_top)]
-    cliff_pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (front_top + front_bot))
-    b.append(f'<polygon points="{cliff_pts}" fill="url(#vc-cliff-{mode})" stroke="#241914" stroke-width="0.7"/>')
-
-    # Subtle volcanic rock noise overlay over the terrain zone
-    b.append(f'<rect x="20" y="132" width="960" height="190" filter="url(#vc-rock-tex-{mode})" opacity="0.55"/>')
-
-    # 1) Render 371 uneven volcanic basalt calendar tiles with firelight ground reflections
-    tile_parts = []
+    # Pass 1: Recessed dark AO sockets + directional cast shadows on plinth bed
+    sockets = []
+    shadows = []
     for di in range(7):
         for wi in range(num_weeks):
+            p00 = project(wi + 0.11, di + 0.12)
+            p10 = project(wi + 0.89, di + 0.12)
+            p11 = project(wi + 0.89, di + 0.88)
+            p01 = project(wi + 0.11, di + 0.88)
+            if not valid_grid[wi][di]:
+                sockets.append(
+                    f'<path d="{rounded_quad([p00, p10, p11, p01], 0.22)}" fill="#0D0F13" opacity="0.55"/>'
+                )
+                continue
             lv = lvl_grid[wi][di]
             cnt = cnt_grid[wi][di]
-            d_iso = date_grid[wi][di]
-            # Neighbor heat bounce for realistic ground firelight reflection
-            n_heat = 0
-            for dw, dd in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                nw, nd = wi + dw, di + dd
-                if 0 <= nw < num_weeks and 0 <= nd < 7:
-                    if lvl_grid[nw][nd] > n_heat:
-                        n_heat = lvl_grid[nw][nd]
-            eff_heat = max(lv, n_heat * 0.55)
-
-            p00 = project_pt(wi + 0.08, di + 0.08, True)
-            p10 = project_pt(wi + 0.92, di + 0.08, True)
-            p11 = project_pt(wi + 0.92, di + 0.92, True)
-            p01 = project_pt(wi + 0.08, di + 0.92, True)
-
-            if lv >= 4:
-                t_fill = "#3A170B"
-                t_stroke = "#8C3312"
-            elif lv == 3:
-                t_fill = "#2D140B"
-                t_stroke = "#6B260F"
-            elif lv == 2:
-                t_fill = "#23120C"
-                t_stroke = "#472013"
-            elif lv == 1:
-                t_fill = "#1D120E"
-                t_stroke = "#3A1C12"
-            elif eff_heat >= 1.6:
-                t_fill = "#1E130E"
-                t_stroke = "#351D14"
+            if lv == 0:
+                d_iso = date_grid[wi][di]
+                tip = f"{d_iso} ({weekday_names[di]}) | 0 contributions | Level 0 (Flat)"
+                sockets.append(
+                    f'<path d="{rounded_quad([p00, p10, p11, p01], 0.22)}" '
+                    f'fill="#161920" stroke="#21252E" stroke-width="0.55">'
+                    f"<title>{esc(tip)}</title></path>"
+                )
             else:
-                # Subtle basalt tone variation
-                shade = prng(wi * 43 + di * 89)
-                t_fill = "#17110E" if shade > 0.45 else "#140F0C"
-                t_stroke = "#231A15"
+                # Grounded recessed AO socket under extruded prism
+                sockets.append(
+                    f'<path d="{rounded_quad([p00, p10, p11, p01], 0.22)}" fill="#08090C"/>'
+                )
+                eh = tile_height(lv, cnt)
+                sx = eh * 0.22
+                sy = eh * 0.13
+                s_pts = [(pt[0] + sx, pt[1] + sy) for pt in (p00, p10, p11, p01)]
+                shadows.append(f'<path d="{rounded_quad(s_pts, 0.20)}" fill="#000000" opacity="0.40"/>')
 
-            in_streak = (
-                cur_num > 0
-                and streak_start_iso
-                and streak_end_iso
-                and streak_start_iso <= d_iso <= streak_end_iso
-                and lv > 0
-            )
-            if in_streak:
-                t_stroke = "#B86B14"
+    b.append("".join(sockets))
+    if shadows:
+        b.append("".join(shadows))
 
-            poly_d = (
-                f"M{p00[0]:.1f} {p00[1]:.1f}L{p10[0]:.1f} {p10[1]:.1f}"
-                f"L{p11[0]:.1f} {p11[1]:.1f}L{p01[0]:.1f} {p01[1]:.1f}Z"
-            )
-            tip_text = f"{d_iso} ({weekday_names[di]}) | {cnt} contributions | Level {lv} ({level_names[lv]})"
-            tile_parts.append(
-                f'<path d="{poly_d}" fill="{t_fill}" stroke="{t_stroke}" stroke-width="0.65">'
-                f"<title>{esc(tip_text)}</title></path>"
-            )
-    b.append("".join(tile_parts))
-
-    # 2) Glowing volcanic lava cracks connecting adjacent high-activity areas
-    crack_glows = []
-    crack_hots = []
+    # Pass 2: 3D Extruded Rounded Architectural Prisms in exact painter's order (di=0..6, wi=0..num_weeks-1)
+    prisms = []
     for di in range(7):
         for wi in range(num_weeks):
-            lv = lvl_grid[wi][di]
-            if lv < 2:
+            if not valid_grid[wi][di]:
                 continue
-            # Horizontal fissure to right neighbor
-            if wi + 1 < num_weeks and (lvl_grid[wi + 1][di] >= 2 or (lv >= 3 and lvl_grid[wi + 1][di] >= 1)):
-                c1 = project_pt(wi + 0.5, di + 0.5, True)
-                c2 = project_pt(wi + 1.5, di + 0.5, True)
-                mid_x = (c1[0] + c2[0]) * 0.5
-                mid_y = (c1[1] + c2[1]) * 0.5 + (prng(wi * 67 + di * 13) - 0.5) * 4.5
-                cd = f"M{c1[0]:.1f} {c1[1]:.1f}Q{mid_x:.1f} {mid_y:.1f} {c2[0]:.1f} {c2[1]:.1f}"
-                crack_glows.append(cd)
-                crack_hots.append(cd)
-            # Vertical fissure to front neighbor
-            if di + 1 < 7 and (lvl_grid[wi][di + 1] >= 2 or (lv >= 3 and lvl_grid[wi][di + 1] >= 1)):
-                c1 = project_pt(wi + 0.5, di + 0.5, True)
-                c2 = project_pt(wi + 0.5, di + 1.5, True)
-                mid_x = (c1[0] + c2[0]) * 0.5 + (prng(wi * 79 + di * 29) - 0.5) * 4.0
-                mid_y = (c1[1] + c2[1]) * 0.5
-                cd = f"M{c1[0]:.1f} {c1[1]:.1f}Q{mid_x:.1f} {mid_y:.1f} {c2[0]:.1f} {c2[1]:.1f}"
-                crack_glows.append(cd)
-                crack_hots.append(cd)
-    if crack_glows:
-        b.append(f'<path d="{" ".join(crack_glows)}" class="vc-crack-glow" filter="url(#vc-blur-sm-{mode})"/>')
-        b.append(f'<path d="{" ".join(crack_hots)}" class="vc-crack-hot"/>')
-
-    # 3) Dynamic firelight reflection pools on the terrain beneath L2-L4 flames
-    pool_parts = []
-    for di in range(7):
-        for wi in range(num_weeks):
-            lv = lvl_grid[wi][di]
-            if lv < 2:
-                continue
-            cx, cy = project_pt(wi + 0.5, di + 0.5, True)
-            depth_s = 0.84 + 0.048 * di
-            if lv == 4:
-                rx, ry = 30.0 * depth_s, 14.5 * depth_s
-                grad = f"url(#vc-pool-hi-{mode})"
-            elif lv == 3:
-                rx, ry = 21.0 * depth_s, 10.0 * depth_s
-                grad = f"url(#vc-pool-hi-{mode})"
-            else:
-                rx, ry = 13.0 * depth_s, 6.2 * depth_s
-                grad = f"url(#vc-pool-md-{mode})"
-            lb_cls = f"lb{(wi + di) % 2}"
-            pool_parts.append(
-                f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{grad}" class="{lb_cls}"/>'
-            )
-    b.append("".join(pool_parts))
-
-    # 4) Render flames back-to-front (painter's order: d=0..6) so closer flames overlap further ones naturally
-    for di in range(7):
-        depth_s = 0.84 + 0.046 * di
-        row_out = []
-        for wi in range(num_weeks):
             lv = lvl_grid[wi][di]
             if lv == 0:
                 continue
             cnt = cnt_grid[wi][di]
             d_iso = date_grid[wi][di]
-            cx, cy = project_pt(wi + 0.5, di + 0.5, True)
-            fl_cls = f"fl{(wi * 3 + di * 5) % 5}"
-            tip_text = f"{d_iso} ({weekday_names[di]}) | {cnt} contributions | Level {lv} ({level_names[lv]})"
-            row_out.append(
-                f'<g transform="translate({cx:.1f},{cy:.1f})">'
-                f"{render_volcanic_flame(lv, cnt, wi, di, depth_s, fl_cls)}</g>"
+            eh = tile_height(lv, cnt)
+            top_fill, front_fill, side_fill, rim_stroke = mat_specs[lv]
+
+            p00 = project(wi + 0.11, di + 0.12)
+            p10 = project(wi + 0.89, di + 0.12)
+            p11 = project(wi + 0.89, di + 0.88)
+            p01 = project(wi + 0.11, di + 0.88)
+
+            t00 = (p00[0], p00[1] - eh)
+            t10 = (p10[0], p10[1] - eh)
+            t11 = (p11[0], p11[1] - eh)
+            t01 = (p01[0], p01[1] - eh)
+
+            # Side wall (right face, shaded away from top-left directional light)
+            side_d = (
+                f"M{p11[0]:.1f} {p11[1]:.1f}L{p10[0]:.1f} {p10[1]:.1f}"
+                f"L{t10[0]:.1f} {t10[1]:.1f}L{t11[0]:.1f} {t11[1]:.1f}Z"
             )
-        b.append("".join(row_out))
+            # Front wall (slightly rounded bottom transition + AO vertical shading)
+            front_d = (
+                f"M{p01[0]:.1f} {p01[1]:.1f}L{p11[0]:.1f} {p11[1]:.1f}"
+                f"L{t11[0]:.1f} {t11[1]:.1f}L{t01[0]:.1f} {t01[1]:.1f}Z"
+            )
+            top_d = rounded_quad([t00, t10, t11, t01], 0.22)
+            # Subtle top-left directional specular bevel highlight
+            spec_d = f"M{t01[0]+1.8:.1f} {t01[1]-1.2:.1f}L{t00[0]+1.8:.1f} {t00[1]+1.2:.1f}L{t10[0]-1.8:.1f} {t10[1]+1.2:.1f}"
 
-    # 5) Weekday labels aligned cleanly along left perspective edge (SUN..SAT)
+            tip = f"{d_iso} ({weekday_names[di]}) | {cnt} contributions | Level {lv} ({level_names[lv]})"
+            prisms.append(
+                f"<g><title>{esc(tip)}</title>"
+                f'<path d="{side_d}" fill="{side_fill}"/>'
+                f'<path d="{front_d}" fill="{front_fill}"/>'
+                f'<path d="{top_d}" fill="{top_fill}" stroke="{rim_stroke}" stroke-width="0.55"/>'
+                f'<path d="{spec_d}" fill="none" stroke="{rim_stroke}" stroke-width="0.65" opacity="0.58"/>'
+                f"</g>"
+            )
+    b.append("".join(prisms))
+
+    # Subtle Weekday Labels (aligned along left plinth margin)
     for di in (0, 2, 4, 6):
-        lx, ly = project_pt(0.0, di + 0.55, False)
-        b.append(f'<text x="{lx - 10.0:.1f}" y="{ly + 2.5:.1f}" text-anchor="end" class="vc-axis">{weekday_short[di]}</text>')
+        lx, ly = project(0.0, di + 0.55)
+        b.append(f'<text x="{lx - 13.0:.1f}" y="{ly + 3.0:.1f}" text-anchor="end" class="ac-axis">{weekday_short[di]}</text>')
 
-    # 6) Monthly labels aligned cleanly along front baseline (skip partial leading Dec if Jan follows right after)
+    # Clearly Readable Month Labels (along front architectural plinth deck)
     last_m = None
     last_mx = -999.0
     for wi, wk in enumerate(weeks):
@@ -1757,109 +1506,35 @@ def build_fire_contributions(mode, contrib_data):
             if next_dt.month != dt.month:
                 continue
         if dt.month != last_m:
-            mx, my = project_pt(wi + 0.5, 7.0, False)
-            if mx - last_mx >= 38.0:
-                b.append(f'<text x="{mx:.1f}" y="313" text-anchor="middle" class="vc-month">{month_short[dt.month - 1]}</text>')
+            mx, _ = project(wi + 0.5, 7.0)
+            if mx - last_mx >= 44.0:
+                b.append(f'<text x="{mx:.1f}" y="294" text-anchor="middle" class="ac-month">{month_short[dt.month - 1]}</text>')
                 last_mx = mx
             last_m = dt.month
 
-    # 7) Refined Dark-Glass Active Streak Panel (upper-left sky zone, zero overlap with flames)
-    gx, gy, gw, gh = 34, 64, 348, 68
-    b.append(f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="8" class="vc-glass"/>')
-    b.append(f'<line x1="{gx+10}" y1="{gy+1}" x2="{gx+gw-10}" y2="{gy+1}" class="vc-glass-rim"/>')
-
-    # Small animated realistic flame indicator inside the glass panel
-    fx, fy = gx + 30, gy + 48
-    if cur_num > 0:
-        b.append(f'<ellipse cx="{fx}" cy="{fy-12}" rx="18" ry="16" fill="url(#vc-pool-hi-{mode})" opacity="0.65" class="lb0"/>')
-        b.append(
-            f'<g transform="translate({fx},{fy})">'
-            f'<g class="fl0">'
-            f'<path d="{organic_flame_path(31.0, 9.4, 0.08, 701)}" fill="url(#vc-fl-red-{mode})"/>'
-            f'<path d="{organic_flame_path(24.0, 6.8, 0.05, 719)}" fill="url(#vc-fl-org-{mode})"/>'
-            f'<path d="{organic_flame_path(16.5, 4.4, 0.02, 733)}" fill="url(#vc-fl-amb-{mode})"/>'
-            f'<path d="{organic_flame_path(10.5, 2.6, 0.00, 743)}" fill="url(#vc-fl-core-{mode})"/>'
-            f"</g>"
-            f'<circle cx="-3" cy="-26" r="1.1" fill="#FFB000" class="ea0"/>'
-            f"</g>"
-        )
-    else:
-        b.append(f'<ellipse cx="{fx}" cy="{fy-8}" rx="8" ry="4" fill="#3A251D"/>')
-
-    # Column 1: Current Active Streak
-    b.append(f'<text x="{gx+58}" y="{gy+23}" class="vc-lbl">ACTIVE STREAK</text>')
-    b.append(
-        f'<text x="{gx+58}" y="{gy+43}" class="vc-val">'
-        f'<tspan class="vc-val-hi">{cur_num}</tspan> days</text>'
-    )
-    b.append(f'<text x="{gx+58}" y="{gy+57}" class="vc-sub">{"Burning live" if cur_num > 0 else "Dormant"}</text>')
-
-    # Vertical divider 1
-    b.append(f'<line x1="{gx+158}" y1="{gy+14}" x2="{gx+158}" y2="{gy+gh-14}" class="vc-sep"/>')
-
-    # Column 2: Streak Start Date
-    b.append(f'<text x="{gx+172}" y="{gy+23}" class="vc-lbl">STREAK START</text>')
-    b.append(f'<text x="{gx+172}" y="{gy+42}" class="vc-val-sm">{esc(start_label)}</text>')
-    b.append(f'<text x="{gx+172}" y="{gy+57}" class="vc-sub">Continuous run</text>')
-
-    # Vertical divider 2
-    b.append(f'<line x1="{gx+266}" y1="{gy+14}" x2="{gx+266}" y2="{gy+gh-14}" class="vc-sep"/>')
-
-    # Column 3: Today's Contribution Count
-    today_word = "commit" if today_count == 1 else "commits"
-    b.append(f'<text x="{gx+279}" y="{gy+23}" class="vc-lbl">TODAY</text>')
-    b.append(f'<text x="{gx+279}" y="{gy+43}" class="vc-val">{today_count}</text>')
-    b.append(f'<text x="{gx+279}" y="{gy+57}" class="vc-sub">{today_word}</text>')
-
-    # Subtle trailing active-streak callout indicator in upper-right open sky (clear of all L4 flame tips)
-    if cur_num > 0:
-        sx0, _ = project_pt(max(0, num_weeks - 2.6), 0, False)
-        sx1, _ = project_pt(num_weeks, 0, False)
-        b.append(
-            f'<rect x="{sx0 - 18:.1f}" y="64" width="{sx1 - sx0 + 36:.1f}" height="22" rx="5" '
-            f'fill="rgba(15,11,9,0.82)" stroke="rgba(255,176,0,0.34)" stroke-width="0.9"/>'
-        )
-        b.append(
-            f'<circle cx="{sx0 - 7:.1f}" cy="75" r="2.6" fill="#FFB000" class="ep0"/>'
-        )
-        b.append(
-            f'<text x="{sx0 + 1:.1f}" y="78" class="vc-kicker">LIVE RUN</text>'
-        )
-
     b.append("</g>")
-    b.append('<rect x="20" y="52" width="960" height="270" rx="8" class="vc-stage-b"/>')
+    b.append('<rect x="18" y="60" width="984" height="242" rx="8" class="ac-tray-rim"/>')
 
-    # Bottom Footer Bar + 5-Level Contribution Intensity Legend
+    # Bottom Intensity Legend & Metadata Bar
     b.append(
-        '<text x="24" y="346" class="vc-foot">'
-        "Deterministic 5-level fire intensity mapped from exact daily GitHub commits across 53 weeks"
-        "</text>"
-    )
-    b.append(
-        '<text x="24" y="366" class="vc-foot">'
-        "Volcanic terrain reflection, lava fissures, rising smoke, and procedural flame profiles"
+        '<text x="22" y="325" class="ac-foot">'
+        "53 x 7 calendar grid  /  Tile extrusion height mapped from verified daily commits"
         "</text>"
     )
 
-    legend_specs = [
-        ("L0 Unburned", "#17110E", "#33251E", False, 526),
-        ("L1 Embers", "#3D160B", "#C62812", True, 616),
-        ("L2 Small", "#C62812", "#FF6500", False, 702),
-        ("L3 Bright", "#FF6500", "#FFB000", False, 780),
-        ("L4 Intense", "#FFB000", "#FFF6D6", False, 862),
+    legend_items = [
+        ("Level 0 Flat", "#161920", "#2E3440", 490),
+        ("Level 1 Charcoal", "#2A2F38", "#48505F", 584),
+        ("Level 2 Amber", "#BA6F14", "#DF983B", 698),
+        ("Level 3 Orange", "#DF7212", "#F5A049", 802),
+        ("Level 4 Golden", "#F9A91D", "#FFE08C", 906),
     ]
-    for lbl, fill_c, stroke_c, is_ember, lx in legend_specs:
+    for lbl, fill_c, rim_c, lx in legend_items:
         b.append(
-            f'<rect x="{lx}" y="340" width="11" height="11" rx="2.5" '
-            f'fill="{fill_c}" stroke="{stroke_c}" stroke-width="0.9"/>'
+            f'<rect x="{lx}" y="315" width="12" height="12" rx="2.8" '
+            f'fill="{fill_c}" stroke="{rim_c}" stroke-width="0.9"/>'
         )
-        if is_ember:
-            b.append(f'<circle cx="{lx+5.5}" cy="345.5" r="2.2" fill="#FFB000"/>')
-        elif fill_c == "#FFB000":
-            b.append(f'<circle cx="{lx+5.5}" cy="345.5" r="2.4" fill="#FFF6D6"/>')
-        b.append(f'<text x="{lx+16}" y="349" class="vc-leg">{lbl}</text>')
-
-    b.append('<text x="976" y="366" text-anchor="end" class="vc-foot">0 / 1-3 / 4-12 / 13-29 / 30+ daily commits</text>')
+        b.append(f'<text x="{lx + 17}" y="325" class="ac-leg">{lbl}</text>')
 
     return svg_wrap(
         w,
@@ -1867,8 +1542,12 @@ def build_fire_contributions(mode, contrib_data):
         css,
         defs,
         "".join(b),
-        f"Contribution Flame for N-AVTEJ: {total_str} contributions across {active_days} active days, {cur_num} day active streak starting {start_label}, {today_count} commits today",
+        f"365-Day 3D Architectural Contribution Visualization for N-AVTEJ: {total_str} contributions, {active_days} active days, {cur_num} day current streak, {longest_num} day longest streak",
     )
+
+
+# Backward-compatible alias
+build_fire_contributions = build_architectural_contributions
 
 
 # ---------------------------------------------------------------------------
@@ -1942,9 +1621,11 @@ def main():
         save(out_dir, f"diagrams/ai-architecture-{mode}.svg", build_architecture_diagram(mode))
         save(out_dir, f"stats/languages-{mode}.svg", build_language_stats(mode))
         save(out_dir, f"stats/fire-streak-{mode}.svg", build_fire_streak(mode, contrib_data, args.simulate_state))
-        save(out_dir, f"stats/fire-contributions-{mode}.svg", build_fire_contributions(mode, contrib_data))
+        arch_svg = build_architectural_contributions(mode, contrib_data)
+        save(out_dir, f"stats/contributions-3d-{mode}.svg", arch_svg)
+        save(out_dir, f"stats/fire-contributions-{mode}.svg", arch_svg)
         save(out_dir, f"footer/footer-{mode}.svg", build_footer(mode))
-        count += 7
+        count += 8
 
         for slug, label, primary in CTA_BUTTONS:
             save(out_dir, f"buttons/cta-{slug}-{mode}.svg", build_cta_button(mode, slug, label, primary))

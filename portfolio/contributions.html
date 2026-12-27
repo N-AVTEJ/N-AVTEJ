@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230C0D10'/%3E%3Crect x='5' y='19' width='6' height='8' rx='1.5' fill='%232B303A'/%3E%3Crect x='13' y='13' width='6' height='14' rx='1.5' fill='%23DF7212'/%3E%3Crect x='21' y='6' width='6' height='21' rx='1.5' fill='%23F9A91D'/%3E%3C/svg%3E"
+    />
+    <title>Contribution Architecture | Navtej Madipadiga (N-AVTEJ)</title>
+    <meta
+      name="description"
+      content="Interactive 3D architectural data sculpture of 365 days of verified GitHub contributions for N-AVTEJ."
+    />
+    <style>
+      :root {
+        --bg: #0b0c0f;
+        --surface: rgba(17, 19, 24, 0.8);
+        --border: rgba(255, 255, 255, 0.09);
+        --border-hi: rgba(245, 158, 11, 0.42);
+        --ink: #f3f5f8;
+        --ink-2: #a7b0bd;
+        --muted: #76808f;
+        --amber: #f59e0b;
+        --orange: #e06d10;
+        --font-sans: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+        --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+
+      #contrib-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: grab;
+      }
+
+      #contrib-canvas.is-dragging {
+        cursor: grabbing;
+      }
+
+      #contrib-canvas.is-hovering {
+        cursor: pointer;
+      }
+
+      .studio-vignette {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse at 50% 52%, transparent 48%, rgba(8, 9, 12, 0.68) 100%),
+          linear-gradient(to bottom, rgba(11, 12, 15, 0.72) 0%, transparent 18%, transparent 84%, rgba(11, 12, 15, 0.82) 100%);
+      }
+
+      .hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 22px 28px;
+        z-index: 10;
+      }
+
+      .hud-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+
+      .title-block {
+        pointer-events: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .kicker {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .title {
+        font-size: clamp(19px, 2vw, 24px);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .profile-link {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--ink-2);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+        padding-bottom: 1px;
+        transition: color 160ms ease, border-color 160ms ease;
+      }
+
+      .profile-link:hover {
+        color: var(--amber);
+        border-color: var(--amber);
+      }
+
+      .period-line {
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Smoked-Glass Architectural Stats Bar */
+      .stats-bar {
+        pointer-events: auto;
+        display: flex;
+        align-items: stretch;
+        gap: 18px;
+        padding: 11px 18px;
+        border-radius: 10px;
+        background: var(--surface);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid var(--border);
+        box-shadow:
+          0 16px 36px rgba(0, 0, 0, 0.45),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+
+      .stat-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-width: 72px;
+      }
+
+      .stat-sep {
+        width: 1px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .stat-lbl {
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .stat-val {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+
+      .stat-val.accent {
+        color: var(--amber);
+      }
+
+      /* Smoked-Glass Hover Tooltip */
+      .day-tooltip {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 25;
+        pointer-events: none;
+        min-width: 214px;
+        padding: 12px 14px;
+        border-radius: 9px;
+        background: rgba(15, 17, 22, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow:
+          0 14px 34px rgba(0, 0, 0, 0.6),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        opacity: 0;
+        transform: translate3d(-9999px, -9999px, 0);
+        transition: opacity 120ms ease;
+      }
+
+      .day-tooltip.visible {
+        opacity: 1;
+      }
+
+      .tt-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+
+      .tt-weekday {
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--amber);
+      }
+
+      .tt-date {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-2);
+      }
+
+      .tt-count {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        margin-bottom: 6px;
+      }
+
+      .tt-meta {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        color: var(--ink-2);
+      }
+
+      .tt-swatch {
+        width: 9px;
+        height: 9px;
+        border-radius: 2.5px;
+        flex-shrink: 0;
+      }
+
+      /* Bottom Legend & Controls */
+      .hud-bottom {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .legend-bar {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 9px 14px;
+        border-radius: 9px;
+        background: var(--surface);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+      }
+
+      .legend-label {
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .legend-items {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--ink-2);
+      }
+
+      .swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 2.5px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .swatch.l0 {
+        background: #161920;
+        border-color: #2f3542;
+      }
+      .swatch.l1 {
+        background: #2a2f38;
+        border-color: #495261;
+      }
+      .swatch.l2 {
+        background: #ba6f14;
+        border-color: #df983b;
+      }
+      .swatch.l3 {
+        background: #df7212;
+        border-color: #f5a049;
+      }
+      .swatch.l4 {
+        background: #f9a91d;
+        border-color: #ffe08c;
+      }
+
+      .controls-bar {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .hint {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .reset-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink-2);
+        font-family: var(--font-sans);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 7px 12px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+      }
+
+      .reset-btn:hover {
+        border-color: var(--border-hi);
+        color: var(--ink);
+        background: rgba(28, 32, 40, 0.92);
+      }
+
+      @media (max-width: 760px) {
+        .hud {
+          padding: 14px;
+        }
+        .stats-bar {
+          width: 100%;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 10px 12px;
+        }
+        .stat-col {
+          min-width: 0;
+        }
+        .stat-val {
+          font-size: 13.5px;
+        }
+        .hint {
+          display: none;
+        }
+        .legend-bar {
+          padding: 8px 10px;
+          gap: 8px;
+        }
+        .legend-items {
+          gap: 8px;
+        }
+        .legend-item {
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="contrib-canvas" aria-label="Interactive 3D Architectural GitHub Contribution Sculpture"></canvas>
+    <div class="studio-vignette" aria-hidden="true"></div>
+
+    <div class="hud">
+      <header class="hud-top">
+        <div class="title-block">
+          <span class="kicker">365-Day GitHub Contribution Matrix</span>
+          <div class="title-row">
+            <h1 class="title">Contribution Architecture</h1>
+            <a class="profile-link" href="https://github.com/N-AVTEJ" target="_blank" rel="noreferrer">
+              github.com/N-AVTEJ
+            </a>
+          </div>
+          <div class="period-line" id="period-line">Loading verified contribution calendar...</div>
+        </div>
+
+        <aside class="stats-bar" aria-label="GitHub Contribution Summary">
+          <div class="stat-col">
+            <span class="stat-lbl">Total (365d)</span>
+            <span class="stat-val" id="stat-total">--</span>
+          </div>
+          <div class="stat-sep" aria-hidden="true"></div>
+          <div class="stat-col">
+            <span class="stat-lbl">Active Days</span>
+            <span class="stat-val" id="stat-active">--</span>
+          </div>
+          <div class="stat-sep" aria-hidden="true"></div>
+          <div class="stat-col">
+            <span class="stat-lbl">Current Streak</span>
+            <span class="stat-val accent" id="stat-current">--</span>
+          </div>
+          <div class="stat-sep" aria-hidden="true"></div>
+          <div class="stat-col">
+            <span class="stat-lbl">Longest</span>
+            <span class="stat-val" id="stat-longest">--</span>
+          </div>
+        </aside>
+      </header>
+
+      <footer class="hud-bottom">
+        <div class="legend-bar" aria-label="Contribution intensity legend">
+          <span class="legend-label">Intensity</span>
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch l0"></span>L0 Flat (0)</span>
+            <span class="legend-item"><span class="swatch l1"></span>L1 Charcoal (1-3)</span>
+            <span class="legend-item"><span class="swatch l2"></span>L2 Amber (4-12)</span>
+            <span class="legend-item"><span class="swatch l3"></span>L3 Orange (13-29)</span>
+            <span class="legend-item"><span class="swatch l4"></span>L4 Golden-Orange (30+)</span>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <span class="hint">Hover tile to inspect / Drag to orbit / Scroll to zoom</span>
+          <button class="reset-btn" id="reset-view" type="button">Reset View</button>
+        </div>
+      </footer>
+    </div>
+
+    <div class="day-tooltip" id="day-tooltip" role="status" aria-live="polite">
+      <div class="tt-top">
+        <span class="tt-weekday" id="tt-weekday">Tuesday</span>
+        <span class="tt-date" id="tt-date">2026-12-01</span>
+      </div>
+      <div class="tt-count" id="tt-count">102 contributions</div>
+      <div class="tt-meta">
+        <span class="tt-swatch" id="tt-swatch"></span>
+        <span id="tt-level">Level 4 / Golden-Orange</span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/contributions3d.ts"></script>
+  </body>
+</html>

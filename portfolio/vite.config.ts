@@ -10,7 +10,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        flame: resolve(__dirname, 'flame.html'),
+        contributions: resolve(__dirname, 'contributions.html'),
       },
       output: {
         manualChunks: {
