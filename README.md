@@ -1,4 +1,4 @@
-<!-- 1. HERO / INTRODUCTION --
+<!-- 1. HERO / INTRODUCTION -->
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/banner/hero-dark.svg" />
