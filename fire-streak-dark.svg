@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195" role="img"><title>Living Fire Phoenix Streak (THRIVING): 19 days current streak, 1,984 total contributions, 32 days peak streak</title><style>.s{font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif}.m{font-family:'JetBrains Mono','IBM Plex Mono','SF Mono',ui-monospace,Menlo,Consolas,monospace}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+    @keyframes lubDub {
+      0% { transform: scale(0.95); opacity: 0.45; }
+      14% { transform: scale(1.13); opacity: 0.85; }
+      26% { transform: scale(1.01); opacity: 0.40; }
+      40% { transform: scale(1.24); opacity: 0.70; }
+      78%, 100% { transform: scale(1.36); opacity: 0; }
+    }
+    @keyframes wingL {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      42% { transform: rotate(-8deg) translateY(-2px); }
+    }
+    @keyframes wingR {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      42% { transform: rotate(8deg) translateY(-2px); }
+    }
+    @keyframes eyeBlink {
+      0%, 92%, 100% { opacity: 1; }
+      95%, 97% { opacity: 0.1; }
+    }
+    @keyframes ecgMove {
+      0% { stroke-dashoffset: 504; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes sparkUp {
+      0% { transform: translateY(0px); opacity: 0; }
+      22% { opacity: 0.95; }
+      100% { transform: translateY(-22px); opacity: 0; }
+    }
+    @keyframes smokeDrift {
+      0% { transform: translate(0px, 0px) scale(0.75); opacity: 0; }
+      25% { opacity: 0.45; }
+      100% { transform: translate(5px, -24px) scale(1.55); opacity: 0; }
+    }
+    @keyframes flatBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+    @keyframes hpPulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    .lub-ring { transform-box: fill-box; transform-origin: center; animation: lubDub 1.9s ease-out infinite; }
+    .lub-ring2 { transform-box: fill-box; transform-origin: center; animation: lubDub 1.9s ease-out 0.32s infinite; }
+    .phx-wl { transform-origin: -2px 3px; animation: wingL 1.9s ease-in-out infinite; }
+    .phx-wr { transform-origin: 2px 3px; animation: wingR 1.9s ease-in-out infinite; }
+    .phx-eye { animation: eyeBlink 4.2s linear infinite; }
+    .ecg-pulse { stroke-dasharray: 86 418; animation: ecgMove 2.5s linear infinite; }
+    .em1 { animation: sparkUp 1.8s ease-out 0.0s infinite; }
+    .em2 { animation: sparkUp 2.1s ease-out 0.65s infinite; }
+    .em3 { animation: sparkUp 1.6s ease-out 1.2s infinite; }
+    .sm1 { animation: smokeDrift 3.6s ease-out 0.0s infinite; }
+    .sm2 { animation: smokeDrift 4.2s ease-out 1.2s infinite; }
+    .sm3 { animation: smokeDrift 3.9s ease-out 2.4s infinite; }
+    .flat-dot { animation: flatBlink 1.3s steps(1) infinite; }
+    .hp-warn { animation: hpPulse 0.9s ease-in-out infinite; }
+    </style><defs>
+    <radialGradient id="st-glow-dark" cx="0.5" cy="0.44" r="0.52">
+      <stop offset="0%" stop-color="#FF5500" stop-opacity="0.23"/>
+      <stop offset="100%" stop-color="#FF5500" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="st-comet-dark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF2200"/>
+      <stop offset="55%" stop-color="#FF5500"/>
+      <stop offset="100%" stop-color="#FFB800"/>
+    </linearGradient>
+    <linearGradient id="st-flame-dark" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FF2200"/>
+      <stop offset="52%" stop-color="#FF5500"/>
+      <stop offset="100%" stop-color="#FFB800"/>
+    </linearGradient>
+    <linearGradient id="st-ecg-dark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF2200"/>
+      <stop offset="50%" stop-color="#FF5500"/>
+      <stop offset="100%" stop-color="#FFB800"/>
+    </linearGradient>
+    <mask id="st-mask-dark">
+      <rect width="495" height="195" fill="white"/>
+      <ellipse cx="247.5" cy="40" rx="22" ry="15" fill="black"/>
+    </mask>
+    </defs><rect x="0.5" y="0.5" width="494" height="194" rx="8" fill="#0D0A09" stroke="#2E1F1A" stroke-width="1"/><circle cx="247.5" cy="80" r="76" fill="url(#st-glow-dark)"/><line x1="154" y1="22" x2="154" y2="154" stroke="#2E1F1A" stroke-width="1"/><line x1="341" y1="22" x2="341" y2="154" stroke="#2E1F1A" stroke-width="1"/><text x="79" y="44" font-size="9.2" fill="#8F7A70" font-weight="600" text-anchor="middle" class="m" letter-spacing="0.6">TOTAL SHIPPED</text><text x="79" y="86" font-size="27" fill="#FAF4F0" font-weight="700" text-anchor="middle" class="s" >1,984</text><text x="79" y="111" font-size="11.5" fill="#D2C2B8" font-weight="500" text-anchor="middle" class="s" >Total Contributions</text><text x="79" y="130" font-size="9.4" fill="#8F7A70" font-weight="500" text-anchor="middle" class="m" >Nov 21, 2024 - Present</text><text x="416" y="44" font-size="9.2" fill="#8F7A70" font-weight="600" text-anchor="middle" class="m" letter-spacing="0.6">PEAK ENDURANCE</text><text x="416" y="86" font-size="27" fill="#FFB800" font-weight="700" text-anchor="middle" class="s" >32</text><text x="416" y="111" font-size="11.5" fill="#D2C2B8" font-weight="500" text-anchor="middle" class="s" >Longest Streak</text><text x="416" y="130" font-size="9.4" fill="#8F7A70" font-weight="500" text-anchor="middle" class="m" >Nov 12, 2026 - Dec 13, 2026</text><circle cx="247.5" cy="80" r="36" fill="none" stroke="#FF5500" stroke-width="1.4" class="lub-ring"/><circle cx="247.5" cy="80" r="36" fill="none" stroke="#FFB800" stroke-width="1" class="lub-ring2"/><g><circle cx="247.5" cy="80" r="29" fill="none" stroke="#2E1F1A" stroke-width="1.2" stroke-dasharray="3 5"/><animateTransform attributeName="transform" type="rotate" from="360 247.5 80" to="0 247.5 80" dur="14s" repeatCount="indefinite"/></g><g mask="url(#st-mask-dark)"><circle cx="247.5" cy="80" r="36" fill="none" stroke="#241814" stroke-width="4.2"/><g><circle cx="247.5" cy="80" r="36" fill="none" stroke="url(#st-comet-dark)" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="132 95"/><circle cx="247.5" cy="44" r="6.4" fill="#FFB800" opacity="0.28"/><circle cx="247.5" cy="44" r="3.3" fill="#FFB800"/><animateTransform attributeName="transform" type="rotate" from="0 247.5 80" to="360 247.5 80" dur="4.6s" repeatCount="indefinite"/></g></g><g transform="translate(247.5, 41)"><circle cx="-7" cy="-21" r="1.4" fill="#FFB800" class="em1"/><circle cx="6" cy="-23" r="1.2" fill="#FF5500" class="em2"/><circle cx="0" cy="-26" r="1.5" fill="#FFB800" class="em3"/><g class="phx-wl"><path d="M-3 4 C-11 2 -19 -3 -25 -12 C-18 -11 -13 -8 -9 -5 C-14 -10 -18 -15 -20 -21 C-13 -17 -8 -12 -4 -5 Z" fill="url(#st-flame-dark)"/></g><g class="phx-wr"><path d="M3 4 C11 2 19 -3 25 -12 C18 -11 13 -8 9 -5 C14 -10 18 -15 20 -21 C13 -17 8 -12 4 -5 Z" fill="url(#st-flame-dark)"/></g><path d="M0 7 C-7 5 -8 -3 -5 -10 C-3 -14 -2 -19 0 -24 C2 -19 3 -14 5 -10 C8 -3 7 5 0 7 Z" fill="url(#st-flame-dark)"/><path d="M0 5 C-4 4 -4.5 -2 -2 -6.5 C-0.8 -9 0 -12 0 -15.5 C1 -12 2 -9 3 -6.5 C4.5 -2 4 4 0 5 Z" fill="#FFD000"><animate attributeName="d" dur="0.95s" repeatCount="indefinite" values="M0 5 C-4 4 -4.5 -2 -2 -6.5 C-0.8 -9 0 -12 0 -15.5 C1 -12 2 -9 3 -6.5 C4.5 -2 4 4 0 5 Z;M0 5 C-4.5 3.5 -4 -3 -1.8 -7.5 C-0.5 -10 -1.5 -13 -0.8 -17 C1 -12.5 3 -9 3.5 -5.5 C4.5 -1 4 4 0 5 Z;M0 5 C-3.5 4 -5 -2 -2.5 -6 C-1 -8.5 1 -11.5 1.2 -16 C2.5 -12 3.8 -8.5 4 -5.5 C4.5 -1 4 4 0 5 Z;M0 5 C-4 4 -4.5 -2 -2 -6.5 C-0.8 -9 0 -12 0 -15.5 C1 -12 2 -9 3 -6.5 C4.5 -2 4 4 0 5 Z"/></path><circle cx="-2.2" cy="-10" r="0.95" fill="#FFF8DC" class="phx-eye"/><circle cx="2.2" cy="-10" r="0.95" fill="#FFF8DC" class="phx-eye"/></g><text x="247.5" y="90" font-size="28" fill="#FAF4F0" font-weight="700" text-anchor="middle" class="s" >19</text><text x="247.5" y="130" font-size="10.0" fill="#FF5500" font-weight="700" text-anchor="middle" class="m" letter-spacing="0.7">SOLAR PHOENIX</text><text x="247.5" y="143" font-size="9.0" fill="#8F7A70" font-weight="500" text-anchor="middle" class="m" >Dec 15 - Jan 2</text><rect x="200.0" y="150" width="16.5" height="4.5" rx="2" fill="url(#st-ecg-dark)"/><rect x="219.5" y="150" width="16.5" height="4.5" rx="2" fill="url(#st-ecg-dark)"/><rect x="239.0" y="150" width="16.5" height="4.5" rx="2" fill="url(#st-ecg-dark)"/><rect x="258.5" y="150" width="16.5" height="4.5" rx="2" fill="url(#st-ecg-dark)"/><rect x="278.0" y="150" width="16.5" height="4.5" rx="2" fill="url(#st-ecg-dark)"/><text x="24" y="169" font-size="8.4" fill="#8F7A70" font-weight="600" text-anchor="start" class="m" letter-spacing="0.5">LIFE VITALITY</text><path d="M24 177 L154 177 L166 177 L173 172 L180 181 L187 166 L194 185 L201 174 L210 177 L285 177 L293 173 L300 181 L307 168 L314 184 L321 177 L471 177" fill="none" stroke="#FF5500" stroke-opacity="0.22" stroke-width="1.2" stroke-linejoin="round"/><path d="M24 177 L154 177 L166 177 L173 172 L180 181 L187 166 L194 185 L201 174 L210 177 L285 177 L293 173 L300 181 L307 168 L314 184 L321 177 L471 177" fill="none" stroke="url(#st-ecg-dark)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ecg-pulse"/><text x="471" y="169" font-size="8.6" fill="#FF5500" font-weight="700" text-anchor="end" class="m" letter-spacing="0.4">78 BPM | ALIVE</text></svg>
